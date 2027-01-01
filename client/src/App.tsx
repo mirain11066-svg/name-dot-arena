@@ -1668,6 +1668,28 @@ function SummonView({
   // 見えていた。判定が確定するまで性別選択は描画しない。
   const [firstGender, setFirstGender] = useState<"male" | "female" | null>(null);
   const isFirstMonster = cardsReady && !cards.some((c) => c.classId !== "item");
+  // nda-aikotoba-tutorial-v1 (2027-01-01 未來指示): チュートリアル中でも
+  // 「データしょうきょ」「バトルスキップ」の実行が効くようにする。
+  // 決定・チケット投入・生成開始のどの経路でも、段固定（モンスター／
+  // SP）や名前ステップ判定より先にここで判定する。チケット不消費。
+  function handlePasswordWord(): boolean {
+    if (isDataEraseWord(name)) {
+      setNameError(null);
+      setNameConfirmed(false);
+      setConfirmErase(true);
+      return true;
+    }
+    if (isBattleSkipWord(name)) {
+      const r = skipBattleTutorial();
+      setName("");
+      setNameConfirmed(false);
+      setNameError(r === "battle"
+        ? "バトルチュートリアルをスキップしたよ"
+        : "バトルチュートリアルをスキップしたよ（デッキ編成のあと、バトルに入らないよ）");
+      return true;
+    }
+    return false;
+  }
   function confirmName() {
     if (!name.trim()) {
       setNameError("名前を入れてね");
@@ -1686,24 +1708,9 @@ function SummonView({
       document.getElementById("summon-name")?.focus({ preventScroll: true });
       return;
     }
-    // nda-aikotoba-monster-v1 (2027-01-01 未來指示): モンスター
-    // カードの名前入力に「データしょうきょ」を入れてもリセット
-    // （完全消去の確認）になる。チケットは消費しない。
-    if (isDataEraseWord(name)) {
-      setNameError(null);
-      setNameConfirmed(false);
-      setConfirmErase(true);
-      return;
-    }
-    // nda-aikotoba-monster-v1: 「バトルスキップ」でバトル
-    // チュートリアルをスキップする。チケットは消費しない。
-    if (isBattleSkipWord(name)) {
-      skipBattleTutorial();
-      setName("");
-      setNameConfirmed(false);
-      setNameError("バトルチュートリアルをスキップしたよ");
-      return;
-    }
+    // nda-aikotoba-monster-v1 / nda-aikotoba-tutorial-v1:
+    // あいことば2件はカード生成に進めない（チケット不消費）。
+    if (handlePasswordWord()) return;
     setNameError(null);
     setNameConfirmed(true);
     (document.activeElement as HTMLElement | null)?.blur?.();
@@ -2258,6 +2265,9 @@ function SummonView({
     setTicketDrag({ active: false, target: null });
   }
   function insertTicket(target: "monster" | "item") {
+    // nda-aikotoba-tutorial-v1: チュートリアルの名前ステップ／段固定で
+    // 投入が止まる前に、あいことば2件を実行する。
+    if (handlePasswordWord()) return;
     // nda-tutorial-slot-lock-v1: チュートリアルのモンスター
     // 段では下の段（SPカード）に、SPカード段では上の段に
     // 入れられない。ドラッグ・キーどちらもここで止める。
@@ -2761,20 +2771,9 @@ function SummonView({
       setNameError("名前を入力してください");
       return;
     }
-    // nda-aikotoba-monster-v1: 確定を経ず投入されても
+    // nda-aikotoba-tutorial-v1: 確定を経ず投入されても、SP段でも
     // あいことば2件はカード生成に進めない（チケット不消費）。
-    if (kind === "monster" && isDataEraseWord(n)) {
-      setNameConfirmed(false);
-      setConfirmErase(true);
-      return;
-    }
-    if (kind === "monster" && isBattleSkipWord(n)) {
-      skipBattleTutorial();
-      setName("");
-      setNameConfirmed(false);
-      setNameError("バトルチュートリアルをスキップしたよ");
-      return;
-    }
+    if (handlePasswordWord()) return;
     if (energyEmpty && !isTutorialSummonStep()) {
       setNameError("ガチャチケットが足りないよ。毎日ログインで100枚もらえるよ");
       return;

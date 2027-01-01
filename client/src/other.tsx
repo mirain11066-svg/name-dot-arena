@@ -693,7 +693,7 @@ function PasswordView() {
         </div>
       )}
       {confirmErase && (
-        <div className="fixed inset-0 z-[400] flex items-center justify-center px-5" style={{ background: "rgba(10,8,24,0.62)" }} role="dialog" aria-modal="true" aria-label="データ完全消去の確認">
+        <div className="fixed inset-0 z-[400] flex items-center justify-center px-5" style={{ background: "rgba(10,8,24,0.62)" }} role="dialog" aria-modal="true" aria-label="データ完全消去の確認" data-nda-aikotoba-monster="v1">
           <div className="w-full max-w-[420px] rounded-2xl p-5" style={panelStyle}>
             <p className="font-dot text-center text-[19px] font-black text-[#b3261e]">データを完全に消す？</p>
             <p className="mt-2 text-center text-[13.5px] leading-relaxed text-[#6b4d12]">

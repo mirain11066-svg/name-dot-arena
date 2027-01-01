@@ -808,7 +808,11 @@ export function TutorialOverlay({ kind, cards, onClose, onStart, onGoSummon, onG
   // 操作待ち: 許可した所だけ反応・光る。それ以外は全面ロック。
   useEffect(() => {
     if (!isWait || !def?.allow) return;
-    const allowSel = def.allow;
+    // nda-aikotoba-tutorial-v1 (2027-01-01 未來指示): チュートリアル中でも
+    // 「データしょうきょ」の完全消去確認ダイアログは押せるようにする。
+    // ダイアログは許可セレクタ（チケット等）の外にあるため、ここで
+    // 常に許可へ足さないと capture のロックが「完全に消す／やめる」を止める。
+    const allowSel = `${def.allow}, [data-nda-aikotoba-monster]`;
     const glowSel = def.glow ?? def.allow;
     const allowed = (t: EventTarget | null) =>
       t instanceof Element && !!t.closest(allowSel);
