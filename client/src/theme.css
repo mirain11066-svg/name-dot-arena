@@ -9622,7 +9622,8 @@ button { touch-action: manipulation; }
 .nda-vs-side--foe img{transform:scaleX(-1)}
 @keyframes nda-vs-me{0%{transform:translateX(-110%)}70%{transform:translateX(2.5%)}85%{transform:translateX(-1%)}100%{transform:translateX(0)}}
 @keyframes nda-vs-foe{0%{transform:translateX(110%)}70%{transform:translateX(-2.5%)}85%{transform:translateX(1%)}100%{transform:translateX(0)}}
-.nda-vs-mark{position:absolute;left:50%;top:50%;z-index:2;font-weight:900;font-style:italic;font-size:clamp(90px,26vmin,300px);line-height:1;color:#ffb300;-webkit-text-stroke:3px #4e2600;text-shadow:0 6px 0 #b71c1c,0 12px 34px rgba(0,0,0,.7);animation:nda-vs-mark 2.9s cubic-bezier(.2,.9,.3,1) both;pointer-events:none}
+/* nda-vs-gradient-v1: 真ん中のVSは黄色→オレンジのドパグラデーション */
+.nda-vs-mark{position:absolute;left:50%;top:50%;z-index:2;font-weight:900;font-style:italic;font-size:clamp(90px,26vmin,300px);line-height:1;background:linear-gradient(180deg,#fff59d 0%,#ffee58 22%,#ffd600 45%,#ffb300 68%,#fb8c00 88%,#f4511e 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-stroke:3px #4e2600;filter:drop-shadow(0 6px 0 #b71c1c) drop-shadow(0 0 26px rgba(255,179,0,.85)) drop-shadow(0 12px 34px rgba(0,0,0,.7));animation:nda-vs-mark 2.9s cubic-bezier(.2,.9,.3,1) both;pointer-events:none}
 @keyframes nda-vs-mark{0%,18%{transform:translate(-50%,-50%) scale(.2) rotate(-8deg);opacity:0}30%{transform:translate(-50%,-50%) scale(1.15) rotate(2deg);opacity:1}42%{transform:translate(-50%,-50%) scale(1)}72%{transform:translate(-50%,-50%) scale(1.25)}100%{transform:translate(-50%,-50%) scale(9);opacity:0}}
 .nda-vs-flash{position:absolute;inset:0;z-index:3;background:#fff;opacity:0;pointer-events:none;animation:nda-vs-flash 2.9s ease-in both}
 @keyframes nda-vs-flash{0%,78%{opacity:0}92%{opacity:1}100%{opacity:0}}
