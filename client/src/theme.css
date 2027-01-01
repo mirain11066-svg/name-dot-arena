@@ -21842,7 +21842,7 @@ html[data-nda-fps="30"] .nda-dopa-rays,html[data-nda-fps="30"] .nda-rarityup-con
 .nda-avatar-v3__fighter--a .nda-avatar-v3__quote{left:6%}
 .nda-avatar-v3__fighter--b .nda-avatar-v3__quote{left:13%}
 .nda-avatar-v3__hero{position:absolute;z-index:3;left:50%;bottom:0;height:100%;width:auto;max-width:112%;
-  object-fit:contain;object-position:bottom;image-rendering:pixelated;
+  object-fit:contain;object-position:bottom;image-rendering:auto;/* nda-hero-b-quality-v1 ガビガビ防止 */
   filter:drop-shadow(4px 4px 0 rgba(0,0,0,.45)) drop-shadow(8px 9px 0 rgba(0,0,0,.35));transform:translateX(-50%)}
 /* nda-avatar-typeb-size-v1 (2027-01-01 未來指示「タイプB、タイプAぐらいのサイズに」):
    B素材は横に広く、共通のmax-width:112%で頭打ちになってAより小さく見えていた。

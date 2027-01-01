@@ -6,11 +6,13 @@
 // v6: タイプA周りの紫フチを黒へ（未來指示）。
 // v7: タイプA gif先頭フレームだけ透過なしで黒背景が定期的に
 // チカチカしていた分を、全フレーム透過で作り直し（未來指摘）。
-// 旧16差分webpは削除し、embedded-art/hero-a-v8.gif.b64 / hero-b-v5.gif.b64 同梱。
+// 旧16差分webpは削除し、embedded-art/hero-a-v8.gif.b64 / hero-b-v6.webp.b64 同梱。
 // v8 (nda-hero-a-fast-v1): 主人公作成でタイプAの出が遅い指摘。gifを
 // 同寸法・同フレーム・全フレーム透過のまま再圧縮し約1.8MB→約0.96MBへ。
+// v9 (nda-hero-b-quality-v1): タイプBガビガビ・透過ミス指摘。320x500 gifを
+// 元絵から460x720・全フレーム透過・縁の汚れ除去のアニメWebPへ作り直し。
 import heroAGif from "./assets/hero-a-v8.gif";
-import heroBGif from "./assets/hero-b-v5.gif";
+import heroBGif from "./assets/hero-b-v6.webp"; // nda-hero-b-quality-v1
 import cpuRobotArt from "./assets/cpu-robot.webp"; // nda-cpu-robot-v1 CPUアバターはロボット
 
 /** nda-cpu-robot-v1: CPU対戦相手のアバター（適当なロボット）。 */
