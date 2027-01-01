@@ -8604,7 +8604,7 @@ function ProfileSetup({
 // (the user's idea), bobbing in choppy dot steps. A tap
 // anywhere starts the game; the splash fades out as it goes.
 type TitleHeroCard = { src: string; objectPosition: string; rarity: string };
-function TitleScreen({ leaving, onStart, heroCards, audioArmed }: { leaving: boolean; onStart: () => void; heroCards?: TitleHeroCard[]; audioArmed?: boolean }) {
+function TitleScreen({ leaving, onStart, heroCards }: { leaving: boolean; onStart: () => void; heroCards?: TitleHeroCard[] }) {
   // nda-title-hero-frame-spin-v1: 枠付き・10秒ごとにクルッと
   // 一回転して別の所持カードへ。UI（文字・バッジ）はなし。
   const [heroIdx, setHeroIdx] = useState(() =>
@@ -8651,7 +8651,7 @@ function TitleScreen({ leaving, onStart, heroCards, audioArmed }: { leaving: boo
     <div
       role="button"
       tabIndex={0}
-      aria-label={audioArmed ? "タップしてゲームをはじめる" : "タップしてタイトルBGMを鳴らす"}
+      aria-label="タップしてゲームをはじめる"
       className={`${leaving ? "title-screen title-v4 title-screen--leaving" : "title-screen title-v4"}${isPhoneTitle ? " title-screen--phone" : ""}`} // nda-title-v4 完全一新
       onClick={onStart}
       onKeyDown={(e) => {
@@ -8728,9 +8728,9 @@ function TitleScreen({ leaving, onStart, heroCards, audioArmed }: { leaving: boo
         )}
       </div>
       <div className="tv4-start-wrap">
-        {/* nda-title-bgm-first-tap-v1: 音がまだ解錠前はTAP、鳴ったらSTART */}
+        {/* nda-title-start-only-v1: TAP表示なし。STARTオンリーで1タップ開始 */}
         {/* nda-title-start-dot-v1: 太い丸縁取りは背面レイヤー(data-text)で出す */}
-        <span className="tv4-start font-dot"><span className="tv4-start-text" data-text={audioArmed ? "START" : "TAP"}>{audioArmed ? "START" : "TAP"}</span></span>
+        <span className="tv4-start font-dot"><span className="tv4-start-text" data-text="START">START</span></span>
       </div>
       {/* nda-title-share-v1: 短ラベルだけ。押してもSTARTにならない */}
       <button
@@ -9063,7 +9063,7 @@ export function App() {
   // BGM開始だけに使いタイトルに滞在し、次の操作で開始する。
   // 既に音が解錠済み（自動再生できた／言語選択等で操作済み）
   // なら従来どおり1タップで開始する。
-  const [titleAudioArmed, setTitleAudioArmed] = useState(false);
+  const [, setTitleAudioArmed] = useState(false); // nda-title-start-only-v1 表示判定には使わない
   const titleAudioArmedRef = useRef(false);
   const armTitleAudio = () => {
     if (titleAudioArmedRef.current) return;
@@ -10503,21 +10503,13 @@ export function App() {
         <TitleScreen
           heroCards={titleHeroCards}
           leaving={titleState === "leaving"}
-          audioArmed={titleAudioArmed}
           onStart={() => {
             if (langGuideRef.current || perfGuideRef.current || consentGuideRef.current) return; // nda-lang-lock-v1 nda-fps-first-v1 nda-net-consent-v1 選択中は開始しない
             if (titleState !== "show") return;
-            // nda-title-bgm-first-tap-v1: 最初の操作はBGM開始
-            // だけ（タイトル滞在）。解錠済みなら即開始。
-            // nda-title-bgm-first-tap-v2: pointerdownの解錠でclick時点に
-            // ctxがrunning化する競合があり、ctx状態で判定すると最初の
-            // タップで開始してしまいタイトルBGMが聞こえなかった。
-            // 判定はarmedフラグだけにし、1回目は必ず滞在して鳴らす。
-            if (!titleAudioArmedRef.current) {
-              armTitleAudio();
-              menuBgmRef.current?.play();
-              return;
-            }
+            // nda-title-start-only-v1: TAP滞在なし。最初のタップで
+            // 音を解錠してそのまま開始する（STARTオンリー）。
+            armTitleAudio();
+            menuBgmRef.current?.play();
             // nda-title-blackout-v1: 暗転→黒保持→明転 (PC・スマホ共通)
             setTitleState("leaving");
             setTitleBlackout(true);
