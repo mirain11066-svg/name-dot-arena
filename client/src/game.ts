@@ -14331,7 +14331,8 @@ export function genericTransformForm(f: Fighter): Fighter {
     abilityName: "覚醒の力",
     abilityDesc: "変身中、与えるダメージが1.2倍になる。",
     artUrl: null,
-    appearance: { ...a, species: "generic-awakened", primary: a.accent ?? a.primary, secondary: a.primary, accent: a.secondary ?? a.accent, back: a.back === "wings" ? "cape" : "wings" },
+    // nda-awaken-consistency-v1: 色・翼/マント・髪・目・装備・性別・種族は元カードのまま引き継ぐ（入替・反転で別人に見えるのを防ぐ）。変わるのはオーラ等の演出だけ。
+    appearance: { ...a, species: "generic-awakened" },
   } as Fighter;
 }
 

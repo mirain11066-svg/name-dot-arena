@@ -389,7 +389,7 @@ type CardScene,
 type Fighter,
 } from "./game";
 import { cardLevelVersion, expNeedForNext, fighterLv, getCardLevel, scaledStats, subscribeCardLevel } from "./card-level"; // nda-card-level-unify-v1 // nda-card-level-v1
-import { ensureTransformArt, loadStoredArt } from "./real-art"; // nda-generic-transform-v1
+import { ensureTransformArt, loadStoredArt, transformArtKey } from "./real-art"; // nda-generic-transform-v1
 
 // Cooldown badge: a rounded pill in a vertical yellow-to-orange
 // gradient with the rounded display font, reading CT<n> — placed
@@ -2457,7 +2457,7 @@ function CardViewInner({
     if (still) return;
     if (species === "generic-awakened") {
       let live = true;
-      void loadStoredArt(fighter.name).then((stored) => { if (live && stored) setTransformArtUrl(stored); });
+      void loadStoredArt(transformArtKey(fighter.name)).then((stored) => { if (live && stored) setTransformArtUrl(stored); }); // nda-awaken-consistency-v1
       void ensureTransformArt(fighter as never).then((url) => { if (live) setTransformArtUrl(url); }).catch(() => {});
       return () => { live = false; };
     }

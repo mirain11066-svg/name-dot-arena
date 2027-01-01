@@ -227,9 +227,17 @@ function artPrompt(card: Card): string {
   }
   const form = FORM_WORDS[a.form ?? "humanoid"] ?? "a humanoid character";
   const element = ELEMENT_WORDS[card.elementId] ?? card.elementId;
+  // nda-awaken-consistency-v1: 覚醒・変身後は別キャラではなく元カードの
+  // 同一個体の強化形態。名前・二つ名は元のものに戻して意味の手がかりを
+  // 揃え、性別・年齢感・種族・顔・髪・目・肌・服装・装備・象徴モチーフは
+  // 元のまま、変わるのはオーラ・発光模様・装飾の進化・属性演出だけに絞る。
+  const awakened = a.species === "generic-awakened" || /（覚醒）$/.test(card.name);
+  const baseName = card.name.replace(/（覚醒）$/, "");
+  const baseEpithet = card.epithet.replace(/^覚醒・/, "");
   return [
     DOT_LEAD,
-    `The character is ${form}${a.gender ? `, clearly ${a.gender === "female" ? "female" : "male"} in appearance` : ""}, the one and only being summoned by the Japanese name "${card.name}" (title: ${card.epithet}), with ${element} power, standing in a rich place that fits the character.`, // nda-first-gender-v1
+    `The character is ${form}${a.gender ? `, clearly ${a.gender === "female" ? "female" : "male"} in appearance` : ""}, the one and only being summoned by the Japanese name "${baseName}" (title: ${baseEpithet}), with ${element} power, standing in a rich place that fits the character.`, // nda-first-gender-v1
+    ...(awakened ? [`AWAKENED FORM of that exact same character "${baseName}": this is the same individual in a powered-up form, NOT a new or different character. Keep the exact same gender, age impression, species and body plan, face, hairstyle and hair color, eye color, skin or body color, outfit design and its colors, weapon and headgear, and the signature motif that expresses the meaning of the name "${baseName}". Never change the gender, never turn into a different person or a different creature, and do not invent unrelated motifs. The ONLY changes allowed are a stronger ${element} aura, glowing patterns on the same outfit, evolved trim and ornaments, and more dramatic elemental effects around the same character. Correct anatomy: exactly two arms and two legs for a humanoid (or the natural limbs of its species), natural hands and face, no extra limbs, no merged or distorted body parts.`] : []),
     "Read the meaning, sound and mood of that name and let the character's design express it.",
     // nda-orica-custom-art-v1: 指示はイラストの見た目だけに反映する。
     ...(a.customArtInstruction ? [`Player illustration direction (visual appearance only; do not change the character's name, title, abilities, stats, or add any text): ${a.customArtInstruction}`] : []),
@@ -266,7 +274,8 @@ async function generateOnce(card: Card): Promise<string> {
   const prompt = encodeURIComponent(artPrompt(card));
   const url =
     `https://image.pollinations.ai/prompt/${prompt}` +
-    `?width=640&height=896&seed=${seedForName(card.name + ((card.appearance as Appearance).gender ?? "") + ((card.appearance as Appearance).customArtInstruction ?? ""))}&nologo=true`; // nda-orica-custom-art-v1
+    // nda-awaken-consistency-v1: 覚醒後は元カードと同じseedで生成し、構図と見た目を元に寄せる。
+    `?width=640&height=896&seed=${seedForName(card.name.replace(/（覚醒）$/, "") + ((card.appearance as Appearance).gender ?? "") + ((card.appearance as Appearance).customArtInstruction ?? ""))}&nologo=true`; // nda-orica-custom-art-v1
   const { res, blob } = await fetchTimed(90_000, async (signal) => {
     const r = await fetch(url, { signal });
     return { res: r, blob: r.ok ? await r.blob() : null };
@@ -621,18 +630,24 @@ async function storeArt(name: string, dataUrl: string): Promise<void> {
 // されない。生成が終わるまで仮絵は出さず、カード表示は
 // イラスト生成中のまま待つ。
 const transformArtInFlight = new Map<string, Promise<string>>();
+// nda-awaken-consistency-v1: 旧キーで保存された別人に見える覚醒絵は
+// 使わず、新しい同一人物制約＋元seedで作り直す。
+export function transformArtKey(name: string): string {
+  return `${name}#awaken-v2`;
+}
 export function ensureTransformArt(form: Card): Promise<string> {
-  const existing = transformArtInFlight.get(form.name);
+  const key = transformArtKey(form.name);
+  const existing = transformArtInFlight.get(key);
   if (existing) return existing;
   const job = (async () => {
-    const stored = await loadStoredArt(form.name);
+    const stored = await loadStoredArt(key);
     if (stored && (await preloadArt(stored))) return stored;
     const dataUrl = await generateRealArt(form);
-    await storeArt(form.name, dataUrl);
+    await storeArt(key, dataUrl);
     return dataUrl;
   })();
-  transformArtInFlight.set(form.name, job);
-  job.catch(() => transformArtInFlight.delete(form.name));
+  transformArtInFlight.set(key, job);
+  job.catch(() => transformArtInFlight.delete(key));
   return job;
 }
 
