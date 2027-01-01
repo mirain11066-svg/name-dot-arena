@@ -360,8 +360,8 @@ const STEPS: Record<string, StepDef> = {
     "チケットに好きな名前を書いて、上の段へ入れて、ダイヤルを回すの。実際にやってみてちょうだい",
   ] },
   "monster-name": {
-    wait: "チケットに好きな名前を書いて「決定」を押してちょうだい。最初のオリジナルだけ、イラストは設定でオート／カスタムに変えられるわよ♡ カスタムなら、ダイヤルを回してオリカ判定が決まった後に指示が出るわよ", // nda-first-gender-v1
-    allow: "#platinum-ticket, [data-nda-orica-guide]",
+    wait: "チケットに好きな名前を書いて「決定」を押してちょうだい", // nda-orica-prompt-after-dial-v1 オート／カスタム説明はダイヤル後のオリカ判定で初めて
+    allow: "#platinum-ticket",
     glow: "#summon-name, .platinum-ticket-confirm",
   },
   "monster-ticket": {

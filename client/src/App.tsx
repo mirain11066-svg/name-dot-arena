@@ -1680,9 +1680,13 @@ function SummonView({
   // 設定で保存済みの指示があれば判定後入力の初期値にする。
   const [oricaCustomArt, setOricaCustomArt] = useState("");
   const [pendingCustomArt, setPendingCustomArt] = useState<{ name: string; forceOriginal?: boolean } | null>(null);
+  // nda-orica-prompt-after-dial-v1 (2027-01-02 未來指示): オート／
+  // カスタムの説明・表示はダイヤル前には出さず、ダイヤル後の
+  // オリカ判定で初めて出す。設定からの変更は残す。
+  const [oricaPromptMode, setOricaPromptMode] = useState<OricaArtMode>("auto");
   const hasOriginalMonster = cards.some((c) => c.classId !== "item" && isContestEligible(c));
   const showOricaArtMode = cardsReady && !hasOriginalMonster;
-  const customArtEligible = showOricaArtMode && oricaArtMode === "custom";
+  const customArtEligible = showOricaArtMode;
   // nda-aikotoba-tutorial-v1 (2027-01-01 未來指示): チュートリアル中でも
   // 「データしょうきょ」「すべてスキップ」の実行が効くようにする。
   // 決定・チケット投入・生成開始のどの経路でも、段固定（モンスター／
@@ -2839,12 +2843,13 @@ function SummonView({
         return;
       }
     }
-    // nda-orica-custom-after-v1: 候補なし＝オリカ判定後。カスタム設定の
-    // 初回オリカだけ指示を出す。SP（kind=item）では出さない。
+    // nda-orica-prompt-after-dial-v1: 候補なし＝オリカ判定後。
+    // 初回オリカだけ説明と選択を出す。SP（kind=item）では出さない。
     if (kind === "monster" && customArtEligible) {
       submitLockRef.current = false;
       setGachaBusy(false);
       setOricaCustomArt(oricaArtSetting.instruction);
+      setOricaPromptMode(oricaArtMode);
       setPendingCustomArt({ name: n });
       setPhase("idle");
       return;
@@ -2877,6 +2882,7 @@ function SummonView({
     // nda-orica-custom-after-v1: オリジナル生成を選んだ＝オリカ判定後。
     if (customArtEligible) {
       setOricaCustomArt(oricaArtSetting.instruction);
+      setOricaPromptMode(oricaArtMode);
       setPendingCustomArt({ name: typed, forceOriginal: true });
       setPhase("idle");
       return;
@@ -2890,12 +2896,12 @@ function SummonView({
   function confirmCustomArt() {
     if (!pendingCustomArt || submitLockRef.current) return;
     const instruction = oricaCustomArt.trim().slice(0, 160);
-    if (!instruction) {
+    if (oricaPromptMode === "custom" && !instruction) {
       setNameError("カスタムのイラスト指示を入れてね");
       document.getElementById("orica-custom-art")?.focus({ preventScroll: true });
       return;
     }
-    setOricaArtSetting("custom", instruction);
+    setOricaArtSetting(oricaPromptMode, instruction);
     submitLockRef.current = true;
     setGachaBusy(true);
     playSummonChargeSe();
@@ -2903,7 +2909,7 @@ function SummonView({
     const pending = pendingCustomArt;
     setPendingCustomArt(null);
     setPhase("charge");
-    summon.mutate({ n: pending.name, kind: "monster", forceOriginal: pending.forceOriginal, customArtInstruction: instruction });
+    summon.mutate({ n: pending.name, kind: "monster", forceOriginal: pending.forceOriginal, ...(oricaPromptMode === "custom" ? { customArtInstruction: instruction } : {}) });
   }
   function cancelCustomArt() {
     setPendingCustomArt(null);
@@ -3916,14 +3922,6 @@ function SummonView({
               </button>
             )}
           </div>
-          {showOricaArtMode && tutorialSlotLock() !== "item" && (
-            <button type="button" data-nda-orica-guide="v1"
-              className="nda-orica-art-guide font-dot"
-              aria-label={`初回オリカのイラストは設定でオート／カスタムを変更できる。現在は${oricaArtMode === "custom" ? "カスタム" : "オート"}`}
-              onClick={() => { if (!isTutorialSummonStep()) onSettings(); }}>
-              初回オリカのイラスト：設定でオート／カスタム（今は{oricaArtMode === "custom" ? "カスタム" : "オート"}）
-            </button>
-          )}
           {nameError && (
             <p id="summon-name-error" role="alert" className="summon-name-error font-dot">
               {nameError}
@@ -3933,19 +3931,28 @@ function SummonView({
         )
       )}
       {pendingCustomArt && (
-        <div className="fixed inset-0 z-[390] flex items-center justify-center px-5" style={{ background: "rgba(10,8,24,0.55)" }} role="dialog" aria-modal="true" aria-label="カスタムイラストの指示" data-nda-orica-custom-prompt="v1">
+        <div className="fixed inset-0 z-[390] flex items-center justify-center px-5" style={{ background: "rgba(10,8,24,0.55)" }} role="dialog" aria-modal="true" aria-label="オリカのイラスト選択" data-nda-orica-custom-prompt="v2">
           <div className="nda-orica-art-mode font-dot w-full max-w-[420px] px-4 py-4 text-center" style={{ background: "repeating-conic-gradient(rgba(138,106,36,.12) 0% 25%, transparent 0% 50%) 0 0 / 4px 4px, linear-gradient(180deg,#fff8dc 0 50%,#ffe9a8 50% 100%)", filter: "drop-shadow(3px 3px 0 rgba(58,36,0,.85))" }}>
-            <p className="text-[17px] font-black text-[#4a3200]">オリカのイラスト指示</p>
-            <p className="mt-1 text-[12.5px] font-bold text-[#6b4d12]">見た目だけ。仕様は自動だよ。</p>
-            <textarea id="orica-custom-art" value={oricaCustomArt} maxLength={160} rows={3} autoFocus
-              onChange={(e) => { setOricaCustomArt(e.target.value); if (nameError) setNameError(null); }}
-              placeholder="見た目の指示（例：銀髪・青いマント・星空）"
-              aria-label="カスタムイラストの指示"
-              className="nda-orica-custom-art-input font-dot" />
+            <p className="text-[17px] font-black text-[#4a3200]">オリカのイラスト</p>
+            <p className="mt-1 text-[12.5px] font-bold text-[#6b4d12]">最初のオリジナルだけ、イラストをオート／カスタムで選べるよ。設定でも変えられるよ。見た目だけ。仕様は自動だよ。</p>
+            <div className="nda-orica-art-mode-row mt-3" role="radiogroup" aria-label="オリカのイラストを選ぶ">
+              {([["auto", "オート"], ["custom", "カスタム"]] as const).map(([v, label]) => (
+                <button key={v} type="button" role="radio" aria-checked={oricaPromptMode === v}
+                  className={`nda-orica-art-mode-btn${oricaPromptMode === v ? " nda-orica-art-mode-btn--on" : ""}`}
+                  onClick={() => { setOricaPromptMode(v); setNameError(null); }}>{label}</button>
+              ))}
+            </div>
+            {oricaPromptMode === "custom" && (
+              <textarea id="orica-custom-art" value={oricaCustomArt} maxLength={160} rows={3} autoFocus
+                onChange={(e) => { setOricaCustomArt(e.target.value); if (nameError) setNameError(null); }}
+                placeholder="見た目の指示（例：銀髪・青いマント・星空）"
+                aria-label="カスタムイラストの指示"
+                className="nda-orica-custom-art-input font-dot" />
+            )}
             {nameError && <p role="alert" className="mt-2 text-[13px] font-bold text-[#b3261e]">{nameError}</p>}
             <div className="mt-3 grid grid-cols-2 gap-2">
               <button type="button" onClick={cancelCustomArt} className="nda-orica-art-mode-btn font-dot">やめる</button>
-              <button type="button" onClick={confirmCustomArt} className="nda-orica-art-mode-btn nda-orica-art-mode-btn--on font-dot">この指示で生成</button>
+              <button type="button" onClick={confirmCustomArt} className="nda-orica-art-mode-btn nda-orica-art-mode-btn--on font-dot">{oricaPromptMode === "custom" ? "この指示で生成" : "オートで生成"}</button>
             </div>
           </div>
         </div>
