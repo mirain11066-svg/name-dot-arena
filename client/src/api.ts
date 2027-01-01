@@ -10,6 +10,7 @@ import { ndaConfig } from "./nda-config";
 import { stripCardTextFields } from "../../server/src/card-core";
 import { clearRentalDeckOverlay, isRentalId, loadRentalDeckOverlay, saveRentalDeckOverlay } from "./rental-cards"; // nda-rental-200-v1
 import { getRankingOptIn } from "./ranking-optin"; // nda-surume-server-v1
+import { waitForNetConsent } from "./net-consent"; // nda-net-consent-v1
 
 type Api = {
   [K in keyof Actions]: Actions[K] extends {
@@ -135,7 +136,16 @@ export const api = new Proxy(
           const rentalCount = rentalDeckIds.filter((id) => isRentalId(id)).length;
           args = { ...a, cardIds: a.cardIds.filter((id) => id > 0).slice(0, 3 - rentalCount) };
         }
-        const result = apiBase
+        // nda-net-consent-v1: 外部通信の同意が未選択の間は
+        // サーバーへ一切送らず、開始前の選択が済むまで待つ。
+        // 拒否（no）の場合は端末内バックエンドで遊ぶ形にし、
+        // オンライン系は分かりやすい文言で止める。
+        const consent = await waitForNetConsent();
+        const useRemote = !!apiBase && consent === "yes";
+        if (!useRemote && /^(online|trade|listFriends|searchFriend|requestFriend|respondFriend|sendFriendGift|claimFriendGifts|challengeFriend|pollFriendChallenge|respondFriendChallenge)/.test(prop)) {
+          throw new Error("通信OFFだよ。設定で外部通信をONにするとオンライン機能が使えるよ");
+        }
+        const result = useRemote
           ? await callRemote(prop, stripCardTextDeep(args))
           : await (async () => {
               // nda-iframe-boot-v2: ローカルバックエンドは全カード定義
@@ -143,7 +153,7 @@ export const api = new Proxy(
               // 起動をiframe/iPhoneでも止めない。空の時だけ後読み。
               const { localActions } = await import("./local-backend");
               const fn = localActions[prop];
-              if (!fn) throw new Error(`未対応の操作です: ${prop}`);
+              if (!fn) throw new Error("通信OFFだよ。設定で外部通信をONにするとこの機能が使えるよ"); // nda-net-consent-v1
               return stripCardTextDeep(await fn(stripCardTextDeep(args ?? {})));
             })();
         if (prop === "saveDeck" && rentalDeckIds && result && typeof result === "object" && "id" in result) {

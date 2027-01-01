@@ -63,6 +63,7 @@ import {
   expAward, levelFromExp, levelProgress, titleById, PLAYER_TITLES,
 } from "../../server/src/player-level";
 import { parseWorkTitleId, workTitleProgress, WORK_BY_SPECIES } from "../../server/src/work-titles";
+import { getNetConsent } from "./net-consent"; // nda-net-consent-v1
 
 interface StoredCard extends GeneratedCard {
   id: number;
@@ -372,6 +373,15 @@ function questProgress() {
 
 const ONLINE_ERROR =
   "オンライン対戦にはサーバーが必要です。config.js の apiBase に無料サーバーのURLを設定してください";
+
+// nda-net-consent-v1: 外部通信を拒否して端末内で遊ぶ形では、
+// 世界唯一所有の確認はできない代わりに、端末内だけの所有
+// として新規カードを確定できる（サーバー側の所有権・台帳
+// には一切触れない）。通信ONへ切り替えるとサーバー側
+// セーブで遊ぶ形になり、端末内カードは移らない。
+function offlineLocalOnly(): boolean {
+  return getNetConsent() === "no";
+}
 
 // ガチャチケット: 毎日ログイン（JST日付変更後の初アクセス）
 // で100枚付与、新規ガチャ1回で1枚消費（所持済み無料）。
@@ -984,8 +994,12 @@ export const localActions: Record<string, (args: any) => Promise<any>> = {
     }
     // nda-world-unique-owner-v1: サーバーで所有権を確認できない
     // ローカル生成では、新規カードを確定させない（所持済みの
-    // 再召喚だけ上を通る）。
-    throw new Error("サーバーで所有権を確認できなかったよ。通信環境を確認してもう一度試してね");
+    // 再召喚だけ上を通る）。ただし外部通信を拒否した端末内
+    // モード（nda-net-consent-v1）では端末内だけの所有として
+    // 確定する。拒否しても核のガチャが止まらないため。
+    if (!offlineLocalOnly()) {
+      throw new Error("サーバーで所有権を確認できなかったよ。通信環境を確認してもう一度試してね");
+    }
     // nda-tutorial-act-v1: チュートリアル不足時は1回だけ2枚付与
     if (settleTickets(s) < 1 && args.tutorialGrant && !s.claimedQuests.includes("tutorial-grant-v1")) {
       s.claimedQuests.push("tutorial-grant-v1");
@@ -1162,7 +1176,10 @@ export const localActions: Record<string, (args: any) => Promise<any>> = {
     const existing = s.cards.find((c) => c.name === name && (String(f?.classId ?? "") === "item" ? c.classId === "item" : c.classId !== "item")); // nda-sp-same-name-v1
     if (existing) return { card: existing, alreadyOwned: true, cpGained: 0 };
     // nda-world-unique-owner-v1: QR取込もサーバー確認なしでは確定しない。
-    throw new Error("サーバーで所有権を確認できなかったよ。通信環境を確認してもう一度試してね");
+    // 端末内モード（nda-net-consent-v1）では端末内だけの所有として確定する。
+    if (!offlineLocalOnly()) {
+      throw new Error("サーバーで所有権を確認できなかったよ。通信環境を確認してもう一度試してね");
+    }
     const clamp = (v: unknown, lo: number, hi: number) =>
       Math.max(lo, Math.min(hi, Math.round(Number(v) || lo)));
     const gen = generateFromName(name);
@@ -1460,7 +1477,10 @@ export const localActions: Record<string, (args: any) => Promise<any>> = {
         };
       }
       // nda-world-unique-owner-v1: 限定カードもサーバー確認なしでは渡さない。
-      throw new Error("サーバーで所有権を確認できなかったよ。通信環境を確認してもう一度試してね");
+      // 端末内モード（nda-net-consent-v1）では端末内だけの所有として渡す。
+      if (!offlineLocalOnly()) {
+        throw new Error("サーバーで所有権を確認できなかったよ。通信環境を確認してもう一度試してね");
+      }
       const card = insertCard(LIMITED_CARD);
       if (!s.claimedQuests.includes(passwordKey(def.id))) {
         s.claimedQuests.push(passwordKey(def.id));

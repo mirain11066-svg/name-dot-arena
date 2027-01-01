@@ -26,6 +26,7 @@ import { OBTAIN_KIND_LABEL, unlockWithObtainPopup, type ObtainKind } from "./obt
 import mycolleEntryArt from "./assets/mycolle-bg-castle.webp"; // nda-mycolle-entry-topright-v1
 import { InstallGuide, shouldShowInstallGuide } from "./install-guide";
 import { getFpsMode, setFpsMode, shouldShowPerfGuide, markPerfGuideSeen, type FpsMode } from "./fps"; // nda-perf-guide-v1
+import { getNetConsent, setNetConsent } from "./net-consent"; // nda-net-consent-v1
 import { LANGUAGES, getLanguage, hasChosenLanguage, t, useLanguage, type LangCode } from "./i18n"; // nda-i18n-18-v1 nda-i18n-major-v2
 import {
 TutorialOverlay,
@@ -8895,6 +8896,7 @@ export function App() {
   useEffect(() => {
     let alive = true;
     const tick = () => {
+      if (getNetConsent() !== "yes") return; // nda-net-consent-v1 同意前・拒否時は定期通信しない
       // nda-sp-battle-perf-v4: バトル中は申し込みポップアップを
       // 出さない仕様なので、5秒ごとの通信自体を止める。
       if (battleActiveRef.current) return;
@@ -8933,6 +8935,14 @@ export function App() {
   const perfGuideNextRef = useRef<"title" | "tutorial">("title");
   const perfGuideRef = useRef(false);
   perfGuideRef.current = perfGuide;
+  // nda-net-consent-v1: 情報収集条件の厳密読み対策。言語・FPS
+  // の次、ゲーム開始前に外部通信の目的・内容を明示して許可／
+  // 拒否を選んでもらう。未選択の間は api 側で通信を待たせ、
+  // タイトル開始・BGM開始も止める。
+  const [consentGuide, setConsentGuide] = useState(false);
+  const consentGuideRef = useRef(false);
+  consentGuideRef.current = consentGuide;
+  const consentNextRef = useRef<"title" | "tutorial">("title");
   const tutorialCheckedRef = useRef(false);
   const startTutorial = async (kind: TutorialKind) => {
     if (kind === "summon") {
@@ -9030,6 +9040,23 @@ export function App() {
     }, 200);
     return () => { window.clearInterval(iv); window.clearTimeout(timer); };
   }, [titleState]);
+  useEffect(() => {
+    // nda-net-consent-v1: 言語・FPS選択済みで外部通信の同意が
+    // 未選択なら、タイトルが見えたら開始前に同意画面を出す。
+    if (titleState !== "show" || !hasChosenLanguage() || shouldShowPerfGuide() || getNetConsent()) return;
+    let timer = 0;
+    const iv = window.setInterval(() => {
+      const splash = document.getElementById("nda-boot-splash");
+      const title = document.querySelector(".title-screen");
+      if (!splash && title) {
+        window.clearInterval(iv);
+        timer = window.setTimeout(() => {
+          if (!getNetConsent() && !langGuideRef.current && !perfGuideRef.current) setConsentGuide(true);
+        }, 450);
+      }
+    }, 200);
+    return () => { window.clearInterval(iv); window.clearTimeout(timer); };
+  }, [titleState]);
   const [titleBlackout, setTitleBlackout] = useState(false);
   // nda-title-bgm-first-tap-v1 (2026-12-29 未來指示): ブラウザの
   // 自動再生制限でタイトルBGMはタップ前は鳴らせない。従来は
@@ -9053,12 +9080,12 @@ export function App() {
     // pointerdownではまだ立てない（同じタップのclickで
     // 開始してしまうため。立てるのはclick側）。
     const onPointer = (e: PointerEvent) => {
-      if (langGuideRef.current || perfGuideRef.current) return; // nda-lang-lock-v1 nda-fps-first-v1 言語/FPS選択中はBGMも始めない
+      if (langGuideRef.current || perfGuideRef.current || consentGuideRef.current) return; // nda-lang-lock-v1 nda-fps-first-v1 nda-net-consent-v1 選択中はBGMも始めない
       const el = e.target instanceof Element ? e.target : null;
       if (!el?.closest(".title-screen") || el.closest(".tv4-share")) armTitleAudio();
     };
     const onKey = (e: KeyboardEvent) => {
-      if (langGuideRef.current || perfGuideRef.current) return; // nda-lang-lock-v1 nda-fps-first-v1
+      if (langGuideRef.current || perfGuideRef.current || consentGuideRef.current) return; // nda-lang-lock-v1 nda-fps-first-v1 nda-net-consent-v1
       if (e.key !== "Enter" && e.key !== " ") armTitleAudio();
     };
     window.addEventListener("pointerdown", onPointer, { passive: true, capture: true });
@@ -10218,6 +10245,7 @@ export function App() {
                 setLang(langPick);
                 setLangGuide(false);
                 if (shouldShowPerfGuide()) { perfGuideNextRef.current = "title"; setPerfGuide(true); }
+                else if (!getNetConsent()) { consentNextRef.current = "title"; setConsentGuide(true); } // nda-net-consent-v1
               }}>
               {t(langPick, "decide")}
             </button>
@@ -10265,9 +10293,54 @@ export function App() {
               onClick={() => {
                 markPerfGuideSeen();
                 setPerfGuide(false);
-                if (perfGuideNextRef.current === "tutorial") setTutorialWelcome(true);
+                if (!getNetConsent()) { consentNextRef.current = perfGuideNextRef.current; setConsentGuide(true); } // nda-net-consent-v1
+                else if (perfGuideNextRef.current === "tutorial") setTutorialWelcome(true);
               }}>
               これで始める
+            </button>
+          </div>
+        </div>
+      )}
+
+      {consentGuide && !langGuide && !perfGuide && (
+        <div className="nda-net-consent-v1 fixed inset-0 z-[420] flex items-center justify-center bg-black/70 p-4"
+          role="dialog" aria-modal="true" aria-label="外部通信について" data-nda-net-consent="v1"
+          onPointerDown={(e) => e.stopPropagation()}
+          onClick={(e) => e.stopPropagation()}>
+          <div className="font-dot max-h-[92dvh] w-full max-w-md overflow-y-auto rounded-[26px] border-[3px] border-[#a87b14] px-5 py-5 shadow-[0_6px_0_#6e4f08,0_24px_50px_rgba(74,48,8,0.5)]"
+            style={{ background: "linear-gradient(180deg,#fffaf0,#f7ead0 58%,#ecd9a8)" }}>
+            <h2 className="text-center text-[23px] font-black text-[#4a3200]">外部通信について</h2>
+            <p className="mt-2 text-[13.5px] font-bold leading-relaxed text-[#6b4d12]">
+              始める前に選んでね。あとで設定から変えられるよ。
+            </p>
+            <p className="mt-2 text-[13.5px] font-bold leading-relaxed text-[#6b4d12]">
+              <span className="text-[#1e7d32]">通信して始める</span>と、セーブ・オンライン対戦・トレード・フレンド・カード生成のためにゲーム用サーバーと通信するよ。送るのは端末ごとのID、プレイヤー名、所持カードやデッキ、入力した名前だよ。オリジナルカードの絵を作る時は、名前と見た目の指示をイラスト生成サービスへ送る場合があるよ。アクセス解析や広告のための送信はしていないよ。降臨ランキングへの公開は、別に任意でONにした時だけだよ。
+            </p>
+            <p className="mt-2 text-[13.5px] font-bold leading-relaxed text-[#6b4d12]">
+              <span className="text-[#1e6fe8]">通信しないで始める</span>と、この端末の中だけで遊ぶ形になるよ。ストーリー・CPU対戦・ガチャ・デッキ編成は遊べるけど、オンライン対戦・トレード・フレンド・「世界で1枚だけ」の所有・新しいオリジナル絵の生成は使えないよ。セーブは通信する側とは別になるよ。
+            </p>
+            <p className="mt-2 text-[13.5px] font-bold leading-relaxed text-[#6b4d12]">
+              今までのセーブを使うなら「通信して始める」を選んでね。
+            </p>
+            <button type="button" data-nda-net-consent="yes"
+              className="font-dot mt-4 min-h-[56px] w-full rounded-full border-[3px] border-[#a87b14] text-[18px] font-black text-[#2a1c00] shadow-[0_4px_0_#6e4f08] active:translate-y-[1px]"
+              style={{ background: "linear-gradient(180deg,#ffe27a,#e8b81e)" }}
+              onClick={() => {
+                setNetConsent("yes");
+                setConsentGuide(false);
+                if (consentNextRef.current === "tutorial") setTutorialWelcome(true);
+              }}>
+              通信して始める
+            </button>
+            <button type="button" data-nda-net-consent="no"
+              className="font-dot mt-3 min-h-[52px] w-full rounded-full border-[3px] border-[#0b3f8f] text-[17px] font-black text-white shadow-[0_4px_0_#0b3f8f] active:translate-y-[1px]"
+              style={{ background: "linear-gradient(180deg,#7cc7ff,#1e6fe8)" }}
+              onClick={() => {
+                setNetConsent("no");
+                setConsentGuide(false);
+                if (consentNextRef.current === "tutorial") setTutorialWelcome(true);
+              }}>
+              通信しないで始める
             </button>
           </div>
         </div>
@@ -10434,7 +10507,7 @@ export function App() {
           leaving={titleState === "leaving"}
           audioArmed={titleAudioArmed}
           onStart={() => {
-            if (langGuideRef.current || perfGuideRef.current) return; // nda-lang-lock-v1 nda-fps-first-v1 言語/FPS選択中は開始しない
+            if (langGuideRef.current || perfGuideRef.current || consentGuideRef.current) return; // nda-lang-lock-v1 nda-fps-first-v1 nda-net-consent-v1 選択中は開始しない
             if (titleState !== "show") return;
             // nda-title-bgm-first-tap-v1: 最初の操作はBGM開始
             // だけ（タイトル滞在）。解錠済みなら即開始。

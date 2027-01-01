@@ -29,6 +29,7 @@ import { skipAllTutorial, type TutorialKind } from "./tutorial"; // nda-aikotoba
 import { isAllSkipWord, isDataEraseWord, performDataErase } from "./password-words"; // nda-aikotoba-subete-skip-v1
 import { getOricaArtSetting, setOricaArtSetting, type OricaArtMode } from "./orica-art-setting"; // nda-orica-art-settings-v1
 import { getRankingOptIn, setRankingOptIn, storageAvailable, isEmbedded } from "./ranking-optin"; // nda-surume-server-v1
+import { getNetConsent, setNetConsent } from "./net-consent"; // nda-net-consent-v1
 
 const FIELDS = actionFields<typeof Actions>();
 type MailHub = ApiResponse<typeof api, "listMail">;
@@ -92,6 +93,7 @@ function SettingsView({ onTutorial }: { onTutorial: (kind: TutorialKind) => void
   const [oricaArt, setOricaArt] = useState(getOricaArtSetting); // nda-orica-art-settings-v1
   const chooseOricaArt = (mode: OricaArtMode) => setOricaArt(setOricaArtSetting(mode)); // nda-orica-fresh-prompt-v1 設定は切替だけ
   const [rankingOptIn, setRankingOptInState] = useState(getRankingOptIn); // nda-surume-server-v1
+  const [netConsent, setNetConsentState] = useState(getNetConsent); // nda-net-consent-v1
   const [saveOk] = useState(storageAvailable); // nda-surume-server-v1
   const [embedded] = useState(isEmbedded); // nda-surume-server-v1
   const chooseHome = (key: string, value: string, set: (v: string) => void) => {
@@ -140,7 +142,26 @@ function SettingsView({ onTutorial }: { onTutorial: (kind: TutorialKind) => void
       <section aria-label="外部通信とランキング登録" data-nda-external-comms="v1" className="mt-3 rounded-2xl px-4 py-3" style={panelStyle}>
         <h3 className="font-dot text-[16px] text-[#7a5200]">外部通信について</h3>
         <p className="mt-1 text-[12px] leading-relaxed text-[#6b4d12]">
-          このゲームは、セーブ・オンライン対戦・トレード・フレンド・カード生成のためにゲーム用サーバーと通信するよ。送るのは端末ごとのID、プレイヤー名、所持カードやデッキ、入力した名前など、遊ぶために必要な分だけだよ。アクセス解析や広告のための送信はしていないよ。
+          外部通信がONの時は、セーブ・オンライン対戦・トレード・フレンド・カード生成のためにゲーム用サーバーと通信するよ。送るのは端末ごとのID、プレイヤー名、所持カードやデッキ、入力した名前など、遊ぶために必要な分だけだよ。オリジナルカードの絵を作る時は、名前と見た目の指示をイラスト生成サービスへ送る場合があるよ。アクセス解析や広告のための送信はしていないよ。OFFの時はこの端末の中だけで遊ぶ形になり、オンライン対戦・トレード・フレンド・「世界で1枚だけ」の所有・新しいオリジナル絵の生成は使えないよ。セーブはON側とOFF側で別になるよ。
+        </p>
+        <div className="mt-2 flex items-center justify-between gap-2">
+          <span className="font-dot text-[14px] font-black text-[#6b4d12]">外部通信</span>
+          <button type="button" role="switch" aria-checked={netConsent === "yes"}
+            aria-label="外部通信のオンオフ" data-nda-net-consent="settings"
+            onClick={() => {
+              const next = netConsent === "yes" ? "no" : "yes";
+              setNetConsentState(setNetConsent(next));
+              window.location.reload(); // nda-net-consent-v1 セーブ側を切り替えるため読み直す
+            }}
+            className="font-dot min-h-[40px] min-w-[92px] rounded-xl text-[14px] font-black active:scale-95"
+            style={netConsent === "yes"
+              ? { background: "linear-gradient(180deg,#9fe8b0,#3ecf5a)", color: "#123d1a", border: "2px solid #1e7d32" }
+              : { background: "#fffdf4", color: "#7a6a45", border: "2px solid #c9b078" }}>
+            {netConsent === "yes" ? "ON 通信する" : "OFF 通信しない"}
+          </button>
+        </div>
+        <p className="mt-1 text-[12px] leading-relaxed text-[#6b4d12]">
+          切り替えると画面を読み直すよ。今までのセーブはON側にあるよ。
         </p>
         <div className="mt-2 flex items-center justify-between gap-2">
           <span className="font-dot text-[14px] font-black text-[#6b4d12]">降臨ランキング登録（任意）</span>
@@ -155,7 +176,7 @@ function SettingsView({ onTutorial }: { onTutorial: (kind: TutorialKind) => void
           </button>
         </div>
         <p className="mt-1 text-[12px] leading-relaxed text-[#6b4d12]">
-          ONの時だけ、プレイヤー名・スコア・使ったカード名3枚を送ってランキングに公開するよ。OFFの間は送らないよ（報酬ジュエルはもらえるよ）。
+          外部通信とランキング登録の両方がONの時だけ、プレイヤー名・スコア・使ったカード名3枚を送ってランキングに公開するよ。どちらかOFFの間は送らないよ（報酬ジュエルはもらえるよ）。
         </p>
         {embedded && (
           <p className="mt-1 text-[12px] leading-relaxed text-[#6b4d12]">

@@ -55,6 +55,7 @@ import { api } from "./api";
 import type { Card } from "./game";
 import { artFallbackUrl, ndaConfig } from "./nda-config";
 import { FULL_CARD_ART, ITEM_ART, type Appearance } from "./sprite";
+import { netAllowed } from "./net-consent"; // nda-net-consent-v1
 
 // The hosted (GitHub Pages) build is recognised by its
 // owner-committed config.js art host; inside Muse artBase
@@ -482,6 +483,12 @@ async function generateViaDeviceFree(card: Card): Promise<string> {
 }
 
 async function generateRealArt(card: Card): Promise<string> {
+  // nda-net-consent-v1: イラスト生成サービスへ名前・見た目の
+  // 指示を送るのは外部通信の同意がある時だけ。拒否時は
+  // 箱絵・保存済み絵だけを使い、新規生成はしない。
+  if (!netAllowed()) {
+    throw new Error("通信OFFでは新しいイラストを作れないよ。設定で外部通信をONにすると作れるよ");
+  }
   let lastError: unknown = null;
   try {
     return await generateViaDeviceFree(card);
@@ -708,6 +715,24 @@ export async function ensureIllustration(card: Card): Promise<Card> {
     }
   }
   if (card.artUrl && (await loadWithRetry(card.artUrl))) return card;
+
+  if (!netAllowed()) {
+    // nda-net-consent-v1: 端末内モード。箱絵と保存済み絵だけ
+    // で出し、無ければ通信ONを案内して止める（仮絵は出さない）。
+    try {
+      const boxed = await api.generateCardArt({ id: card.id });
+      if (boxed.artUrl && (await loadWithRetry(boxed.artUrl))) {
+        return { ...card, artUrl: boxed.artUrl };
+      }
+    } catch {
+      /* 箱が使えなければ保存済み絵へ */
+    }
+    const stored = await loadStoredArt(card.name);
+    if (stored && (await preloadArt(stored))) {
+      return { ...card, artUrl: stored };
+    }
+    throw new Error("通信OFFでは新しいイラストを作れないよ。設定で外部通信をONにすると作れるよ");
+  }
 
   if (browserGeneratesArt()) {
     // オリジナルイラスト箱 first: the browser-local backend
