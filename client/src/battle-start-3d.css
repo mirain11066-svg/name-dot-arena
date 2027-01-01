@@ -1,0 +1,118 @@
+/* nda-battle-start-3d-dopa-v1 (2027-01-02 未來指示):
+   バトル開始時、カードが1枚ずつ回転してバツン！と勢いよく
+   迫力満点に3Dでドパッと出る。既存の登場キーフレーム
+   (theme.css の entrance-in-me / entrance-in-foe) を
+   theme.css より後に読み込んで差し替える。
+   transform / opacity のみ。filter の drop-shadow は使わず
+   処理落ちを避ける。待機・順番・尺の配線は既存のまま。 */
+
+.battle-arena .foe-row,
+.battle-arena .ally-row {
+  perspective: 900px;
+}
+.battle-arena .fighter-slot,
+.battle-arena .fighter-slot > button,
+.battle-arena .fighter-card-box {
+  transform-style: preserve-3d;
+}
+/* 回転中に見える正式なカード裏面 (battle-start-3d.ts が足す) */
+.battle-arena .fighter-card-box > .nda-battle-start-back {
+  position: absolute;
+  inset: 0;
+  border-radius: 12px;
+  background-size: cover;
+  background-position: center;
+  transform: rotateY(180deg);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  pointer-events: none;
+  z-index: 3;
+}
+.battle-arena .fighter-card-box > *:not(.nda-battle-start-back) {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+/* 味方: 下から迫りながら縦回転2回転してバツンと着地 */
+@keyframes entrance-in-me {
+  0% {
+    opacity: 0;
+    transform: translateY(120px) translateZ(-260px) rotateY(-720deg) rotateX(38deg) scale(0.6);
+  }
+  18% { opacity: 1; }
+  62% {
+    opacity: 1;
+    transform: translateY(-14px) translateZ(90px) rotateY(0deg) rotateX(-7deg) scale(1.14);
+  }
+  78% {
+    transform: translateY(5px) translateZ(0) rotateY(0deg) rotateX(2.5deg) scale(0.97);
+  }
+  90% {
+    transform: translateY(-2px) rotateX(-1deg) scale(1.015);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) translateZ(0) rotateY(0deg) rotateX(0deg) scale(1);
+  }
+}
+/* 相手: 上から迫りながら逆回転2回転してバツンと着地 */
+@keyframes entrance-in-foe {
+  0% {
+    opacity: 0;
+    transform: translateY(-120px) translateZ(-260px) rotateY(720deg) rotateX(-38deg) scale(0.6);
+  }
+  18% { opacity: 1; }
+  62% {
+    opacity: 1;
+    transform: translateY(14px) translateZ(90px) rotateY(0deg) rotateX(7deg) scale(1.14);
+  }
+  78% {
+    transform: translateY(-5px) translateZ(0) rotateY(0deg) rotateX(-2.5deg) scale(0.97);
+  }
+  90% {
+    transform: translateY(2px) rotateX(1deg) scale(1.015);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) translateZ(0) rotateY(0deg) rotateX(0deg) scale(1);
+  }
+}
+
+/* 着地の衝撃波 (ドパ音と同時、battle-start-3d.ts が付ける) */
+.battle-arena .fighter-slot.nda-battle-start-hit::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 4%;
+  width: 96%;
+  aspect-ratio: 2.4;
+  border-radius: 50%;
+  border: 4px solid rgba(255, 214, 64, 0.95);
+  box-shadow: 0 0 22px rgba(255, 170, 0, 0.75);
+  transform: translateX(-50%) scale(0.35);
+  opacity: 1;
+  pointer-events: none;
+  z-index: 5;
+  animation: nda-battle-start-shock 0.5s cubic-bezier(0.16, 0.9, 0.3, 1) both;
+}
+@keyframes nda-battle-start-shock {
+  0% { transform: translateX(-50%) scale(0.35); opacity: 1; }
+  100% { transform: translateX(-50%) scale(1.9); opacity: 0; }
+}
+/* 着地ごとの小さな画面揺れ */
+.battle-arena.nda-battle-start-shake {
+  animation: nda-battle-start-shake 0.22s ease-out both;
+}
+@keyframes nda-battle-start-shake {
+  0% { transform: translateY(0); }
+  30% { transform: translateY(3px); }
+  60% { transform: translateY(-2px); }
+  100% { transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .battle-arena .fighter-slot.nda-battle-start-hit::before,
+  .battle-arena.nda-battle-start-shake {
+    animation: none;
+  }
+}

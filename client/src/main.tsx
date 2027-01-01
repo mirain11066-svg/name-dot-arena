@@ -9,6 +9,8 @@ import { applyFpsMode } from "./fps"; // nda-fps-setting-v1
 import { installI18nDom } from "./i18n"; // nda-i18n-major-v2 nda-lang-after-title-v1
 import "./theme.css";
 import "./kourin-dopa.css";
+import "./battle-start-3d.css"; // nda-battle-start-3d-dopa-v1 theme.cssの登場キーフレームを3D回転に差し替え
+import { installBattleStart3d } from "./battle-start-3d"; // nda-battle-start-3d-dopa-v1
 import "./kourin-ui-art";
 import { currentBuild, isChunkLoadError, recoverFromChunkFailure, reloadToLatest, withChunkRecovery } from "./lazy-recover"; // nda-chunk-recover-v2
 import faceChuriaHappy from "./assets/story-face-churia-happy.webp"; // nda-update-churia-v1
@@ -28,6 +30,7 @@ try {
 } catch { /* storage unavailable */ }
 applyFpsMode(); // nda-fps-setting-v1: 保存済みFPS設定を起動時に反映
 installI18nDom(); // nda-i18n-major-v2: 主要画面の直書きUI文言を辞書で置換
+installBattleStart3d(); // nda-battle-start-3d-dopa-v1: バトル開始3D回転＋ドパ音
 
 // nda-dotfont-all-v1 (2026-12-27): 全文字ドット化。CSSが届かない
 // canvas描画(マップ名・数字等)の ctx.font も DotGothic16 に寄せ、
