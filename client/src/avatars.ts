@@ -1,10 +1,11 @@
-// nda-hero-ab-v5 (2027-01-01 未來指示): タイプA/Bを添付参考で
+// nda-hero-ab-v6 (2027-01-01 未來指示): タイプA/Bを添付参考で
 // レイと同じ要領のドット絵立ち絵へ作り直し。表情差分はなし、
 // ゆらゆら動くgif1種だけ（文字・透かしなし、背景なし透過）。
 // タイプA=茶髪・緑マントの冒険者、タイプB=金髪横ポニー・
 // 茶マント（裏地ティール）・青リボン・水晶剣の冒険者。
-// 旧16差分webpは削除し、embedded-art/hero-{a,b}-v5.gif.b64 同梱。
-import heroAGif from "./assets/hero-a-v5.gif";
+// v6: タイプA周りの紫フチを黒へ（未來指示）。
+// 旧16差分webpは削除し、embedded-art/hero-a-v6.gif.b64 / hero-b-v5.gif.b64 同梱。
+import heroAGif from "./assets/hero-a-v6.gif";
 import heroBGif from "./assets/hero-b-v5.gif";
 
 export type HeroExpression = "normal";
@@ -47,7 +48,7 @@ export function avatarExpressionSrc(
   return avatarById(id)?.src ?? null;
 }
 
-/** 表情差分なし（nda-hero-ab-v5）。常に通常。 */
+/** 表情差分なし（nda-hero-ab-v6）。常に通常。 */
 export function heroExpressionForText(_text: string): HeroExpression {
   return "normal";
 }
