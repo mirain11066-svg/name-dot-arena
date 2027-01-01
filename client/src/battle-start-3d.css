@@ -129,3 +129,41 @@
 @media (prefers-reduced-motion: reduce) {
   .battle-arena .fighter-slot.nda-battle-start-hit::after { animation: none; }
 }
+
+/* nda-battle-card-3d-v1 (2027-01-02 未來指示): バトルカードは
+   敵赤/味方青の判別枠を消し、厚みと裏面を持つ3Dモデルに
+   一新 (card.tsx compact)。待機中は上下カクカクに3Dの傾きを
+   合わせ、側面の紙層が見える。transform のみ。 */
+.battle-arena .fighter-card-box > .nda-battle-card-3d {
+  backface-visibility: visible;
+  -webkit-backface-visibility: visible;
+}
+@keyframes nda-battle-card-3d-idle {
+  0%, 100% { transform: translateY(0) rotateX(2.4deg) rotateY(-5deg); }
+  25% { transform: translateY(-5px) rotateX(-1.2deg) rotateY(0deg); }
+  50% { transform: translateY(-1px) rotateX(-2.6deg) rotateY(5deg); }
+  75% { transform: translateY(-7px) rotateX(1deg) rotateY(0deg); }
+}
+.battle-arena .battle-card-bob {
+  animation: nda-battle-card-3d-idle 3.6s ease-in-out infinite;
+  animation-delay: var(--bob-delay, 0s);
+}
+.battle-arena .battle-card-bob--still {
+  animation: none;
+}
+/* スマホ軽量化 (theme.css) が上下動を止めている分も、3Dの
+   傾きだけは transform のみでゆっくり回す。 */
+@media (pointer: coarse), (max-width: 900px) {
+  .battle-arena .battle-card-bob:not(.attack-lunge):not(.battle-card-bob--still) {
+    animation: nda-battle-card-3d-idle 5.2s ease-in-out infinite !important;
+    animation-delay: var(--bob-delay, 0s) !important;
+  }
+}
+html[data-nda-fps="30"] .battle-arena .battle-card-bob {
+  animation: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .battle-arena .battle-card-bob {
+    animation: none !important;
+  }
+}

@@ -8765,15 +8765,7 @@ html, body {
   .surrender-btn { top: auto !important; }
   .battle-arena .foe-row { margin-top: 52px !important; }
 }
-.battle-frame-plate {
-  position: absolute; inset: -2.5% -3.5%; z-index: 24;
-  pointer-events: none;
-  background-position: center; background-size: 100% 100%;
-  background-repeat: no-repeat;
-  filter: drop-shadow(0 6px 10px rgba(0,0,0,.55));
-}
-.battle-frame-plate--foe { background-image: var(--ui-battle-frame-foe); }
-.battle-frame-plate--ally { background-image: var(--ui-battle-frame-ally); }
+/* nda-battle-card-3d-v1: 敵赤/味方青の判別枠 (battle-frame-plate) は廃止。バトルカードは3Dモデル (card.tsx compact) に一新。 */
 .battle-frame-rank {
   position: absolute; left: 2.5%; top: 3.2%; z-index: 26;
   width: 17%; aspect-ratio: 1; display: flex;

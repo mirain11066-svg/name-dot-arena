@@ -9045,7 +9045,70 @@ style={{ writingMode: "vertical-rl", letterSpacing: "0.14em", padding: "12px 7px
   }
 
 
-  if (compact) return <div>{frame}</div>;
+  // nda-battle-card-3d-v1 (2027-01-02 未來指示「今バトルで
+  // 出てるカードは敵味方判別用の専用のものになっているので
+  // それを消して3Dの方に一新」): バトル面 (compact) も詳細と
+  // 同じ3Dモデルにする。紙層7層の厚み＋正式な裏面を持ち、
+  // 登場回転・ランジ・待機の傾きで側面と裏面が見える。
+  // 敵赤/味方青の判別枠 (battle-frame-plate) は廃止した。
+  if (compact) {
+    return (
+      <div
+        className="nda-battle-card-3d relative"
+        style={{ transformStyle: "preserve-3d" }}
+      >
+        {/* 表面は z=0: HP札などバトル側の重なりが沈まないよう
+            厚みは後ろ側へ伸ばす。 */}
+        <div
+          style={{
+            backfaceVisibility: "hidden",
+            WebkitBackfaceVisibility: "hidden",
+          }}
+        >
+          {frame}
+        </div>
+        {[-1, -2, -3, -4, -5, -6, -7].map((z) => (
+          <div
+            key={z}
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0"
+            style={{
+              borderRadius: 18,
+              transform: `translateZ(${z}px)`,
+              background:
+                "repeating-linear-gradient(180deg, rgba(76,29,149,0.28) 0 1px, transparent 1px 3px), linear-gradient(180deg, #fdf2f8 0%, #f9c6e0 28%, #c4b5fd 55%, #7c5cbf 80%, #312e81 100%)",
+              boxShadow: "inset 0 0 0 1px rgba(20,16,8,0.5)",
+            }}
+          />
+        ))}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 overflow-hidden rounded-[18px]"
+          style={{
+            transform: "rotateY(180deg) translateZ(7px)",
+            backfaceVisibility: "hidden",
+            WebkitBackfaceVisibility: "hidden",
+            backgroundImage: `url(${cardBackArt})`,
+            backgroundSize: "cover",
+            backgroundPosition: "50% 42%",
+            boxShadow:
+              "inset 0 0 0 2px rgba(20,10,40,.85), inset 0 0 0 4px rgba(255,243,176,0.55), inset 0 0 34px rgba(49,10,80,0.35)",
+          }}
+        >
+          <span
+            className="font-dot absolute left-1/2 top-[54%] -translate-x-1/2 whitespace-nowrap rounded-lg px-2 py-0.5 text-[10px] leading-tight tracking-widest text-white"
+            style={{
+              background: "rgba(30,16,64,.55)",
+              boxShadow: "inset 0 0 0 1.5px rgba(255,215,106,.75)",
+              textShadow: "0 2px 0 #7c2d5e, 0 0 10px rgba(255,170,220,.9)",
+            }}
+          >
+            ネームドットアリーナ
+          </span>
+        </div>
+      </div>
+    );
+  }
   // PNG capture: the front face alone, flat — never the flip
   // stage, whose back face html-to-image would mirror over it.
   if (still) return <div>{frame}</div>;

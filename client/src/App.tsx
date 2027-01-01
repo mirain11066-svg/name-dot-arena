@@ -119,8 +119,6 @@ import uiNavPlank from "./assets/ui-nav-plank.webp";
 import uiHeadingPlate from "./assets/ui-heading-plate.webp";
 import uiBattleCmdBtn from "./assets/ui-battle-cmd-btn.webp";
 import uiBattleTopband from "./assets/ui-battle-topband.webp";
-import uiBattleFrameFoe from "./assets/ui-battle-frame-foe.webp";
-import uiBattleFrameAlly from "./assets/ui-battle-frame-ally.webp";
 import uiPrebattlePanel from "./assets/ui-prebattle-panel.webp";
 import uiPrebattleStart from "./assets/ui-prebattle-start.webp";
 import uiPrebattleDeckrow from "./assets/ui-prebattle-deckrow.webp";
@@ -149,8 +147,6 @@ if (typeof document !== "undefined") {
   rootStyle.setProperty("--ui-heading-plate", `url(${uiHeadingPlate})`);
   rootStyle.setProperty("--ui-battle-cmd-btn", `url(${uiBattleCmdBtn})`);
   rootStyle.setProperty("--ui-battle-topband", `url(${uiBattleTopband})`);
-  rootStyle.setProperty("--ui-battle-frame-foe", `url(${uiBattleFrameFoe})`);
-  rootStyle.setProperty("--ui-battle-frame-ally", `url(${uiBattleFrameAlly})`);
   rootStyle.setProperty("--ui-prebattle-panel", `url(${uiPrebattlePanel})`);
   rootStyle.setProperty("--ui-prebattle-start", `url(${uiPrebattleStart})`);
   rootStyle.setProperty("--ui-prebattle-deckrow", `url(${uiPrebattleDeckrow})`);

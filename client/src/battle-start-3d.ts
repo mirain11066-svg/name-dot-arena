@@ -21,7 +21,11 @@ let lastHitAt = 0;
 
 function ensureBackFace(slot: HTMLElement): void {
   const box = slot.querySelector<HTMLElement>(".fighter-card-box");
+  // nda-battle-card-3d-v1: 通常カードは3Dモデル自身が裏面を
+  // 持つので足さない。カード枠なしのストーリーモンスター/
+  // ボスだけ、回転中に裏面を出すためにここで足す。
   if (!box || box.querySelector(":scope > .nda-battle-start-back")) return;
+  if (box.querySelector(".nda-battle-card-3d")) return;
   const back = document.createElement("div");
   back.className = "nda-battle-start-back";
   back.setAttribute("aria-hidden", "true");
