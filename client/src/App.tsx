@@ -8331,7 +8331,7 @@ function ProfileSetup({
               type="button"
               role="radio"
               aria-checked={selected}
-              aria-label={`${a.label}（${a.gender === "male" ? "男" : "女"}）を選ぶ`}
+              aria-label={`${a.label}を選ぶ`}
               onClick={() => setAvatarId(a.id)}
               className={`nda-avatar-v3__fighter nda-avatar-v3__fighter--${isA ? "a" : "b"}${selected ? " is-selected" : ""}`}
             >
@@ -8343,7 +8343,6 @@ function ProfileSetup({
               </span>
               <span className="nda-avatar-v3__plate font-dot">
                 <b>{isA ? "TYPE A" : "TYPE B"}</b>
-                <i>{a.gender === "male" ? "男" : "女"}</i>
               </span>
             </button>
           );
