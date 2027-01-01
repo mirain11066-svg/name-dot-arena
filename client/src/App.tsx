@@ -67,6 +67,8 @@ import homeBgmKingdomUrl from "./assets/home-bgm-kingdom.mp3";
 // nda-hiun-city-bgm-v1: SPカード「ヒウンシティ」入手で解放される
 // ホームBGM「ヒウンシティ」（未來添付・音圧上げ＋音量控えめ版）
 import hiunCityBgmUrl from "./assets/home-bgm-hiun-city.mp3";
+// nda-hailink-bgm-bg-v1: SPカード「ハイリンク」入手で解放されるホームBGM「ハイリンク」（未來添付2027-01-01）
+import hailinkBgmUrl from "./assets/home-bgm-hailink.mp3";
 // nda-title-bgm-otomusu-v1 (2026-12-29 未來指定): タイトルBGM「冒険の書をひらく朝」
 // （音楽：Otomusu https://otomusu.com/ 、規約原文で商用・ゲーム・加工OK、クレジット任意）
 import titleBgmUrl from "./assets/title-bgm.mp3";
@@ -77,6 +79,7 @@ import homeCastleTownBrightBg from "./assets/home-castle-town-bright-bg.webp"; /
 import kingdomPlazaGachaBg from "./assets/kingdom-plaza-bg-v3.webp"; // nda-plaza-no-small-gacha-v1 王国広場（小さいガチャなし。ガチャ引く時にうっすら見える広場小ガチャ削除）
 import hiunCityBgArt from "./assets/hiun-city-art-v1.webp"; // nda-hiun-city-bg-v1 SPカード「ヒウンシティ」入手で解放されるホーム背景
 import moonlightHillBg from "./assets/home-bg-moonlight-hill-v1.webp"; // nda-home-bg-moonlight-hill-v1 宝箱から排出されるホーム背景「ムーンライトヒル」（未來生成・夜空と丘・縦1152x2048）
+import hailinkBgArt from "./assets/hailink-art-v1.webp"; // nda-hailink-bgm-bg-v1 SPカード「ハイリンク」入手で解放されるホーム背景「ハイリンク」
 import magicGacha2Tier from "./assets/magic-gacha-2tier.webp";
 // nda-gacha-tap-instant-v1: 候補1「重いガチャ機」の0.1〜0.5秒切り抜きMP3
 import gachaHeavyTapSe from "./assets/gacha-heavy-tap.mp3";
@@ -2651,6 +2654,12 @@ function SummonView({
       if (summoned.card.name.replace(/[\u3041-\u3096]/g, (c) => String.fromCharCode(c.charCodeAt(0) + 0x60)).includes("ヒウンシティ")) {
         try { localStorage.setItem("nda-hiun-city-bgm-unlocked", "1"); } catch { /* ignore */ }
         try { localStorage.setItem("nda-hiun-city-bg-unlocked", "1"); } catch { /* ignore */ }
+      }
+      // nda-hailink-bgm-bg-v1: SPカード「ハイリンク」をゲットしたら
+      // ホームBGMとホーム背景「ハイリンク」を解放（再入手でも解放）。
+      if (summoned.card.name.replace(/[\u3041-\u3096]/g, (c) => String.fromCharCode(c.charCodeAt(0) + 0x60)).includes("ハイリンク")) {
+        try { localStorage.setItem("nda-hailink-bgm-unlocked", "1"); } catch { /* ignore */ }
+        try { localStorage.setItem("nda-hailink-bg-unlocked", "1"); } catch { /* ignore */ }
       }
     }
     if (phase === "idle") sePlayedForRef.current = null;
@@ -8905,6 +8914,14 @@ export function App() {
       ),
     [cardsQuery.data, storedArt],
   );
+  // nda-hailink-bgm-bg-v1: 宝箱・ミッション・トレード等、ガチャ以外の
+  // 入手や既存所持でもホームBGM・背景「ハイリンク」を解放する。
+  useEffect(() => {
+    if (cards.some((c) => c.name.replace(/[\u3041-\u3096]/g, (ch) => String.fromCharCode(ch.charCodeAt(0) + 0x60)).includes("ハイリンク"))) {
+      try { localStorage.setItem("nda-hailink-bgm-unlocked", "1"); } catch { /* ignore */ }
+      try { localStorage.setItem("nda-hailink-bg-unlocked", "1"); } catch { /* ignore */ }
+    }
+  }, [cards]);
   // nda-rental-200-v1: チュートリアル終了後にレンタル200枚付与。
   // 既にチュートリアル済みの端末にも一度だけ付与する。所持cardsとは別。
   const [rentalCards, setRentalCards] = useState<Card[]>([]);
@@ -9247,12 +9264,12 @@ export function App() {
   const firstFlowSilence = firstFlow && (titleState === "leaving" || (titleState === "gone" && (!playerName || !playerAvatar)));
   const effectiveBgmUrl: string | null = firstFlowSilence ? null : titleState !== "gone" ? titleBgmUrl : storyBgmSilence ? null : tab === "story" && storyBgmUrl ? storyBgmUrl : homeBgmUrl;
   useEffect(() => {
-    const candidates = [menuBgmUrl, homeBgm2Url, homeBgm3Url, homeBgm4Url, homeBgm5Url, homeBgm6Url, homeBgm7Url, takadaThemeUrl, inmuKingUrl, hiunCityBgmUrl, homeBgmKingdomUrl]; // 10=城下町の早かご（王国通常BGM・最初から選択可） // 7=てーん（高田健志で解放） 8=INMU KING（野獣先輩で解放） 9=ヒウンシティ（SPカード入手で解放、いずれもランダムには入らない）
+    const candidates = [menuBgmUrl, homeBgm2Url, homeBgm3Url, homeBgm4Url, homeBgm5Url, homeBgm6Url, homeBgm7Url, takadaThemeUrl, inmuKingUrl, hiunCityBgmUrl, homeBgmKingdomUrl, hailinkBgmUrl]; // 11=ハイリンク（SPカード入手で解放、ランダムには入らない） // 10=城下町の早かご（王国通常BGM・最初から選択可） // 7=てーん（高田健志で解放） 8=INMU KING（野獣先輩で解放） 9=ヒウンシティ（SPカード入手で解放、いずれもランダムには入らない）
     if (homeAppearance.bgm !== "random") {
       const idx = Number(homeAppearance.bgm);
       // nda-hiun-city-bgm-v1: 未解放の解放制BGMは設定されていても
       // 流さない（未所持では設定不可。データ消去後の残り設定対策）。
-      const unlockKeys: Record<number, string> = { 7: "nda-takada-bgm-unlocked", 8: "nda-yaju-bgm-unlocked", 9: "nda-hiun-city-bgm-unlocked" };
+      const unlockKeys: Record<number, string> = { 7: "nda-takada-bgm-unlocked", 8: "nda-yaju-bgm-unlocked", 9: "nda-hiun-city-bgm-unlocked", 11: "nda-hailink-bgm-unlocked" };
       const key = unlockKeys[idx];
       let unlocked = true;
       if (key) { try { unlocked = localStorage.getItem(key) === "1"; } catch { unlocked = false; } }
@@ -9410,7 +9427,7 @@ export function App() {
           チュートリアルガチャ／デッキだけ背景が何もなくなっていた。
           王国到着後のガチャ・デッキ実操作中は城下町背景を出す。
           到着前（ストーリー／オープニング）とバトル中は出さない。 */}
-      {(!firstFlow || ((tutorialKind === "summon" || tutorialKind === "deck") && !battleActive && tab !== "story")) && <div aria-hidden="true" data-nda-tutorial-gacha-bg={firstFlow ? "v1" : undefined} className="castle-town-bg nda-home-bg" style={firstFlow ? { backgroundImage: `url(${homeCastleTownBrightBg})` } : homeAppearance.bg === "none" ? { backgroundImage: "linear-gradient(180deg,#fff6dd,#f3e2b8 55%,#e6cf9a)" } : { backgroundImage: `url(${homeAppearance.bg === "moonlight" ? moonlightHillBg : homeAppearance.bg === "castle" ? castleTownBg : homeAppearance.bg === "hiun" && (() => { try { return localStorage.getItem("nda-hiun-city-bg-unlocked") === "1" || localStorage.getItem("nda-hiun-city-bgm-unlocked") === "1"; } catch { return false; } })() ? hiunCityBgArt : homeCastleTownBrightBg})` }} />}
+      {(!firstFlow || ((tutorialKind === "summon" || tutorialKind === "deck") && !battleActive && tab !== "story")) && <div aria-hidden="true" data-nda-tutorial-gacha-bg={firstFlow ? "v1" : undefined} className="castle-town-bg nda-home-bg" style={firstFlow ? { backgroundImage: `url(${homeCastleTownBrightBg})` } : homeAppearance.bg === "none" ? { backgroundImage: "linear-gradient(180deg,#fff6dd,#f3e2b8 55%,#e6cf9a)" } : { backgroundImage: `url(${homeAppearance.bg === "hailink" && (() => { try { return localStorage.getItem("nda-hailink-bg-unlocked") === "1" || localStorage.getItem("nda-hailink-bgm-unlocked") === "1"; } catch { return false; } })() ? hailinkBgArt : homeAppearance.bg === "moonlight" ? moonlightHillBg : homeAppearance.bg === "castle" ? castleTownBg : homeAppearance.bg === "hiun" && (() => { try { return localStorage.getItem("nda-hiun-city-bg-unlocked") === "1" || localStorage.getItem("nda-hiun-city-bgm-unlocked") === "1"; } catch { return false; } })() ? hiunCityBgArt : homeCastleTownBrightBg})` }} />}
       {!firstFlow && <RisingDots />}
       <SafeAreaTopScrim backgroundColor="var(--bg)" />
       {!battleActive && tab !== "story" && !firstFlow && ( /* nda-story-no-topbar-v1 ストーリー中はいつもの上部UIなし。戻ると復活。nda-first-flow-no-home-v1 初回チュートリアル中もホームの枠を出さない */

@@ -210,6 +210,8 @@ function SettingsView({ onTutorial }: { onTutorial: (kind: TutorialKind) => void
             // nda-hiun-city-bg-v1: SPカード「ヒウンシティ」入手で解放。
             // 解放前は選択肢に出さない（BGM解放済みの既存所持者も解放扱い）。
             ...((() => { try { return localStorage.getItem("nda-hiun-city-bg-unlocked") === "1" || localStorage.getItem("nda-hiun-city-bgm-unlocked") === "1"; } catch { return false; } })() ? [{ v: "hiun", label: "ヒウンシティ" }] : []),
+            // nda-hailink-bgm-bg-v1: SPカード「ハイリンク」入手で解放。解放前は出さない。
+            ...((() => { try { return localStorage.getItem("nda-hailink-bg-unlocked") === "1" || localStorage.getItem("nda-hailink-bgm-unlocked") === "1"; } catch { return false; } })() ? [{ v: "hailink", label: "ハイリンク" }] : []),
             // nda-home-bg-moonlight-hill-v1: 宝箱から排出。入手前は選択肢に出さない
             ...((() => { try { return localStorage.getItem("nda-home-bg-moonlight-unlocked") === "1" || localStorage.getItem("nda-home-bg-choice") === "moonlight"; } catch { return false; } })() ? [{ v: "moonlight", label: "ムーンライトヒル" }] : []),
           ].map((o) => {
@@ -244,6 +246,7 @@ function SettingsView({ onTutorial }: { onTutorial: (kind: TutorialKind) => void
             ...((() => { try { return localStorage.getItem("nda-takada-bgm-unlocked") === "1"; } catch { return false; } })() ? [{ v: "7", label: "てーん" }] : []),
             ...((() => { try { return localStorage.getItem("nda-yaju-bgm-unlocked") === "1"; } catch { return false; } })() ? [{ v: "8", label: "INMU KING" }] : []),
             ...((() => { try { return localStorage.getItem("nda-hiun-city-bgm-unlocked") === "1"; } catch { return false; } })() ? [{ v: "9", label: "ヒウンシティ" }] : []),
+            ...((() => { try { return localStorage.getItem("nda-hailink-bgm-unlocked") === "1"; } catch { return false; } })() ? [{ v: "11", label: "ハイリンク" }] : []),
           ].map((o) => {
             const selected = homeBgm === o.v;
             return (
