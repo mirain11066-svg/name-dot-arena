@@ -1687,6 +1687,13 @@ function SummonView({
   const hasOriginalMonster = cards.some((c) => c.classId !== "item" && isContestEligible(c));
   const showOricaArtMode = cardsReady && !hasOriginalMonster;
   const customArtEligible = showOricaArtMode;
+  // nda-ticket-note-remove-v1: 左の赤ポップアップは数秒で消す
+  // （カスタム指示ダイアログ内のエラーは対象外）。
+  useEffect(() => {
+    if (!nameError || pendingCustomArt) return;
+    const t = window.setTimeout(() => setNameError(null), 3500);
+    return () => window.clearTimeout(t);
+  }, [nameError, pendingCustomArt]);
   // nda-aikotoba-tutorial-v1 (2027-01-01 未來指示): チュートリアル中でも
   // 「データしょうきょ」「すべてスキップ」の実行が効くようにする。
   // 決定・チケット投入・生成開始のどの経路でも、段固定（モンスター／
@@ -3922,13 +3929,17 @@ function SummonView({
               </button>
             )}
           </div>
-          {nameError && (
-            <p id="summon-name-error" role="alert" className="summon-name-error font-dot">
-              {nameError}
-            </p>
-          )}
         </div>
         )
+      )}
+      {/* nda-ticket-note-remove-v1 (2027-01-02 未來指示): チケット下の
+          説明は完全撤廃。名前まわりの案内・エラーは黄色い地で
+          チケット下に出さず、左の赤ポップアップで出す。 */}
+      {nameError && !pendingCustomArt && (
+        <div id="summon-name-error" role="alert" data-nda-name-error-popup="v1"
+          className="nda-name-error-popup nda-popup-left fixed z-[395] font-dot">
+          <div><p>{nameError}</p></div>
+        </div>
       )}
       {pendingCustomArt && (
         <div className="fixed inset-0 z-[390] flex items-center justify-center px-5" style={{ background: "rgba(10,8,24,0.55)" }} role="dialog" aria-modal="true" aria-label="オリカのイラスト選択" data-nda-orica-custom-prompt="v2">

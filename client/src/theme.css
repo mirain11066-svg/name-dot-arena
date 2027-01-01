@@ -22123,3 +22123,17 @@ html[data-nda-fps="30"] .nda-eject-slash,html[data-nda-fps="30"] .nda-eject-star
 .nda-vs-intro .nda-vs-bolt{z-index:1}
 .nda-vs-intro .nda-vs-mark{z-index:6;-webkit-text-fill-color:transparent}
 @keyframes nda-vs-mark{0%,18%{transform:translate(-50%,-50%) scale(.2) rotate(-8deg);opacity:0}30%{transform:translate(-50%,-50%) scale(1.15) rotate(2deg);opacity:1}42%{transform:translate(-50%,-50%) scale(1);opacity:1}72%{transform:translate(-50%,-50%) scale(1.25);opacity:1}88%{transform:translate(-50%,-50%) scale(1.6);opacity:1}100%{transform:translate(-50%,-50%) scale(9);opacity:0}}
+
+/* nda-ticket-note-remove-v1 (2027-01-02 未來指示): チケット下の説明は
+   完全撤廃。名前まわりの案内・エラーは左の赤ポップアップ。 */
+.nda-name-error-popup > div {
+  background: linear-gradient(180deg, #d92b1f 0 50%, #b3261e 50% 100%) !important;
+  border: 2px solid #5c0d08 !important;
+  border-left: 6px solid #5c0d08 !important;
+  border-radius: 4px !important;
+  box-shadow: 4px 4px 0 rgba(60, 8, 4, .85) !important;
+}
+.nda-name-error-popup p {
+  color: #fff !important; font-size: 15px; font-weight: 900; line-height: 1.4;
+  text-shadow: 2px 2px 0 rgba(60, 8, 4, .9);
+}
