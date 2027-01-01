@@ -2207,6 +2207,17 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
   useEffect(() => {
     const onSheet = () => setSheetTick((t) => t + 1);
     window.addEventListener("nda-story-sheet", onSheet);
+    // nda-firstboot-ep1-preinit-v1 (2027-01-02 未來指示): 初回は
+    // ストーリーマップや各レイアウトのスタンバイ（シート先読み・
+    // 話背景先読み）より先に第1話開始状態を確定させる。ここでは
+    // 第1話で使う背景・顔だけ先読みし、マップ用先読みはしない。
+    // テキスト表示は通常どおり表示開始後に別処理で進める。
+    if (!saveRef.current.openingDone && !saveRef.current.introDone) {
+      for (const src of [bgPlaza, bgDemiraForest, bgKyleFarewell, faceChuriaHappy, faceChuriaWorry, faceChuriaShock, faceChuriaSly, faceChuriaThink, faceChuriaSilly, faceChuriaSad, faceChuriaLaugh, faceChuriaSerious, faceKyleSerious, faceKyleShout, faceKyleSmile, faceKyleShock, faceKyleThink, faceKyleSad, faceKyleLaugh, faceKyleSummon, faceMeriaHappy, chestGold, cpCoin]) {
+        const im = new Image(); im.decoding = "async"; im.src = src;
+      }
+      return () => { window.removeEventListener("nda-story-sheet", onSheet); };
+    }
     const idle = window.setTimeout(() => preloadStorySheets(), 400);
     // 重さ対策：全話背景は先読みせず、次に遊ぶ話周辺だけ
     // （話選択サムネは loading=lazy、他話は開始時に読む）
@@ -2236,8 +2247,60 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
     return { cards: chosen, cardIds: chosen.map((c) => c.id), itemIds, deckName: saved?.name ?? null, deckId: saved?.id ?? null };
   }, [cards, decksQuery.data, save.deckId]);
 
+  const castFor = useCallback((lines: Line[]): Cast[] => {
+    const speakers = new Set(lines.map((l) => l.who));
+    const cast: Cast[] = [];
+    // 主人公は一人称のため立ち絵を出さない。レイは第2話から同行。
+    // nda-story-cast-sides-v1: 立ち位置・大きさは描画側の左右スロットで
+    // 一元管理する（全キャラ左右両対応・妖精も中央上固定なし。
+    // sideは絵の本来の向きで、反対側では反転する）。
+    if (speakers.has("レイ")) cast.push({ who: "レイ", img: reiNormal, side: "left" });
+    if (speakers.has("カイル")) cast.push({ who: "カイル", img: kyleSerious, side: "right" });
+    // チュリアは妖精らしく小さく、浮いて表示。第1話の広場など
+    // まだ登場していない場面（台詞なし）では立ち絵を出さない。
+    if (speakers.has("チュリア")) cast.push({ who: "チュリア", img: faceChuriaHappy, side: "right", small: true });
+    if (speakers.has("メリア")) cast.push({ who: "メリア", img: faceMeriaHappy, side: "right", small: true });
+    // nda-lumi-v1: ルミは第8話でレイについて以降ずっと同行（レイの肩の上）
+    if (speakers.has("ルミ")) cast.push({ who: "ルミ", img: faceLumiHappy, side: "left", small: true });
+    // nda-story-hadi-v1 王女アミーナ（人間・レイと同等身）
+    if (speakers.has("アミーナ")) cast.push({ who: "アミーナ", img: aminaNormal, side: "right" });
+    // nda-story-hadi-oasis-v1 女王ハディオパトラ。魅入られた場面
+    // (queen-boss)を含む会話ではボス姿、それ以外は通常姿を土台にし、
+    // 話者の間は faceFor が場面ごとに差分を切り替える。
+    if (speakers.has("ハディオパトラ")) {
+      const bossScene = lines.some((l) => l.scene === "queen-boss");
+      cast.push({ who: "ハディオパトラ", img: bossScene ? hadiopatraBoss : hadiopatraNormal, side: "right" });
+    }
+    return cast;
+  }, []);
+
   // ---- ADVランナー ----
-  const [adv, setAdv] = useState<{ lines: Line[]; idx: number; bg: string; cast: Cast[]; dark?: boolean; skippable?: boolean; picked?: Record<number, number> } | null>(null);
+  type AdvState = { lines: Line[]; idx: number; bg: string; cast: Cast[]; dark?: boolean; skippable?: boolean; picked?: Record<number, number> };
+  // nda-firstboot-ep1-preinit-v1: 初回マウントの最初の描画で
+  // ストーリーマップ（screen="select"）を一瞬出さないよう、
+  // マップ寸法・パン等のレイアウト状態より前に、第1話の開始
+  // ステージと会話状態を同期的に確定させる。終了時コールバック
+  // の配線と保存だけ後段のeffectで行い、テキスト送り自体は
+  // TypeTextが表示開始後に通常どおり別処理で進める。
+  const [initialOpening] = useState<{ stage: string; adv: AdvState | null } | null>(() => {
+    if (!openingActive) return null;
+    const stage = save.opening;
+    const advOf = (lines: Line[], bg: string, dark = false): AdvState => ({ lines, idx: 0, bg, cast: castFor(lines), dark: dark || undefined });
+    if (stage === "movie") { const lines = movieLines(pName); return { stage, adv: advOf(lines, bgDemiraForest) }; }
+    if (stage === "forest-btn" || stage === "statue-btn") return { stage, adv: null };
+    if (stage === "statue") { const lines = statueLines(pName); return { stage, adv: advOf(lines, bgPlaza) }; }
+    if (stage === "plaza" || (stage === "profile" && playerName)) {
+      // nda-opening-skip-ask-before-name-v1: 未選択なら広場会話を
+      // 先行確定せず、最初の描画からスキップ選択だけを出す。
+      if (!save.openingSkipAsked) return { stage: "skip-ask", adv: null };
+      const lines = afterProfileLines(pName); return { stage: "plaza", adv: advOf(lines, bgPlaza) };
+    }
+    if (stage === "profile") return { stage, adv: null };
+    return { stage: "dark", adv: advOf(darkLines(), "", true) };
+  });
+  const [adv, setAdv] = useState<AdvState | null>(() => initialOpening?.adv ?? null);
+  const [opStage, setOpStage] = useState<string | null>(() => initialOpening?.stage ?? null);
+  const [opSkipAsk, setOpSkipAsk] = useState(() => initialOpening?.stage === "skip-ask"); // nda-opening-skip-ask-before-name-v1
   const advDoneRef = useRef<(() => void) | null>(null);
   const [lineDone, setLineDone] = useState(false);
   const [forceFull, setForceFull] = useState(false);
@@ -2378,36 +2441,7 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
     })();
   }, [adv, persist, queryClient]);
 
-  const castFor = useCallback((lines: Line[]): Cast[] => {
-    const speakers = new Set(lines.map((l) => l.who));
-    const cast: Cast[] = [];
-    // 主人公は一人称のため立ち絵を出さない。レイは第2話から同行。
-    // nda-story-cast-sides-v1: 立ち位置・大きさは描画側の左右スロットで
-    // 一元管理する（全キャラ左右両対応・妖精も中央上固定なし。
-    // sideは絵の本来の向きで、反対側では反転する）。
-    if (speakers.has("レイ")) cast.push({ who: "レイ", img: reiNormal, side: "left" });
-    if (speakers.has("カイル")) cast.push({ who: "カイル", img: kyleSerious, side: "right" });
-    // チュリアは妖精らしく小さく、浮いて表示。第1話の広場など
-    // まだ登場していない場面（台詞なし）では立ち絵を出さない。
-    if (speakers.has("チュリア")) cast.push({ who: "チュリア", img: faceChuriaHappy, side: "right", small: true });
-    if (speakers.has("メリア")) cast.push({ who: "メリア", img: faceMeriaHappy, side: "right", small: true });
-    // nda-lumi-v1: ルミは第8話でレイについて以降ずっと同行（レイの肩の上）
-    if (speakers.has("ルミ")) cast.push({ who: "ルミ", img: faceLumiHappy, side: "left", small: true });
-    // nda-story-hadi-v1 王女アミーナ（人間・レイと同等身）
-    if (speakers.has("アミーナ")) cast.push({ who: "アミーナ", img: aminaNormal, side: "right" });
-    // nda-story-hadi-oasis-v1 女王ハディオパトラ。魅入られた場面
-    // (queen-boss)を含む会話ではボス姿、それ以外は通常姿を土台にし、
-    // 話者の間は faceFor が場面ごとに差分を切り替える。
-    if (speakers.has("ハディオパトラ")) {
-      const bossScene = lines.some((l) => l.scene === "queen-boss");
-      cast.push({ who: "ハディオパトラ", img: bossScene ? hadiopatraBoss : hadiopatraNormal, side: "right" });
-    }
-    return cast;
-  }, []);
-
   // ---- 第1話オープニング ----
-  const [opStage, setOpStage] = useState<string | null>(null);
-  const [opSkipAsk, setOpSkipAsk] = useState(false); // nda-opening-skip-ask-before-name-v1
   const opStartedRef = useRef(false);
   const finishOpening = useCallback(() => {
     // nda-story-skip-speed-v1: 会話スキップで宝箱場面を飛ばしても
@@ -2467,6 +2501,21 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
   useEffect(() => {
     if (!openingActive || opStartedRef.current) return;
     opStartedRef.current = true;
+    // nda-firstboot-ep1-preinit-v1: 初期描画前に確定済みの第1話は
+    // 会話を再開始せず、保存ステージと終了時コールバックだけ配線。
+    if (initialOpening) {
+      const stage = initialOpening.stage;
+      if (stage !== "skip-ask" && saveRef.current.opening !== stage) persist({ opening: stage });
+      if (stage === "movie") advDoneRef.current = finishOpening;
+      else if (stage === "statue") advDoneRef.current = () => { persist({ opening: "forest-btn" }); setOpStage("forest-btn"); };
+      else if (stage === "plaza") advDoneRef.current = () => { persist({ opening: "statue-btn" }); setOpStage("statue-btn"); };
+      else if (stage === "dark") advDoneRef.current = () => {
+        if (playerName) runPlaza();
+        else { persist({ opening: "profile" }); setOpStage("profile"); onRequestProfile?.(); }
+      };
+      else if (stage === "profile") onRequestProfile?.();
+      return;
+    }
     const stage = saveRef.current.opening;
     if (stage === "movie") runMovie();
     else if (stage === "forest-btn") setOpStage("forest-btn");
@@ -3349,6 +3398,11 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
     );
   }
   if (adv) return (<><style>{ADV_CSS}</style>{renderAdv()}</>);
+  // nda-firstboot-ep1-preinit-v1: オープニング中は会話・場面ボタン
+  // 以外の瞬間でもストーリーマップへ落とさない（暗転でつなぐ）。
+  if (openingActive && opStage !== "profile") {
+    return <div aria-hidden="true" data-nda-firstboot-ep1="preinit-v1" className="fixed inset-0 z-40" style={{ background: "#000" }} />;
+  }
   if (inOpening) {
     // プロフィール作成待ち（キャンセルされても詰まらないよう再表示ボタン）
     return (
