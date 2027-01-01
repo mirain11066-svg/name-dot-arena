@@ -67,13 +67,15 @@ export function installBattleStart3d(): void {
   installed = true;
   document.documentElement.dataset.battleStart3d = MARKER;
   document.documentElement.dataset.battleStartSound = "nda-battle-start-bachiin-v1";
+  document.documentElement.dataset.nda3dPerf = "nda-3d-perf-v2";
   void loadAudioBuffer(bachiinSe as string);
 
   const seenWaiting = new WeakSet<HTMLElement>();
-  const scan = () => {
-    document
-      .querySelectorAll<HTMLElement>(".battle-arena .fighter-slot")
+  const scanRoot = (root: ParentNode) => {
+    root
+      .querySelectorAll<HTMLElement>(".battle-arena .fighter-slot, .fighter-slot")
       .forEach((slot) => {
+        if (!slot.closest(".battle-arena")) return;
         ensureBackFace(slot);
         if (slot.classList.contains("fighter-slot--entrance-waiting")) {
           seenWaiting.add(slot);
@@ -81,32 +83,74 @@ export function installBattleStart3d(): void {
       });
   };
 
-  const observer = new MutationObserver((records) => {
-    for (const record of records) {
-      if (record.type === "attributes") {
-        const slot = record.target as HTMLElement;
-        if (
-          slot.classList?.contains("fighter-slot") &&
-          seenWaiting.has(slot) &&
-          !slot.classList.contains("fighter-slot--entrance-waiting")
-        ) {
-          seenWaiting.delete(slot);
-          ensureBackFace(slot);
-          dopaHit(slot);
+  // nda-3d-perf-v2: 以前は body 全体の class 変更と追加を
+  // 常時監視し、追加のたび全スロットを走査していた。React の
+  // 再描画が多いバトル中はこれ自体がメインスレッドを食う。
+  // 監視はバトル画面の中だけに閉じ込め、画面外では
+  // アリーナの出現だけを childList で見る。見た目・音・
+  // タイミングは不変。
+  let arenaObserver: MutationObserver | null = null;
+  let watchedArena: HTMLElement | null = null;
+  const watchArena = (arena: HTMLElement) => {
+    if (watchedArena === arena) return;
+    arenaObserver?.disconnect();
+    watchedArena = arena;
+    scanRoot(arena);
+    arenaObserver = new MutationObserver((records) => {
+      for (const record of records) {
+        if (record.type === "attributes") {
+          const slot = record.target as HTMLElement;
+          if (
+            slot.classList?.contains("fighter-slot") &&
+            seenWaiting.has(slot) &&
+            !slot.classList.contains("fighter-slot--entrance-waiting")
+          ) {
+            seenWaiting.delete(slot);
+            ensureBackFace(slot);
+            dopaHit(slot);
+          }
+        } else {
+          record.addedNodes.forEach((node) => {
+            if (node instanceof HTMLElement) scanRoot(node);
+          });
         }
-      } else if (record.addedNodes.length > 0) {
-        scan();
       }
-    }
-  });
-  const start = () => {
-    scan();
-    observer.observe(document.body, {
+    });
+    arenaObserver.observe(arena, {
       subtree: true,
       childList: true,
       attributes: true,
       attributeFilter: ["class"],
     });
+  };
+  const findArena = (root: ParentNode): HTMLElement | null =>
+    root instanceof HTMLElement && root.classList.contains("battle-arena")
+      ? root
+      : root.querySelector<HTMLElement>(".battle-arena");
+  const bodyObserver = new MutationObserver((records) => {
+    for (const record of records) {
+      record.addedNodes.forEach((node) => {
+        if (!(node instanceof HTMLElement)) return;
+        const arena = findArena(node);
+        if (arena) watchArena(arena);
+      });
+      record.removedNodes.forEach((node) => {
+        if (
+          watchedArena &&
+          node instanceof HTMLElement &&
+          (node === watchedArena || node.contains(watchedArena))
+        ) {
+          arenaObserver?.disconnect();
+          arenaObserver = null;
+          watchedArena = null;
+        }
+      });
+    }
+  });
+  const start = () => {
+    const arena = findArena(document);
+    if (arena) watchArena(arena);
+    bodyObserver.observe(document.body, { subtree: true, childList: true });
   };
   if (document.body) start();
   else document.addEventListener("DOMContentLoaded", start, { once: true });

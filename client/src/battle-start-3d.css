@@ -139,10 +139,10 @@
   -webkit-backface-visibility: visible;
 }
 @keyframes nda-battle-card-3d-idle {
-  0%, 100% { transform: translateY(0) rotateX(2.4deg) rotateY(-5deg); }
-  25% { transform: translateY(-5px) rotateX(-1.2deg) rotateY(0deg); }
-  50% { transform: translateY(-1px) rotateX(-2.6deg) rotateY(5deg); }
-  75% { transform: translateY(-7px) rotateX(1deg) rotateY(0deg); }
+  0%, 100% { transform: translateY(0) translateZ(0) rotateX(2.4deg) rotateY(-5deg); }
+  25% { transform: translateY(-5px) translateZ(0) rotateX(-1.2deg) rotateY(0deg); }
+  50% { transform: translateY(-1px) translateZ(0) rotateX(-2.6deg) rotateY(5deg); }
+  75% { transform: translateY(-7px) translateZ(0) rotateX(1deg) rotateY(0deg); }
 }
 .battle-arena .battle-card-bob {
   animation: nda-battle-card-3d-idle 3.6s ease-in-out infinite;
@@ -221,4 +221,38 @@ html[data-nda-fps="30"] .battle-arena .battle-card-bob {
     animation-timing-function: steps(24, end);
     will-change: auto;
   }
+}
+
+/* nda-3d-perf-v2 (2027-01-02 未來指示「さらにクオリティ
+   落とさずに工夫。外部ツール等などで」): 外部知見
+   (WebKit はレイヤーテクスチャ予算超過で破棄側に倒れる/
+   transform・opacity は合成側/box-shadow・filter は再描画/
+   will-change 常駐は恒常確保) を踏まえ、見た目・厚み・
+   裏面・回転・ドパ感は一切変えず、描く範囲と回数だけ削る。
+   1) 登場回転・待機中は待機傾きを止める (回転そのものが
+      主役で、傾きの重ね描きは見えない)。
+   2) 紙層7層は全面グラデーションの面だが、実際に見えるのは
+      縁の断面だけ。clip-path で縁6pxの枠だけ残し、内側の
+      ラスタライズを消す (断面の色・厚みはそのまま)。
+   3) 衝撃波は短命なので will-change をその間だけ付け、
+      contain で再描画を閉じ込める。
+   4) 裏面は paint containment で内側の描画を外へ出さない。 */
+.battle-arena .fighter-slot--entrance-waiting .battle-card-bob,
+.battle-arena .fighter-card-box[style*="entrance-in"] .battle-card-bob {
+  animation-play-state: paused !important;
+}
+.battle-arena .nda-battle-card-3d > div[aria-hidden="true"]:not(:last-child) {
+  clip-path: polygon(evenodd,
+    0 0, 100% 0, 100% 100%, 0 100%, 0 0,
+    6px 6px, 6px calc(100% - 6px),
+    calc(100% - 6px) calc(100% - 6px),
+    calc(100% - 6px) 6px, 6px 6px);
+}
+.battle-arena .nda-battle-card-3d > div[aria-hidden="true"]:last-child {
+  contain: layout paint style;
+}
+.battle-arena .fighter-slot.nda-battle-start-hit::before,
+.battle-arena .fighter-slot.nda-battle-start-hit::after {
+  will-change: transform, opacity;
+  contain: layout paint style;
 }
