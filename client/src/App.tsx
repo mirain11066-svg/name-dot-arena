@@ -8233,7 +8233,8 @@ function DebugReset() {
   );
 }
 
-// 主人公作成（nda-avatar-v2, 2026-12-29）: 旧画面を全削除し0から一新。
+// 主人公作成（nda-avatar-select-v3, 2027-01-01 未來指示）: 旧画面を潰して0から一新。
+// 格ゲー風CHARACTER SELECT: 斜めパネル左右対決・赤/青・名前プレート・ゲーム風ドット。
 // 参考: ゲームUIは説明でなく誘導（主役を最大・視線は上→下・今やることは1つ）、
 // アバター作成は大きなプレビュー常時表示＋即時反映＋おまかせ、
 // モバイルゲームUIは親指圏の主ボタン・48px級タッチ・全状態（選択/押下/無効）を用意。
@@ -8301,116 +8302,85 @@ function ProfileSetup({
   }
   return (
     <div
-      className="nda-avatar-v2 fixed inset-0 z-50"
+      className="nda-avatar-v3 fixed inset-0 z-50"
       role="dialog"
       aria-modal="true"
       aria-label={editing ? "主人公を変更" : "主人公作成"}
+      data-selected={avatarId}
     >
-      <div className="nda-avatar-v2__frame">
-        <header className="nda-avatar-v2__head">
-          <h2 className="nda-avatar-v2__title font-dot">
-            {editing ? "主人公変更" : "主人公作成"}
-          </h2>
-          {editing && onCancel && (
-            <button type="button" onClick={onCancel} aria-label="変更をやめる" className="nda-avatar-v2__close font-dot">
-              ✕
-            </button>
-          )}
-        </header>
-
-        <div className="nda-avatar-v2__body">
-          <section className="nda-avatar-v2__stage" aria-label="プレビュー">
-            <span className="nda-avatar-v2__rays" aria-hidden="true" />
-            <span className="nda-avatar-v2__spark nda-avatar-v2__spark--1" aria-hidden="true" />
-            <span className="nda-avatar-v2__spark nda-avatar-v2__spark--2" aria-hidden="true" />
-            <span className="nda-avatar-v2__spark nda-avatar-v2__spark--3" aria-hidden="true" />
-            <span className="nda-avatar-v2__spark nda-avatar-v2__spark--4" aria-hidden="true" />
-            <div className="nda-avatar-v2__plate" aria-hidden="true">
-              <span className="nda-avatar-v2__lv">Lv1</span>
-              <span className="nda-avatar-v2__plate-name font-dot">{trimmed || "なまえ"}</span>
-            </div>
-            <div className="nda-avatar-v2__hero-btn" aria-hidden="true">
-              <img
-                key={picked.id}
-                src={picked.src}
-                alt=""
-                aria-hidden="true"
-                className="nda-avatar-v2__hero"
-                draggable={false}
-              />
-            </div>
-            <span className="nda-avatar-v2__podium" aria-hidden="true" />
-          </section>
-
-          <section className="nda-avatar-v2__sheet">
-            <ol className="nda-avatar-v2__steps font-dot" aria-hidden="true">
-              <li><b>1</b>タイプ</li>
-              <li><b>2</b>名前</li>
-              <li><b>3</b>決定</li>
-            </ol>
-
-            <p className="nda-avatar-v2__label font-dot" id="hero-type-label">タイプ</p>
-            <div className="nda-avatar-v2__types" role="radiogroup" aria-labelledby="hero-type-label">
-              {AVATARS.map((a) => {
-                const selected = avatarId === a.id;
-                return (
-                  <button
-                    key={a.id}
-                    type="button"
-                    role="radio"
-                    aria-checked={selected}
-                    aria-label={`${a.label}（${a.gender === "male" ? "男" : "女"}）を選ぶ`}
-                    onClick={() => setAvatarId(a.id)}
-                    className={`nda-avatar-v2__type${selected ? " is-selected" : ""}`}
-                  >
-                    {selected && <span aria-hidden="true" className="nda-avatar-v2__check">✓</span>}
-                    <img src={a.src} alt="" aria-hidden="true" loading="lazy" draggable={false} />
-                    <span className="nda-avatar-v2__type-name font-dot">{a.label}</span>
-                    <span className="nda-avatar-v2__type-sub font-dot">{a.gender === "male" ? "男" : "女"}</span>
-                  </button>
-                );
-              })}
-            </div>
-
-            <label htmlFor="player-name" className="nda-avatar-v2__label font-dot">名前</label>
-            <div className="nda-avatar-v2__name-row">
-              <div className="nda-avatar-v2__name-field">
-                <input
-                  id="player-name"
-                  {...FIELDS.setPlayerProfile.name}
-                  autoComplete="off"
-                  autoCapitalize="off"
-                  autoCorrect="off"
-                  spellCheck={false}
-                  enterKeyHint="done"
-                  value={name}
-                  onChange={(e) => { setName(e.target.value); setNameError(null); }}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter" && !e.nativeEvent.isComposing) decide();
-                  }}
-                  placeholder="例：ネムドンの助"
-                  className="font-dot nda-avatar-v2__name-input"
-                />
-                <span className="nda-avatar-v2__count">{trimmed.length}/12</span>
-              </div>
-              <button type="button" onClick={rollName} className="nda-avatar-v2__omakase font-dot" aria-label="名前をおまかせで決める">
-                おまかせ
-              </button>
-            </div>
-            {nameError && <p className="nda-avatar-v2__error" role="alert">{nameError}</p>}
-
-            <button
-              type="button"
-              disabled={!canDecide}
-              onClick={decide}
-              className="nda-avatar-v2__decide font-dot"
-              aria-label={trimmed ? `${trimmed}、${picked.label}で決定する` : "名前を入力すると決定できる"}
-            >
-              {save.isPending ? "保存中…" : editing ? "この主人公に変更！" : "この主人公で決定！"}
-            </button>
-          </section>
-        </div>
+      <div className="nda-avatar-v3__bg" aria-hidden="true">
+        <span className="nda-avatar-v3__slash nda-avatar-v3__slash--a" />
+        <span className="nda-avatar-v3__slash nda-avatar-v3__slash--b" />
+        <span className="nda-avatar-v3__bigword font-dot">{editing ? "CHANGE" : "SELECT"}</span>
       </div>
+      <header className="nda-avatar-v3__head">
+        <p className="nda-avatar-v3__kicker font-dot">-CHARACTER SELECT-</p>
+        <h2 className="nda-avatar-v3__title font-dot">{editing ? "主人公変更" : "主人公作成"}</h2>
+        {editing && onCancel && (
+          <button type="button" onClick={onCancel} aria-label="変更をやめる" className="nda-avatar-v3__close font-dot">✕</button>
+        )}
+      </header>
+
+      <div className="nda-avatar-v3__versus" role="radiogroup" aria-label="タイプ">
+        {AVATARS.map((a) => {
+          const selected = avatarId === a.id;
+          const isA = a.id === "type-a";
+          return (
+            <button
+              key={a.id}
+              type="button"
+              role="radio"
+              aria-checked={selected}
+              aria-label={`${a.label}（${a.gender === "male" ? "男" : "女"}）を選ぶ`}
+              onClick={() => setAvatarId(a.id)}
+              className={`nda-avatar-v3__fighter nda-avatar-v3__fighter--${isA ? "a" : "b"}${selected ? " is-selected" : ""}`}
+            >
+              <span className="nda-avatar-v3__panel" aria-hidden="true">
+                <span className="nda-avatar-v3__dots" />
+                <span className="nda-avatar-v3__quote font-dot">{isA ? "冒険はここから" : "運命はここから"}</span>
+                <img src={a.src} alt="" aria-hidden="true" draggable={false} className="nda-avatar-v3__hero" />
+                <span className="nda-avatar-v3__cursor font-dot">{selected ? "▶ SELECT" : ""}</span>
+              </span>
+              <span className="nda-avatar-v3__plate font-dot">
+                <b>{isA ? "TYPE A" : "TYPE B"}</b>
+                <i>{a.gender === "male" ? "男" : "女"}</i>
+              </span>
+            </button>
+          );
+        })}
+        <span className="nda-avatar-v3__vs font-dot" aria-hidden="true">VS</span>
+      </div>
+
+      <section className="nda-avatar-v3__sheet">
+        <div className="nda-avatar-v3__nameplate font-dot" aria-hidden="true">
+          <span>Lv1</span><b>{trimmed || "なまえ"}</b><span>{picked.label}</span>
+        </div>
+        <label htmlFor="player-name" className="nda-avatar-v3__label font-dot">名前</label>
+        <div className="nda-avatar-v3__name-row">
+          <div className="nda-avatar-v3__name-field">
+            <input
+              id="player-name"
+              {...FIELDS.setPlayerProfile.name}
+              autoComplete="off" autoCapitalize="off" autoCorrect="off" spellCheck={false}
+              enterKeyHint="done" value={name}
+              onChange={(e) => { setName(e.target.value); setNameError(null); }}
+              onKeyDown={(e) => { if (e.key === "Enter" && !e.nativeEvent.isComposing) decide(); }}
+              placeholder="例：ネムドンの助"
+              className="font-dot nda-avatar-v3__name-input"
+            />
+            <span className="nda-avatar-v3__count">{trimmed.length}/12</span>
+          </div>
+          <button type="button" onClick={rollName} className="nda-avatar-v3__omakase font-dot" aria-label="名前をおまかせで決める">おまかせ</button>
+        </div>
+        {nameError && <p className="nda-avatar-v3__error" role="alert">{nameError}</p>}
+        <button
+          type="button" disabled={!canDecide} onClick={decide}
+          className="nda-avatar-v3__decide font-dot"
+          aria-label={trimmed ? `${trimmed}、${picked.label}で決定する` : "名前を入力すると決定できる"}
+        >
+          {save.isPending ? "保存中…" : editing ? "この主人公に変更！" : "この主人公で決定！"}
+        </button>
+      </section>
     </div>
   );
 }
