@@ -2582,14 +2582,14 @@ function SummonView({
 
   function awaitIllustration(data: SummonResult, token: number) {
     setArtFailed(false);
-    // nda-art-wait-timeout-v1 (2026-12-19): 絵未生成カード
-    // (ソニック等) で生成が終わらず一生出てこない問題。
-    // 120秒で一旦失敗表示にし、もう一度生成/やめるを選べる
-    // ようにする。遅れて生成が完了したらそのまま出す。
+    // nda-gen-stuck-v2 (2027-01-01 未來指摘): 90秒で必ず
+    // 失敗表示＋「もう一度生成する／やめる」を出す（charge中
+    // でも出す）。遅れて生成が完了したらそのまま出す。
+    // 仮イラストは出さない。
     const timer = window.setTimeout(() => {
       if (summonTokenRef.current !== token) return;
       setArtFailed(true);
-    }, 120_000);
+    }, 90_000);
     void ensureIllustration(data.card)
       .then((card) => {
         window.clearTimeout(timer);
@@ -3576,7 +3576,7 @@ function SummonView({
               <span className="gacha-wait-bar" aria-hidden="true"><i /></span>
             </div>
           )}
-          {phase === "materialize" && summoned && artFailed && (
+          {(phase === "charge" || phase === "materialize") && summoned && artFailed && (
             <div className="gacha-wait gacha-wait--plate">
               <span className="gacha-wait-alert font-dot text-[15px]" role="alert">
                 イラスト生成が完了しなかった

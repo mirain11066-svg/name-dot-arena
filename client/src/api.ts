@@ -51,10 +51,14 @@ function deviceId(): string {
 async function callRemote(action: string, args: unknown): Promise<unknown> {
   // nda-api-timeout-v1: 電波の悪い場所で通信が止まっても画面が
   // 無限に固まらないよう打ち切る。生成系だけ長めに待つ。
-  const timeoutMs = action.startsWith("generate") ? 180_000 : 30_000;
+  // nda-gen-stuck-v2: 生成系も無限に待たない。絵生成100秒、
+  // カード生成45秒、その他30秒で打ち切って再試行へ回す。
+  const timeoutMs = action === "generateCardArt" ? 100_000
+    : action === "generateCard" ? 45_000 : 30_000;
   const ctrl = new AbortController();
   const timer = window.setTimeout(() => ctrl.abort(), timeoutMs);
   let res: Response;
+  let data: { ok: true; result: unknown } | { ok: false; error?: string } | null;
   try {
     res = await fetch(`${apiBase}/actions`, {
       method: "POST",
@@ -66,6 +70,7 @@ async function callRemote(action: string, args: unknown): Promise<unknown> {
       body: JSON.stringify({ action, args: args ?? {} }),
       signal: ctrl.signal,
     });
+    data = (await res.json().catch(() => null)) as typeof data;
   } catch (e) {
     if (e instanceof DOMException && e.name === "AbortError") {
       throw new Error("サーバーへの接続がタイムアウトしました。電波の良い場所でもう一度お試しください");
@@ -74,10 +79,6 @@ async function callRemote(action: string, args: unknown): Promise<unknown> {
   } finally {
     window.clearTimeout(timer);
   }
-  const data = (await res.json().catch(() => null)) as
-    | { ok: true; result: unknown }
-    | { ok: false; error?: string }
-    | null;
   if (!res.ok || !data || data.ok !== true) {
     throw new Error(
       (data && data.ok === false && data.error) ||

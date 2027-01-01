@@ -72,6 +72,23 @@ function browserGeneratesArt(): boolean {
 
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
+// nda-gen-stuck-v2 (2027-01-01 未來指摘「カード生成中・
+// レアリティアップ表示のまま出てこない」): 生成まわりの
+// fetch・decode・IndexedDB待ちは全部上限つき。無限待ち禁止、
+// 仮イラストは出さない（読み込み完了までカードは出さない）。
+async function fetchTimed<T>(
+  ms: number,
+  run: (signal: AbortSignal) => Promise<T>,
+): Promise<T> {
+  const ctrl = new AbortController();
+  const timer = window.setTimeout(() => ctrl.abort(), ms);
+  try {
+    return await run(ctrl.signal);
+  } finally {
+    window.clearTimeout(timer);
+  }
+}
+
 // Rate-limit waiting is surfaced to the summon screen
 // (「召喚中…」のまま、目安表示つきで自動継続。キャンセル可).
 // Energy is spent only on success: cancelling refunds it
@@ -84,21 +101,26 @@ export function announceArtWait(seconds: number): void {
 
 // Waits until an illustration has fully loaded AND decoded,
 // so a card is never output with a half-loaded picture.
-// Resolves false when the picture cannot be loaded (or does
-// not finish within two minutes).
-export function preloadArt(src: string): Promise<boolean> {
+// nda-gen-stuck-v2: 全体に上限（既定45秒）。onloadでタイマーを
+// 消してdecode()を無限待ちしていたのが止まりの一因だったので、
+// decode待ちは8秒で打ち切り、読み込み済み（naturalWidth>0）
+// ならそのまま出す。駄目ならfalseで再試行側へ回す。
+export function preloadArt(src: string, timeoutMs = 45_000): Promise<boolean> {
   return new Promise((resolve) => {
     const img = new Image();
     let settled = false;
+    let decodeTimer = 0;
     const done = (ok: boolean) => {
       if (settled) return;
       settled = true;
+      window.clearTimeout(timer);
+      window.clearTimeout(decodeTimer);
       resolve(ok);
     };
-    const timer = window.setTimeout(() => done(false), 120_000);
+    const timer = window.setTimeout(() => done(img.naturalWidth > 0), timeoutMs);
     img.onload = () => {
-      window.clearTimeout(timer);
       if (typeof img.decode === "function") {
+        decodeTimer = window.setTimeout(() => done(img.naturalWidth > 0), 8_000);
         img.decode().then(
           () => done(img.naturalWidth > 0),
           () => done(img.naturalWidth > 0),
@@ -118,17 +140,18 @@ export function preloadArt(src: string): Promise<boolean> {
         img.src = fallback;
         return;
       }
-      window.clearTimeout(timer);
       done(false);
     };
     img.src = src;
   });
 }
 
-async function loadWithRetry(src: string, attempts = 4): Promise<boolean> {
+async function loadWithRetry(src: string, attempts = 3): Promise<boolean> {
+  // nda-gen-stuck-v2: 1回20秒×3回まで。戻らない読み込みで
+  // 何分も止まらず、失敗したら再試行UIへ回す。
   for (let attempt = 0; attempt < attempts; attempt++) {
-    if (await preloadArt(src)) return true;
-    if (attempt < attempts - 1) await wait(900 * (attempt + 1));
+    if (await preloadArt(src, 20_000)) return true;
+    if (attempt < attempts - 1) await wait(700 * (attempt + 1));
   }
   return false;
 }
@@ -242,7 +265,10 @@ async function generateOnce(card: Card): Promise<string> {
   const url =
     `https://image.pollinations.ai/prompt/${prompt}` +
     `?width=640&height=896&seed=${seedForName(card.name + ((card.appearance as Appearance).gender ?? ""))}&nologo=true`; // nda-first-gender-v1
-  const res = await fetch(url);
+  const { res, blob } = await fetchTimed(90_000, async (signal) => {
+    const r = await fetch(url, { signal });
+    return { res: r, blob: r.ok ? await r.blob() : null };
+  });
   if (res.status === 429 || res.status === 402) {
     const retryAfter = Number(res.headers.get("retry-after"));
     throw new ArtWaitError(
@@ -251,8 +277,7 @@ async function generateOnce(card: Card): Promise<string> {
         : 47,
     );
   }
-  if (!res.ok) throw new ArtWaitError(10);
-  const blob = await res.blob();
+  if (!res.ok || !blob) throw new ArtWaitError(10);
   if (!blob.type.startsWith("image/") || blob.size < 8_000) {
     throw new ArtWaitError(10);
   }
@@ -274,7 +299,10 @@ const DOT_GRID_W = 256;
 const DOT_GRID_H = 358;
 
 export async function dotifyBlob(blob: Blob): Promise<string> {
-  const bitmap = await createImageBitmap(blob);
+  const bitmap = await Promise.race([
+    createImageBitmap(blob),
+    wait(15_000).then(() => { throw new ArtWaitError(5); }),
+  ]); // nda-gen-stuck-v2
   // Quality floor on every route: a below-standard picture
   // (tiny or thumbnail-sized) is rejected and the fallback
   // chain moves on — never adopted, never faked.
@@ -365,9 +393,10 @@ async function generateViaAiHorde(card: Card): Promise<string> {
     "content-type": "application/json",
     "client-agent": "name-dot-arena:1.0:unknown",
   };
-  const submit = await fetch("https://aihorde.net/api/v2/generate/async", {
+  const submit = await fetchTimed(30_000, (signal) => fetch("https://aihorde.net/api/v2/generate/async", {
     method: "POST",
     headers,
+    signal,
     body: JSON.stringify({
       prompt: artPrompt(card).slice(0, 1024),
       params: { width: 640, height: 896, steps: 20, cfg_scale: 7, n: 1 },
@@ -375,16 +404,17 @@ async function generateViaAiHorde(card: Card): Promise<string> {
       censor_nsfw: true,
       r2: true,
     }),
-  });
+  }));
   if (!submit.ok) throw new ArtWaitError(10);
   const { id } = (await submit.json().catch(() => ({}))) as { id?: string };
   if (!id) throw new ArtWaitError(10);
-  for (let poll = 0; poll < 30; poll++) {
+  for (let poll = 0; poll < 18; poll++) { // nda-gen-stuck-v2 最大約90秒
     await wait(5_000);
-    const statusRes = await fetch(
+    const statusRes = await fetchTimed(20_000, (signal) => fetch(
       `https://aihorde.net/api/v2/generate/status/${encodeURIComponent(id)}`,
-      { headers },
-    );
+      { headers, signal },
+    )).catch(() => null);
+    if (!statusRes) continue;
     if (!statusRes.ok) continue;
     const status = (await statusRes.json().catch(() => null)) as {
       done?: boolean;
@@ -396,7 +426,7 @@ async function generateViaAiHorde(card: Card): Promise<string> {
     const img = status.generations?.find((g) => g.img && !g.censored)?.img;
     if (!img) throw new ArtWaitError(10);
     const blob = /^https?:\/\//.test(img)
-      ? await (await fetch(img)).blob()
+      ? await fetchTimed(30_000, async (signal) => (await fetch(img, { signal })).blob())
       : await (await fetch(`data:image/jpeg;base64,${img}`)).blob();
     if (blob.size < 8_000) throw new ArtWaitError(10);
     const dataUrl = await dotifyBlob(blob);
@@ -493,15 +523,18 @@ const IDB_STORE = "art";
 
 function openArtDb(): Promise<IDBDatabase | null> {
   return new Promise((resolve) => {
+    const timer = window.setTimeout(() => resolve(null), 5_000); // nda-gen-stuck-v2
+    const done = (db: IDBDatabase | null) => { window.clearTimeout(timer); resolve(db); };
     try {
       const req = window.indexedDB.open(IDB_NAME, 1);
       req.onupgradeneeded = () => {
         req.result.createObjectStore(IDB_STORE);
       };
-      req.onsuccess = () => resolve(req.result);
-      req.onerror = () => resolve(null);
+      req.onsuccess = () => done(req.result);
+      req.onerror = () => done(null);
+      req.onblocked = () => done(null);
     } catch {
-      resolve(null);
+      done(null);
     }
   });
 }
@@ -510,13 +543,15 @@ export async function loadStoredArt(name: string): Promise<string | null> {
   const db = await openArtDb();
   if (!db) return null;
   return new Promise((resolve) => {
+    const timer = window.setTimeout(() => resolve(null), 5_000); // nda-gen-stuck-v2
+    const done = (v: string | null) => { window.clearTimeout(timer); resolve(v); };
     try {
       const req = db.transaction(IDB_STORE, "readonly").objectStore(IDB_STORE).get(name);
       req.onsuccess = () =>
-        resolve(typeof req.result === "string" ? req.result : null);
-      req.onerror = () => resolve(null);
+        done(typeof req.result === "string" ? req.result : null);
+      req.onerror = () => done(null);
     } catch {
-      resolve(null);
+      done(null);
     }
   });
 }
@@ -621,9 +656,9 @@ export async function ensureIllustration(card: Card): Promise<Card> {
       // The built-in picture exists but will not load right
       // now: keep waiting on it rather than generating a
       // different face for a fixed character.
-      for (let attempt = 0; attempt < 8; attempt++) {
-        await wait(3000);
-        if (await preloadArt(builtIn)) return card;
+      for (let attempt = 0; attempt < 3; attempt++) {
+        await wait(2000);
+        if (await preloadArt(builtIn, 15_000)) return card;
       }
       throw new Error("イラストを読み込めませんでした");
     }
@@ -635,7 +670,7 @@ export async function ensureIllustration(card: Card): Promise<Card> {
   // into dot art here and store the finished picture back.
   if (card.artUrl && card.artNeedsDot) {
     try {
-      const res = await fetch(card.artUrl);
+      const res = await fetchTimed(30_000, (signal) => fetch(card.artUrl!, { signal }));
       if (res.ok) {
         const dataUrl = await dotifyBlob(await res.blob());
         if (await preloadArt(dataUrl)) {
@@ -729,7 +764,7 @@ export async function ensureIllustration(card: Card): Promise<Card> {
   };
 
   let lastError: unknown = null;
-  for (let attempt = 0; attempt < 8; attempt++) {
+  for (let attempt = 0; attempt < 3; attempt++) { // nda-gen-stuck-v2 段階生成を何周も回さない
     try {
       const data = await api.generateCardArt({ id: card.id });
       const finished = await finishServerArt(data);
@@ -772,7 +807,7 @@ export async function ensureIllustration(card: Card): Promise<Card> {
       // would just burn the same quotas.
       if (attempt >= 1) break;
     }
-    if (attempt < 7) await wait(2500 * (attempt + 1));
+    if (attempt < 2) await wait(2000 * (attempt + 1));
   }
   throw lastError instanceof Error
     ? lastError

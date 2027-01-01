@@ -22040,3 +22040,25 @@ html[data-nda-fps="30"] .nda-eject-slash,html[data-nda-fps="30"] .nda-eject-star
 .nda-vs-side--foe img.nda-vs-cpu-robot{right:auto;left:14%;bottom:auto;top:9%;height:min(calc(var(--app-h,100dvh)*.36),400px);max-width:34%;z-index:1;animation:nda-cpu-robot-bob 1.3s ease-in-out infinite}
 @keyframes nda-cpu-robot-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
 @media (prefers-reduced-motion:reduce){.nda-vs-side--foe img.nda-vs-cpu-robot{animation:none}}
+
+/* nda-cpu-robot-v1 + nda-vs-foe-cards-v4 (2027-01-01 未來指示):
+   CPU難易度別ロボット（よわい/ふつう/つよい/鬼つよ）を難易度選択・
+   CPU戦VS相手側・バトル上部CPU名に揃える。VS相手カードは右上に
+   大きく縦型5/7のまま、ロボットとカード両方見える配置。 */
+.nda-cpu-diff-btn{display:flex;align-items:center;justify-content:center;gap:14px;padding:7px 18px}
+.nda-cpu-diff-robot{height:62px;width:auto;object-fit:contain;image-rendering:pixelated;filter:drop-shadow(3px 4px 0 rgba(0,0,0,.4))}
+.nda-vs-side--foe img.nda-vs-cpu-robot{left:2%;top:15%;bottom:auto;right:auto;height:auto;max-height:min(calc(var(--app-h,100dvh)*.34),340px);max-width:31%;width:min(31%,150px);object-fit:contain;z-index:2}
+.nda-vs-side--foe:has(.nda-vs-cpu-robot) .nda-vs-foe-cards{right:0;top:8%}
+.nda-vs-side--foe:has(.nda-vs-cpu-robot) .nda-vs-foe-cards img{width:32vw;max-width:200px}
+.nda-vs-side--foe:has(.nda-vs-cpu-robot) .nda-vs-foe-cards img:nth-child(2){margin-left:-7.5vw}
+.nda-vs-side--foe:has(.nda-vs-cpu-robot) .nda-vs-foe-cards img:nth-child(3){margin-left:-7.5vw}
+.nda-cpu-robot-mini{display:inline-block;height:24px;width:auto;object-fit:contain;image-rendering:pixelated;vertical-align:-7px;margin-right:3px;filter:drop-shadow(1px 2px 0 rgba(0,0,0,.6))}
+@media (max-width:480px){
+  .nda-vs-side--foe img.nda-vs-cpu-robot{left:1%;top:17%;width:29%;max-width:29%}
+  .nda-cpu-diff-robot{height:54px}
+}
+
+/* nda-vs-foe-cards-v4: VS文字は電撃帯より前面に大きく出す */
+.nda-vs-intro .nda-vs-bolt{z-index:1}
+.nda-vs-intro .nda-vs-mark{z-index:6;-webkit-text-fill-color:transparent}
+@keyframes nda-vs-mark{0%,18%{transform:translate(-50%,-50%) scale(.2) rotate(-8deg);opacity:0}30%{transform:translate(-50%,-50%) scale(1.15) rotate(2deg);opacity:1}42%{transform:translate(-50%,-50%) scale(1);opacity:1}72%{transform:translate(-50%,-50%) scale(1.25);opacity:1}88%{transform:translate(-50%,-50%) scale(1.6);opacity:1}100%{transform:translate(-50%,-50%) scale(9);opacity:0}}
