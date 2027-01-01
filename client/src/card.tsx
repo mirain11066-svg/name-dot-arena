@@ -1499,15 +1499,18 @@ export function ElementIconBadge({ elementId, overlap = false }: { elementId: st
       role="img"
       aria-label={ELEMENT_NAMES[elementId] ?? elementId}
       title={ELEMENT_NAMES[elementId] ?? elementId}
-      className="nda-element-icon-dot flex shrink-0 items-center justify-center"
+      data-nda-element-icon-frame="v1" className="nda-element-icon-dot flex shrink-0 items-center justify-center"
       style={{
         width: "clamp(18px, 46%, 30px)",
         aspectRatio: "1 / 1",
         marginLeft: overlap ? "-7%" : 0,
-        // nda-element-icon-dot-v1: 段差角・ドット柄・硬い影のゲーム風ドット
+        // nda-element-icon-dot-v1: 段差角・ドット柄のゲーム風ドット
+        // nda-element-icon-frame-v1 (2027-01-01 未來指示「属性アイコンに
+        // 枠が無いので黒枠に」): clipPathで外側の影・枠は切れるため、
+        // 内側の黒い帯（inset shadow）で段差角に沿った黒枠を描く。
         clipPath: "polygon(22% 0,78% 0,100% 22%,100% 78%,78% 100%,22% 100%,0 78%,0 22%)",
         background: elementId === "dark" ? "#101014" : `radial-gradient(rgba(255,255,255,0.35) 1px, transparent 1.5px) 0 0 / 5px 5px, ${color}`,
-        boxShadow: "2px 2px 0 rgba(0,0,0,0.55)",
+        boxShadow: "inset 0 0 0 2.5px #000000",
       }}
     >
       <svg viewBox="0 0 24 24" aria-hidden="true" shapeRendering="crispEdges" style={{ width: "76%", height: "76%", filter: "drop-shadow(1.5px 1.5px 0 rgba(0,0,0,0.55))" }}>

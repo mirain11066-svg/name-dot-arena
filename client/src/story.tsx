@@ -283,6 +283,41 @@ const REI_FACES: Record<ReiExpr, { closed: string; open: string }> = {
   shy: { closed: reiShy, open: reiShyOpen },
   resolve: { closed: reiResolve, open: reiResolveOpen },
 };
+// nda-kyle-mouth-v1 (2027-01-01 未來指示「カイルの元素材を使って
+// 剣なしで、レイとまったく同じ要領で作って適用」): 既存カイル9差分
+// （剣なし・腰カードケース・手カード）を土台に、各差分へ口閉じ／
+// 口開きを用意し、会話時は向きを反転した絵を使う。透過は元素材の
+// まま（マゼンタ背景で確認）。バトル援護・敵表示は元素材のまま。
+import kyleSerious from "./assets/kyle2-serious.webp";
+import kyleSeriousOpen from "./assets/kyle2-serious-open.webp";
+import kyleShock from "./assets/kyle2-shock.webp";
+import kyleShockOpen from "./assets/kyle2-shock-open.webp";
+import kyleSmile from "./assets/kyle2-smile.webp";
+import kyleSmileOpen from "./assets/kyle2-smile-open.webp";
+import kyleShout from "./assets/kyle2-shout.webp";
+import kyleShoutOpen from "./assets/kyle2-shout-open.webp";
+import kyleThink from "./assets/kyle2-think.webp";
+import kyleThinkOpen from "./assets/kyle2-think-open.webp";
+import kyleSad from "./assets/kyle2-sad.webp";
+import kyleSadOpen from "./assets/kyle2-sad-open.webp";
+import kyleLaugh from "./assets/kyle2-laugh.webp";
+import kyleLaughOpen from "./assets/kyle2-laugh-open.webp";
+import kyleCards from "./assets/kyle2-cards.webp";
+import kyleCardsOpen from "./assets/kyle2-cards-open.webp";
+import kyleSummon from "./assets/kyle2-summon.webp";
+import kyleSummonOpen from "./assets/kyle2-summon-open.webp";
+type KyleExpr = "serious" | "shock" | "smile" | "shout" | "think" | "sad" | "laugh" | "cards" | "summon";
+const KYLE_FACES: Record<KyleExpr, { closed: string; open: string }> = {
+  serious: { closed: kyleSerious, open: kyleSeriousOpen },
+  shock: { closed: kyleShock, open: kyleShockOpen },
+  smile: { closed: kyleSmile, open: kyleSmileOpen },
+  shout: { closed: kyleShout, open: kyleShoutOpen },
+  think: { closed: kyleThink, open: kyleThinkOpen },
+  sad: { closed: kyleSad, open: kyleSadOpen },
+  laugh: { closed: kyleLaugh, open: kyleLaughOpen },
+  cards: { closed: kyleCards, open: kyleCardsOpen },
+  summon: { closed: kyleSummon, open: kyleSummonOpen },
+};
 function reiExprFor(text: string): ReiExpr {
   if (/はは|あはは|笑|楽しかった|よかった|やった|やったよ/.test(text)) return "laugh";
   if (/えっ|ええ|なに|何|まさか|来た|危な|うわ|なんだ|すごい景色|広い/.test(text)) return "surprise";
@@ -518,18 +553,21 @@ function churiaFaceFor(who: string, text: string, scene: string): string {
 }
 // カイル差分：助ける時はカード召喚ポーズ、カードの話では
 // 手に3枚、他は表情をシーン・台詞と他者への反応で切り替える。
+function kyleExprFor(who: string, text: string, scene: string): KyleExpr {
+  if (scene === "kyle-in" || /召喚/.test(text)) return "summon";
+  if (/危ない|下がって|任せろ|城門はもうすぐ|船を出せ|掴まれ|引き受ける|避難させる|援護する|思いっきり戦って|城へ行け|街は俺が守る|足場は俺に/.test(text)) return "shout";
+  if (/チュリア……？|お前がついてる|まさか|どうやってここまで/.test(text)) return "shock";
+  if (scene === "farewell" && !/ありがとう|礼はいらない/.test(text)) return "sad";
+  if (/騒ぎの中心|命あっての|無理だと思ったら|強くなっていろ|また会うこともあるだろう|人影が|避難した/.test(text)) return "sad";
+  if (/あはは|ははは|笑|嬉しい|褒められる|見事だ|よくやった|守れた|無事だし/.test(text)) return "laugh";
+  if (/調べ|調査|報告|なるほど|見ての通り|欠片|邪霊化|原因|手紙|読んだ|聞く|らしい|かもしれない|中心は|足場も熱も|用意しておけ|霧が濃い/.test(text)) return "think";
+  if (/俺のカード|カードを戻す|元のカード|カードケース|デッキ|一緒に戦|戦いたい|カードで戦う|カードの子と一緒に/.test(text)) return "cards";
+  if (/ありがとう|礼はいらない|間に合った|ふう|また会おう|頼む|お願い|任せた|大丈夫|平気|気持ちは嬉しい/.test(text)) return "smile";
+  if (scene === "escort" && /カード/.test(text)) return "cards";
+  return "serious";
+}
 function kyleFaceFor(who: string, text: string, scene: string): string {
-  if (scene === "kyle-in" || /召喚/.test(text)) return faceKyleSummon;
-  if (/危ない|下がって|任せろ|城門はもうすぐ|船を出せ|掴まれ|引き受ける|避難させる|援護する|思いっきり戦って|城へ行け|街は俺が守る|足場は俺に/.test(text)) return faceKyleShout;
-  if (/チュリア……？|お前がついてる|まさか|どうやってここまで/.test(text)) return faceKyleShock;
-  if (scene === "farewell" && !/ありがとう|礼はいらない/.test(text)) return faceKyleSad;
-  if (/騒ぎの中心|命あっての|無理だと思ったら|強くなっていろ|また会うこともあるだろう|人影が|避難した/.test(text)) return faceKyleSad;
-  if (/あはは|ははは|笑|嬉しい|褒められる|見事だ|よくやった|守れた|無事だし/.test(text)) return faceKyleLaugh;
-  if (/調べ|調査|報告|なるほど|見ての通り|欠片|邪霊化|原因|手紙|読んだ|聞く|らしい|かもしれない|中心は|足場も熱も|用意しておけ|霧が濃い/.test(text)) return faceKyleThink;
-  if (/俺のカード|カードを戻す|元のカード|カードケース|デッキ|一緒に戦|戦いたい|カードで戦う|カードの子と一緒に/.test(text)) return faceKyleCards;
-  if (/ありがとう|礼はいらない|間に合った|ふう|また会おう|頼む|お願い|任せた|大丈夫|平気|気持ちは嬉しい/.test(text)) return faceKyleSmile;
-  if (scene === "escort" && /カード/.test(text)) return faceKyleCards;
-  return faceKyleSerious;
+  return KYLE_FACES[kyleExprFor(who, text, scene)].closed; // nda-kyle-mouth-v1 口開きは描画側で文字送りに合わせて切替
 }
 function faceFor(who: string, text: string, scene: string): string | null {
   if (who === "チュリア" || (who === "???" && scene !== "kyle-in")) return churiaFaceFor(who, text, scene);
@@ -2234,7 +2272,7 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
   const advDoneRef = useRef<(() => void) | null>(null);
   const [lineDone, setLineDone] = useState(false);
   const [forceFull, setForceFull] = useState(false);
-  const [reiMouthOpen, setReiMouthOpen] = useState(false); // nda-rei-mouth-v1
+  const [mouthOpen, setMouthOpen] = useState(false); // nda-rei-mouth-v1 / nda-kyle-mouth-v1
   // 会話AUTO：オン中は1行約5秒で自動送り（選択肢では止まる）
   const [autoAdv, setAutoAdv] = useState(() => {
     try { return localStorage.getItem("nda-story-auto-v1") === "1"; } catch { return false; }
@@ -2261,9 +2299,9 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
       return nv;
     });
   }, []);
-  useEffect(() => { // nda-rei-mouth-v1 口開閉でちらつかないよう先読み
-    if (!adv?.cast.some((c) => c.who === "レイ")) return;
-    for (const f of Object.values(REI_FACES)) { const a = new Image(); a.src = f.closed; const b = new Image(); b.src = f.open; }
+  useEffect(() => { // nda-rei-mouth-v1 / nda-kyle-mouth-v1 口開閉でちらつかないよう先読み
+    if (!adv?.cast.some((c) => c.who === "レイ" || c.who === "カイル")) return;
+    for (const f of [...Object.values(REI_FACES), ...Object.values(KYLE_FACES)]) { const a = new Image(); a.src = f.closed; const b = new Image(); b.src = f.open; }
   }, [adv?.cast]);
   const startAdv = useCallback((lines: Line[], bg: string, cast: Cast[], onDone: () => void, opts?: { dark?: boolean; skippable?: boolean }) => {
     advDoneRef.current = onDone;
@@ -2281,7 +2319,7 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
     for (const r of replies) {
       if (r.who && !cast.some((c) => c.who === r.who)) {
         if (r.who === "レイ") cast.unshift({ who: "レイ", img: reiNormal, side: "left" });
-        if (r.who === "カイル") cast.push({ who: "カイル", img: faceKyleSerious, side: "right" });
+        if (r.who === "カイル") cast.push({ who: "カイル", img: kyleSerious, side: "right" });
         if (r.who === "アミーナ") cast.push({ who: "アミーナ", img: aminaNormal, side: "right" });
         if (r.who === "ハディオパトラ") cast.push({ who: "ハディオパトラ", img: hadiopatraFreed, side: "right" });
       }
@@ -2379,7 +2417,7 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
     // 一元管理する（全キャラ左右両対応・妖精も中央上固定なし。
     // sideは絵の本来の向きで、反対側では反転する）。
     if (speakers.has("レイ")) cast.push({ who: "レイ", img: reiNormal, side: "left" });
-    if (speakers.has("カイル")) cast.push({ who: "カイル", img: faceKyleSerious, side: "right" });
+    if (speakers.has("カイル")) cast.push({ who: "カイル", img: kyleSerious, side: "right" });
     // チュリアは妖精らしく小さく、浮いて表示。第1話の広場など
     // まだ登場していない場面（台詞なし）では立ち絵を出さない。
     if (speakers.has("チュリア")) cast.push({ who: "チュリア", img: faceChuriaHappy, side: "right", small: true });
@@ -3047,12 +3085,13 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
               const speaking = resolveWho(line) === c.who && !!line.who;
               // チュリア・カイルは他者・地の文の間もシーンに反応して表情を変える
               const reiExpr = c.who === "レイ" && speaking ? reiExprFor(line.text) : null; // nda-rei-mouth-v1
+              const kyleExpr = c.who === "カイル" ? kyleExprFor(line.who, line.text, scene) : null; // nda-kyle-mouth-v1 他者の台詞でも表情反応、口パクは本人の台詞だけ
               const face = c.who === "チュリア"
                 ? churiaFaceFor(line.who, line.text, scene)
-                : c.who === "カイル"
-                  ? kyleFaceFor(line.who, line.text, scene)
+                : kyleExpr
+                  ? (speaking && mouthOpen ? KYLE_FACES[kyleExpr].open : KYLE_FACES[kyleExpr].closed)
                   : reiExpr
-                    ? (reiMouthOpen ? REI_FACES[reiExpr].open : REI_FACES[reiExpr].closed)
+                    ? (mouthOpen ? REI_FACES[reiExpr].open : REI_FACES[reiExpr].closed)
                     : speaking ? (faceFor(line.who, line.text, scene) ?? c.img) : c.img;
               // カイル・メリアは実際に登場する行より前は一切出さない。
               // 登場行＝本人の初台詞／カイルはkyle-in／メリアはmeria
@@ -3111,8 +3150,10 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
                 <div key={`${c.who}-${i}`} aria-hidden="true"
                   data-nda-story-cast="v3-two" data-who={c.who} data-side={side}
                   data-speaking={speaking && onStage ? "1" : wasPrev && onStage ? "prev" : "0"}
-                  data-nda-rei-mouth={reiExpr ? (reiMouthOpen ? "open" : "closed") : undefined}
+                  data-nda-rei-mouth={reiExpr ? (mouthOpen ? "open" : "closed") : undefined}
                   data-nda-rei-expr={reiExpr ?? undefined}
+                  data-nda-kyle-mouth={kyleExpr && speaking ? (mouthOpen ? "open" : "closed") : undefined}
+                  data-nda-kyle-expr={kyleExpr ?? undefined}
                   className="pointer-events-none absolute select-none"
                   style={{
                     left: slot.left, bottom: slot.bottom, width: slot.width,
@@ -3150,10 +3191,10 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
                       // transform/filterを上書きさせない
                       animation: !onStage ? undefined
                         : scene === "pop" && c.who === "チュリア" && line.who === "チュリア" ? "ndaAdvPop .55s cubic-bezier(.2,1.6,.4,1)"
-                        : c.who === "レイ" ? "ndaReiSway 2.6s ease-in-out infinite" // nda-rei-sway-v1 会話時gif風揺れ
+                        : c.who === "レイ" || c.who === "カイル" ? "ndaReiSway 2.6s ease-in-out infinite" // nda-rei-sway-v1 / nda-kyle-mouth-v1 会話時gif風揺れ
                         : c.small ? `ndaAdvFloat 2.2s ease-in-out ${i * 0.35}s infinite`
                         : side === "left" ? "ndaAdvEnterLeft .5s ease" : "ndaAdvEnterRight .5s ease",
-                      transformOrigin: c.who === "レイ" ? "50% 100%" : undefined,
+                      transformOrigin: c.who === "レイ" || c.who === "カイル" ? "50% 100%" : undefined,
                     }} />
                 </div>
               );
@@ -3231,10 +3272,10 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
               <p key={`line-${adv.idx}`} className="relative text-[19px] font-bold leading-[1.65]"
                 style={{ color: isDark ? "#f3e5c0" : "#4a3200", animation: "ndaAdvRise .28s ease both" }}>
                 <TypeText key={`${adv.idx}-${line.text}`} text={line.text} forceFull={forceFull} onDone={setLineDone} dark={isDark} speed={advSpeed}
-                  onProgress={(shown) => { // nda-rei-mouth-v1 レイの台詞だけ、文字送り3文字ごとに口を開閉（句読点・空白・表示完了では閉じる）
-                    if (line.who !== "レイ" || shown <= 0 || shown >= line.text.length) { setReiMouthOpen(false); return; }
+                  onProgress={(shown) => { // nda-rei-mouth-v1 / nda-kyle-mouth-v1 レイ・カイルの台詞だけ、文字送り3文字ごとに口を開閉（句読点・空白・表示完了では閉じる）
+                    if ((line.who !== "レイ" && line.who !== "カイル" && !(line.who === "???" && line.scene === "kyle-in")) || shown <= 0 || shown >= line.text.length) { setMouthOpen(false); return; }
                     const ch = line.text[shown - 1];
-                    setReiMouthOpen(!/[、。！？…・\s「」『』]/.test(ch) && Math.floor((shown - 1) / 3) % 2 === 0);
+                    setMouthOpen(!/[、。！？…・\s「」『』]/.test(ch) && Math.floor((shown - 1) / 3) % 2 === 0);
                   }} />
               </p>
               {lineDone && !(line.choice && adv.picked?.[adv.idx] == null) && (
