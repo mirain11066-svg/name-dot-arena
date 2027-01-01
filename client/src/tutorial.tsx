@@ -15,6 +15,9 @@
 // SPチャンスでは袋を光らせて使い方を案内する。案内帯は
 // カード・わざ・SPカードUIに被らない空き（主に敵と味方の間）へ
 // 動的に置き、タップは透過のまま。
+// nda-tutorial-battle-text-after-transition-v1 (2027-01-01 未來指示):
+// チュリアのバトルチュートリアル説明は、敵タップ前の広場では出さず、
+// バトル画面へ遷移してTips／VS演出が終わってから出す。再挑戦時も同じ。
 
 import { useEffect, useRef, useState } from "react";
 import guideSprite from "./assets/churia-guide-v3.webp"; // 案内役チュリア（カードの妖精）
@@ -33,6 +36,7 @@ type TutorialState = {
   welcomed?: boolean; summon?: TutorialMark; deck?: TutorialMark; battle?: TutorialMark;
   step?: string; monsterName?: string; itemName?: string;
   monsterDone?: boolean; itemDone?: boolean; deckSaved?: boolean;
+  battleRetry?: boolean;
 };
 const STORAGE_KEY = "nda-tutorial-v6";
 
@@ -324,7 +328,7 @@ function KingdomPlazaScene() {
   );
 }
 const PLAZA_SCENE_STEPS = new Set([
-  "battle-enemy-talk", "battle-enemy", "battle-retry-talk", "battle-done-talk",
+  "battle-enemy", "battle-done-talk",
 ]);
 
 export function TutorialWelcome({ onStart, onSkip }: {
@@ -348,6 +352,7 @@ export function TutorialWelcome({ onStart, onSkip }: {
 type StepDef = {
   talk?: string[];
   wait?: string;
+  lockOnly?: boolean; // 案内文を出さず操作ロックだけする
   allow?: string; // 操作を許可する要素のセレクタ
   glow?: string; // 光らせる要素（省略時はallowと同じ）
 };
@@ -447,19 +452,25 @@ const STEPS: Record<string, StepDef> = {
   "deck-done-talk": { talk: [
     "保存できたわね♡　保存したデッキはバトルでそのまま使えるの",
     "…あら、マスター。広場の方で、カードから飛び出したモンスターが暴れてるわね", // nda-opening-polish-v1 予兆だけ、現象説明は繰り返さない
-    "最後にバトルも実際にやってみましょ。引いた子に、レンタルカードを2枚貸してあげるわ♡",
   ] },
   // nda-first-flow-no-home-v1: 敵はアリーナ王国の広場の場面に
   // 現れ、タップすると既存バトル仕様で実操作バトルに入る。
-  "battle-enemy-talk": { talk: [
-    "見て、マスター。カードから飛び出した子たちが暴れてるわね", // nda-tutorial-foes-v1 出現はここだけ
-    "引いた子1枚とレンタル2枚、合わせて3枚で戦うのよ♡",
-    "相手を倒せば勝ち。敵をタップして、バトルをはじめましょ",
-  ] },
+  // nda-tutorial-battle-text-after-transition-v1: 広場ではチュリアの
+  // バトル説明を出さず、敵ボタンだけにする。説明は遷移後の
+  // battle-intro-talk で出す。ここは案内文なしで操作ロックだけする。
   "battle-enemy": {
-    wait: "敵をタップしてバトルをはじめてちょうだい♡",
+    lockOnly: true,
     allow: "[data-nda-tut='battle-enemy']",
   },
+  "battle-intro-talk": { talk: [
+    "最後にバトルも実際にやってみましょ。引いた子に、レンタルカードを2枚貸してあげるわ♡",
+    "引いた子1枚とレンタル2枚、合わせて3枚で戦うのよ♡",
+    "相手を倒せば勝ち。まずは味方カードをタップして、わざを選んでちょうだい",
+  ] },
+  "battle-retry-intro-talk": { talk: [
+    "あらら、負けちゃったわね。でも大丈夫、レンタルカードはまた貸してあげる",
+    "もう一度挑みましょ。味方カードをタップして、わざを選んでちょうだい♡",
+  ] },
   "battle-fight": {
     wait: "味方カードをタップすると、わざが選べるわ。単体わざは決めたあと、ねらう敵をタップしてちょうだい。全員分決まると自動で戦うのよ♡", // nda-pokepoke-cmd-v1
     // nda-pc-battle-command-tap-v1: 登場演出の全面スキップボタンも許可する。
@@ -486,10 +497,6 @@ const STEPS: Record<string, StepDef> = {
     "戦う時は組んだデッキのカードを使うの。ウェーブ間は減ったHPが残るけど、クリアすれば全回復するわ。無理はしないでね",
     "アタシはずっとそばについて行くわ。つぎはデミラの森を進むところからよ。チュートリアルはここまで、ここからは本当の冒険よ、マスター♡",
   ] },
-  "battle-retry-talk": { talk: [
-    "あらら、負けちゃったわね。でも大丈夫、レンタルカードはまた貸してあげる",
-    "もう一度、敵をタップして挑んでちょうだい♡",
-  ] },
 };
 const TALK_NEXT: Record<string, string> = {
   "summon-talk": "monster-name",
@@ -498,8 +505,8 @@ const TALK_NEXT: Record<string, string> = {
   // nda-tutorial-deck-stuck-v1: deck-talk の次が未定義で、
   // 会話をタップしても deck-new へ進めなかった。
   "deck-talk": "deck-new",
-  "battle-enemy-talk": "battle-enemy",
-  "battle-retry-talk": "battle-enemy",
+  "battle-intro-talk": "battle-fight",
+  "battle-retry-intro-talk": "battle-fight",
   "summon-retry-talk": "", // 失敗した段の名前入力へ戻る（動的に決める）
 };
 
@@ -529,9 +536,10 @@ function initialStep(kind: TutorialKind): string {
   }
   // バトル途中の再読み込みは敵が現れる所からやり直す
   // （バトル状態自体は再読み込みで消えているため）。
+  // 旧保存の battle-enemy-talk／battle-retry-talk も、説明を
+  // バトル前に出さないよう敵タップから再開する。
   if (step === "battle-done-talk") return "battle-done-talk";
-  if (step === "battle-enemy" || step === "battle-retry-talk") return step;
-  return "battle-enemy-talk";
+  return "battle-enemy";
 }
 
 export function TutorialOverlay({ kind, cards, onClose, onStart, onGoSummon, onGoStory, onStartBattle }: {
@@ -558,13 +566,36 @@ export function TutorialOverlay({ kind, cards, onClose, onStart, onGoSummon, onG
   const stepRef = useRef(step);
   stepRef.current = step;
   const def = STEPS[step];
-  const isWait = !!def?.wait;
+  const isWait = !!def?.wait || !!def?.lockOnly;
   useConvReserve(isWait);
   // nda-tutorial-chrome-hide-v1: 段ごとの配置調整用に現在段をbodyへ
   useEffect(() => {
     document.body.dataset.ndaTutStep = step;
     return () => { delete document.body.dataset.ndaTutStep; };
   }, [step]);
+  // nda-tutorial-battle-text-after-transition-v1: 敵タップ直後は
+  // パーティ準備・バトルchunk読み込み・Tips・VS演出が残ることが
+  // ある。実際のバトル画面が出て、それらが終わるまでチュリアの
+  // 説明文を描画しない（文字送りもその後に始める）。
+  const isBattleIntroTalk = step === "battle-intro-talk" || step === "battle-retry-intro-talk";
+  const [battleIntroReady, setBattleIntroReady] = useState(false);
+  useEffect(() => {
+    if (!isBattleIntroTalk) { setBattleIntroReady(false); return; }
+    const started = Date.now();
+    const tick = () => {
+      const elapsed = Date.now() - started;
+      const battleStage = document.querySelector(".battle-stage.fixed");
+      const transitionOverlay = document.querySelector(".nda-battle-tips, .nda-vs-intro");
+      // 再挑戦時は旧バトル画面が残っているため、新しいTips／VSが
+      // 現れるまで少し待ってから判定する。
+      if ((elapsed >= 700 && battleStage && !transitionOverlay) || elapsed > 8000) {
+        setBattleIntroReady(true);
+      }
+    };
+    tick();
+    const id = window.setInterval(tick, 180);
+    return () => window.clearInterval(id);
+  }, [isBattleIntroTalk, step]);
   // nda-tutorial-battle-guide-v1: バトル中の案内帯の出し分け。
   // 「わざを選んでちょうだい」は選択前・選択中だけ見せ、全員分
   // 選び終わって戦闘が始まったら消す（以降のターンでは出さない）。
@@ -791,8 +822,11 @@ export function TutorialOverlay({ kind, cards, onClose, onStart, onGoSummon, onG
           if (cur === "deck-save") setStep("deck-done-talk", { deckSaved: true });
           break;
         case "battle-end":
-          if (cur === "battle-fight") {
-            setStep((d as { won?: boolean }).won ? "battle-done-talk" : "battle-retry-talk");
+          if (cur === "battle-fight" || cur === "battle-intro-talk" || cur === "battle-retry-intro-talk") {
+            const won = !!(d as { won?: boolean }).won;
+            // 敗北時は広場で説明を出さず敵だけに戻し、再挑戦の
+            // 説明は次のバトル画面へ遷移してから出す。
+            setStep(won ? "battle-done-talk" : "battle-enemy", { battleRetry: !won });
           }
           break;
       }
@@ -922,7 +956,7 @@ export function TutorialOverlay({ kind, cards, onClose, onStart, onGoSummon, onG
         else onGoSummon();
         return;
       }
-      setStep("battle-enemy-talk");
+      setStep("battle-enemy", { battleRetry: false });
       onStart("battle");
       return;
     }
@@ -950,6 +984,7 @@ export function TutorialOverlay({ kind, cards, onClose, onStart, onGoSummon, onG
   };
 
   if (def?.talk) {
+    if (isBattleIntroTalk && !battleIntroReady) return <KingdomPlazaScene />;
     // 王国到着直後だけ、到着セリフを広場のガチャ会話先頭に出す
     let arrival = false;
     if (step === "summon-talk") {
@@ -973,13 +1008,15 @@ export function TutorialOverlay({ kind, cards, onClose, onStart, onGoSummon, onG
     return (
       <>
         <KingdomPlazaScene />
-        <WaitWindow key={step} text={def?.wait ?? ""} />
         <div style={{ position: "fixed", inset: 0, zIndex: 94, display: "flex", alignItems: "center", justifyContent: "center", pointerEvents: "none" }}>
           <button
             type="button"
             data-nda-tut="battle-enemy"
             aria-label="スライムたちとバトルする"
-            onClick={() => { setStep("battle-fight"); onStartBattle?.(); }}
+            onClick={() => {
+              setStep(loadTutorialState().battleRetry ? "battle-retry-intro-talk" : "battle-intro-talk");
+              onStartBattle?.();
+            }}
             className="font-dot"
             style={{
               // nda-tutorial-foes-transparent-v2: カード／パネル表示に
