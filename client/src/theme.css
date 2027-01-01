@@ -8211,7 +8211,10 @@ html, body {
   width: 23%; height: auto; aspect-ratio: 1;
   background: transparent; border: none; box-shadow: none;
 }
-.gacha-dial-hotspot--monster { top: 41.2%; }
+/* nda-gacha-whitebar-v1: モンスター側チケット入口下の白い帯を
+   機体絵側で自然化（柱装飾復元・陰影・星装飾・下モールディング）。
+   ダイヤル当たり判定も絵のダイヤル中心(45.7%)へ合わせる。 */
+.gacha-dial-hotspot--monster { top: 45.7%; }
 .gacha-dial-hotspot--item { top: 85.8%; }
 .gacha-dial-hotspot::after { display: none; }
 .gacha-dial-hotspot.gacha-tier-dial--ready {
