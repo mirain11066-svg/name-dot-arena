@@ -1605,7 +1605,13 @@ function SummonView({
   const [contestMsg, setContestMsg] = useState<string | null>(null);
   // nda-orica-original-only-v1: オリカコンテストは固定カード
   // （appearance.speciesあり）を選べない。オリジナルだけ提出可。
-  const isContestEligible = (c: Card) => c.classId !== "item" && !(c.appearance as Appearance | undefined)?.species;
+  // nda-orica-list-v1: 固定名のオリジナル（originalForced）や
+  // 覚醒したオリカは species が付いていても一覧に出す。固定は除外。
+  const isContestEligible = (c: Card) => {
+    if (c.classId === "item") return false;
+    const app = c.appearance as (Appearance & { originalForced?: boolean }) | undefined;
+    return !app?.species || !!app.originalForced || app.species === "generic-awakened";
+  };
   const contestCards = cards.filter(isContestEligible);
   const contestCardRaw = contestEntry ? cards.find((c) => c.id === contestEntry.id) ?? null : null;
   const contestCard = contestCardRaw && isContestEligible(contestCardRaw) ? contestCardRaw : null;
@@ -2528,6 +2534,8 @@ function SummonView({
     // やり直せる状態に戻す（名前は確定済みのまま、投入口は空に）。
     setInsertedKind(null);
     setTicketFeed(null);
+    setTicketReturn(null);
+    setTicketPos({ x: 0, y: 0 });
     ticketInsertPendingRef.current = false;
     if (name.trim()) setNameConfirmed(true);
     const cardId = summoned?.card.id;
