@@ -25,8 +25,8 @@ import { LANGUAGES, t, useLanguage } from "./i18n"; // nda-i18n-18-v1
 import type { Card } from "./game";
 import { ensureIllustration } from "./real-art";
 import { unlockWithObtainPopup } from "./obtain-popup"; // nda-gacha-skin-kaihou-v1
-import { skipBattleTutorial, type TutorialKind } from "./tutorial"; // nda-aikotoba-monster-v1
-import { isBattleSkipWord, isDataEraseWord, performDataErase } from "./password-words"; // nda-aikotoba-monster-v1
+import { skipAllTutorial, type TutorialKind } from "./tutorial"; // nda-aikotoba-subete-skip-v1
+import { isAllSkipWord, isDataEraseWord, performDataErase } from "./password-words"; // nda-aikotoba-subete-skip-v1
 import { getOricaArtSetting, setOricaArtSetting, type OricaArtMode } from "./orica-art-setting"; // nda-orica-art-settings-v1
 
 const FIELDS = actionFields<typeof Actions>();
@@ -630,12 +630,12 @@ function PasswordView() {
     if (isDataEraseWord(w)) {
       setError(null); setMessage(null); setConfirmErase(true); return;
     }
-    // nda-aikotoba-monster-v1 (2027-01-01 未來指示): あいことば
-    // 「バトルスキップ」でバトルチュートリアルをスキップする。
-    if (isBattleSkipWord(w)) {
-      skipBattleTutorial();
+    // nda-aikotoba-subete-skip-v1 (2027-01-01 未來指示): あいことば
+    // 「すべてスキップ」でチュートリアルを完全に終了する。
+    if (isAllSkipWord(w)) {
+      skipAllTutorial();
       setError(null);
-      setMessage("バトルチュートリアルをスキップしたよ");
+      setMessage("チュートリアルをすべてスキップしたよ");
       setWord("");
       return;
     }

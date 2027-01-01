@@ -1,8 +1,10 @@
 // nda-aikotoba-monster-v1 (2027-01-01 未來指示):
 // あいことば「データしょうきょ」はモンスターカードの名前入力に
 // 入れてもリセット（完全消去の確認）になる。
-// あいことば「バトルスキップ」でバトルチュートリアルを
-// スキップできる（あいことば画面・モンスター名前入力の両方）。
+// あいことば「すべてスキップ」でチュートリアルを完全に
+// 終了できる（あいことば画面・モンスター名前入力の両方）。
+// nda-aikotoba-subete-skip-v1 (2027-01-01 未來指示):
+// 「バトルスキップ」ではなく「すべてスキップ」に変更。
 import { api } from "./api";
 
 /** 空白を除き、カタカナをひらがなに畳んで比べる。 */
@@ -18,8 +20,9 @@ export function isDataEraseWord(raw: string): boolean {
   return w === "でーたしょうきょ" || w === "でーた消去";
 }
 
-export function isBattleSkipWord(raw: string): boolean {
-  return normalizePasswordWord(raw) === "ばとるすきっぷ";
+export function isAllSkipWord(raw: string): boolean {
+  const w = normalizePasswordWord(raw);
+  return w === "すべてすきっぷ" || w === "全てすきっぷ" || w === "全部すきっぷ";
 }
 
 // nda-data-erase-password-v1: サーバー＋端末内を消して

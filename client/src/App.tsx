@@ -37,10 +37,10 @@ tutorialSlotLock,
   tutorialResumeKind,
   isTutorialSummonStep,
   HOME_ARRIVAL_KEY,
-  skipBattleTutorial, // nda-aikotoba-monster-v1
+  skipAllTutorial, // nda-aikotoba-subete-skip-v1
 type TutorialKind,
 } from "./tutorial";
-import { isBattleSkipWord, isDataEraseWord, performDataErase } from "./password-words"; // nda-aikotoba-monster-v1
+import { isAllSkipWord, isDataEraseWord, performDataErase } from "./password-words"; // nda-aikotoba-subete-skip-v1
 import { getOricaArtSetting, ORICA_ART_SETTING_EVENT, type OricaArtMode } from "./orica-art-setting"; // nda-orica-art-settings-v1
 import takadaThemeUrl from "./assets/takada-theme.mp3";
 import inmuKingUrl from "./assets/inmu-king.mp3"; // nda-yaju-inmu-v1
@@ -1688,7 +1688,7 @@ function SummonView({
     return true;
   }
   // nda-aikotoba-tutorial-v1 (2027-01-01 未來指示): チュートリアル中でも
-  // 「データしょうきょ」「バトルスキップ」の実行が効くようにする。
+  // 「データしょうきょ」「すべてスキップ」の実行が効くようにする。
   // 決定・チケット投入・生成開始のどの経路でも、段固定（モンスター／
   // SP）や名前ステップ判定より先にここで判定する。チケット不消費。
   function handlePasswordWord(): boolean {
@@ -1698,13 +1698,11 @@ function SummonView({
       setConfirmErase(true);
       return true;
     }
-    if (isBattleSkipWord(name)) {
-      const r = skipBattleTutorial();
+    if (isAllSkipWord(name)) {
+      skipAllTutorial();
       setName("");
       setNameConfirmed(false);
-      setNameError(r === "battle"
-        ? "バトルチュートリアルをスキップしたよ"
-        : "バトルチュートリアルをスキップしたよ（デッキ編成のあと、バトルに入らないよ）");
+      setNameError("チュートリアルをすべてスキップしたよ");
       return true;
     }
     return false;
