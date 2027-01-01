@@ -33,7 +33,18 @@ function ensureBackFace(slot: HTMLElement): void {
   box.appendChild(back);
 }
 
+let entranceLiveTimer = 0;
 function dopaHit(slot: HTMLElement): void {
+  // nda-3d-backfix-v1: :has() 廃止。登場回転中だけアリーナに
+  // クラスを付け、他カードの待機傾きを止める (CSS側)。
+  const liveArena = slot.closest<HTMLElement>(".battle-arena");
+  if (liveArena) {
+    liveArena.classList.add("nda-entrance-live");
+    window.clearTimeout(entranceLiveTimer);
+    entranceLiveTimer = window.setTimeout(() => {
+      liveArena.classList.remove("nda-entrance-live");
+    }, 700);
+  }
   const now = performance.now();
   // 同じ登場の二重検知を避ける。1枚ごとの間隔は空く前提。
   if (now - lastHitAt < 90) return;
@@ -60,7 +71,7 @@ function dopaHit(slot: HTMLElement): void {
       slot.classList.remove("nda-battle-start-hit");
       arena?.classList.remove("nda-battle-start-shake");
     }, 520);
-  }, 500);
+  }, 515);
 }
 
 export function installBattleStart3d(): void {
@@ -69,6 +80,7 @@ export function installBattleStart3d(): void {
   document.documentElement.dataset.battleStart3d = MARKER;
   document.documentElement.dataset.battleStartSound = "nda-battle-start-bachiin-v1";
   document.documentElement.dataset.nda3dPerf = "nda-3d-perf-v3";
+  document.documentElement.dataset.battleStartBackfix = "nda-3d-backfix-v1";
   void loadAudioBuffer(bachiinSe as string);
 
   const seenWaiting = new WeakSet<HTMLElement>();
