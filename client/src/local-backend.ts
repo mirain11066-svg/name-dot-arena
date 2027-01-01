@@ -560,7 +560,7 @@ function rollVictoryChestLocal() {
     }
   }
   if (rewardKind === "gachaSkin") { // nda-gacha-skin-yumehyou-v1
-    const opts = [{ v: "yumehyou", n: "夢氷のガチャ" }];
+    const opts = [{ v: "yumehyou", n: "夢氷のガチャ" }, { v: "yuumon", n: "幽紋のガチャ" }]; // nda-gacha-skin-yuumon-v1
     const unowned = opts.filter((o) => !s.claimedQuests.includes(`chest-gachaskin-${o.v}`));
     if (unowned.length) {
       const o = unowned[Math.floor(Math.random() * unowned.length)]!;

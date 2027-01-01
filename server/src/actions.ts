@@ -4233,7 +4233,7 @@ async function rollVictoryChest(ctx: Ctx): Promise<VictoryChest | null> {
     }
   }
   if (rewardKind === "gachaSkin") { // nda-gacha-skin-yumehyou-v1
-    const opts = [{ v: "yumehyou", n: "夢氷のガチャ" }];
+    const opts = [{ v: "yumehyou", n: "夢氷のガチャ" }, { v: "yuumon", n: "幽紋のガチャ" }]; // nda-gacha-skin-yuumon-v1
     const claimed = await claimedQuestKeys(ctx);
     const unowned = opts.filter((o) => !claimed.has(`chest-gachaskin-${o.v}`));
     if (unowned.length) {

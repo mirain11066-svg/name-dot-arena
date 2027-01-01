@@ -77,7 +77,7 @@ export function MissionsView() {
       );
       if (res.card && !res.alreadyOwned) setGotQueue((q) => [...q, res.card as Card]);
       // nda-gacha-skin-ozora-v1: ミッションでガチャスキン入手したら解放してその場で切替
-      if ((res as { gachaSkin?: string | null }).gachaSkin) { const skin = (res as { gachaSkin?: string }).gachaSkin!; unlockWithObtainPopup("gachaSkin", `ガチャスキン「${skin === "ozora" ? "大空のガチャ" : skin === "yumehyou" ? "夢氷のガチャ" : skin}」`, `nda-gacha-skin-${skin}-unlocked`); try { localStorage.setItem("nda-gacha-skin-choice", skin); } catch { /* ignore */ } } // nda-obtain-popup-v1
+      if ((res as { gachaSkin?: string | null }).gachaSkin) { const skin = (res as { gachaSkin?: string }).gachaSkin!; unlockWithObtainPopup("gachaSkin", `ガチャスキン「${skin === "ozora" ? "大空のガチャ" : skin === "yumehyou" ? "夢氷のガチャ" : skin === "yuumon" ? "幽紋のガチャ" : skin}」`, `nda-gacha-skin-${skin}-unlocked`); try { localStorage.setItem("nda-gacha-skin-choice", skin); } catch { /* ignore */ } } // nda-obtain-popup-v1
       void queryClient.invalidateQueries({ queryKey: ["missions"] });
       void queryClient.invalidateQueries({ queryKey: ["profile"] });
       void queryClient.invalidateQueries({ queryKey: ["cards"] });
@@ -122,7 +122,7 @@ export function MissionsView() {
         done += 1;
         cp += res.cpGained ?? 0;
         if (res.card && !res.alreadyOwned) gotCards.push(res.card as Card);
-        if ((res as { gachaSkin?: string | null }).gachaSkin) { const skin = (res as { gachaSkin?: string }).gachaSkin!; unlockWithObtainPopup("gachaSkin", `ガチャスキン「${skin === "ozora" ? "大空のガチャ" : skin === "yumehyou" ? "夢氷のガチャ" : skin}」`, `nda-gacha-skin-${skin}-unlocked`); try { localStorage.setItem("nda-gacha-skin-choice", skin); } catch { /* ignore */ } } // nda-obtain-popup-v1 // nda-gacha-skin-ozora-v1
+        if ((res as { gachaSkin?: string | null }).gachaSkin) { const skin = (res as { gachaSkin?: string }).gachaSkin!; unlockWithObtainPopup("gachaSkin", `ガチャスキン「${skin === "ozora" ? "大空のガチャ" : skin === "yumehyou" ? "夢氷のガチャ" : skin === "yuumon" ? "幽紋のガチャ" : skin}」`, `nda-gacha-skin-${skin}-unlocked`); try { localStorage.setItem("nda-gacha-skin-choice", skin); } catch { /* ignore */ } } // nda-obtain-popup-v1 // nda-gacha-skin-ozora-v1
       }
       if (gotCards.length) setGotQueue((q) => [...q, ...gotCards]);
       setNotice(
