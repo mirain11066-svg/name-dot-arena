@@ -167,6 +167,7 @@ CAMPAIGN_DEFS,
 LIMITED_CARD,
 MAIL_DEFS,
 MISSION_DEFS,
+allMissionDefs, nameMissionProgress, // nda-name-mission-v1
 missionClaimKey,
 missionCountPrefix,
 missionDayKey,
@@ -3845,6 +3846,7 @@ async function missionProgress(ctx: Ctx): Promise<Record<string, number>> {
     // nda-nemurin-mission-v1: チュートリアル完了は端末側welcomedを
     // listMissions/claimMissionで申告してtutorial-complete-v1に記録。
     // 既存プレイヤーは第1話報酬受取済み・デッキ＋勝利でも達成扱い。
+    ...nameMissionProgress(cardRows.map((c) => ({ name: c.name, rarity: c.rarity, createdAtMs: c.createdAt?.getTime() ?? 0 })), dayStart), // nda-name-mission-v1
     tutorial: claimed.has("tutorial-complete-v1") || claimed.has(storyRewardKey(1)) || (deckRows.length >= 1 && cardRows.some((c) => (c.wins ?? 0) > 0)) ? 1 : 0,
   };
 }
@@ -6625,7 +6627,7 @@ export const Actions = {
       if (args.tutorialDone) { const db = ctx.db<typeof schema>(); await db.insert(schema.questClaims).values({ questKey: "tutorial-complete-v1" }).onConflictDoNothing(); } // nda-nemurin-mission-v1 既存完了者も一度だけ
       const progress = await missionProgress(ctx);
       const claimed = await claimedQuestKeys(ctx);
-      return { missions: MISSION_DEFS.map((d) => missionView(d, progress, claimed)), dayKey: missionDayKey() };
+      return { missions: allMissionDefs().map((d) => missionView(d, progress, claimed)), dayKey: missionDayKey() };
     },
   }),
 
@@ -6637,7 +6639,7 @@ export const Actions = {
       card: cardSchema.nullable(), alreadyOwned: z.boolean(),
     }),
     async handler(ctx, args) {
-      const def = MISSION_DEFS.find((d) => d.id === args.missionId);
+      const def = allMissionDefs().find((d) => d.id === args.missionId);
       if (!def) throw new Error("そのミッションはない");
       if (args.tutorialDone) { const db0 = ctx.db<typeof schema>(); await db0.insert(schema.questClaims).values({ questKey: "tutorial-complete-v1" }).onConflictDoNothing(); } // nda-nemurin-mission-v1
       const claimed = await claimedQuestKeys(ctx);

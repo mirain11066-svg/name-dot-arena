@@ -311,7 +311,8 @@ export const storyRewardKey = (episode: number) =>
 // nda-mission-v1
 export type MissionMetric =
   | "login" | "cardsToday" | "battlesToday" | "winsToday"
-  | "cards" | "cardWins" | "rankWins" | "decks" | "premium" | "scorePlays" | "movesUsed" | "tutorial"; // nda-sorcerer-mission-v1 わざ使用回数 // nda-nemurin-mission-v1 チュートリアル完了
+  | "cards" | "cardWins" | "rankWins" | "decks" | "premium" | "scorePlays" | "movesUsed" | "tutorial" // nda-sorcerer-mission-v1 わざ使用回数 // nda-nemurin-mission-v1 チュートリアル完了
+  | `name:${string}`; // nda-name-mission-v1 今日の名前ミッション
 export interface MissionDef {
   id: string;
   kind: "daily" | "main";
@@ -348,6 +349,59 @@ export const MISSION_DEFS: MissionDef[] = [
   { id: "m-tutorial-nemurin", kind: "main", title: "チュートリアルを完了する", metric: "tutorial", target: 1, tickets: 0, cp: 0, rewardCardName: "ネムリン", rewardCardSpecies: "nemurin-mission", rewardLabel: "SSRカード「ネムリン」" }, // nda-nemurin-mission-v1 アイコンの子
   { id: "m-moves30-sorcerer", kind: "main", title: "わざを30回使ってみよう！", metric: "movesUsed", target: 30, tickets: 0, cp: 0, rewardCardName: "ソーサラー", rewardCardSpecies: "sorcerer-mission", rewardLabel: "SSRカード「ソーサラー」" }, // nda-sorcerer-mission-v1
 ];
+
+// ---- 今日の名前ミッション (nda-name-mission-v1, 2027-01-01 未來指示) ----
+// 単調さ改善の1つ目。名前条件プールから日替わりで3件だけ出す。
+// 今日入手したカードの名前・レアリティだけで判定するので、
+// ガチャの名前選びそのものが目的になる。報酬はチケット／ジュエル。
+interface NameMissionPool {
+  id: string; title: string; target: number; tickets: number; cp: number;
+  test: (name: string, rarity: string) => boolean;
+}
+const has = (...words: string[]) => (name: string) => words.some((w) => name.includes(w));
+const RARITY_RANK: Record<string, number> = { normal: 0, rare: 1, sr: 2, ultra: 3, legend: 4, lr: 5 };
+export const NAME_MISSION_POOL: NameMissionPool[] = [
+  { id: "ice", title: "「氷」の名前のカードを今日入手する", target: 1, tickets: 0, cp: 500, test: has("氷", "こおり", "コオリ") },
+  { id: "star", title: "「星」の名前のカードを今日入手する", target: 1, tickets: 0, cp: 500, test: has("星", "ほし", "ホシ") },
+  { id: "moon", title: "「月」の名前のカードを今日入手する", target: 1, tickets: 10, cp: 0, test: has("月", "つき", "ツキ") },
+  { id: "dragon", title: "「龍」の名前のカードを今日入手する", target: 1, tickets: 10, cp: 0, test: has("龍", "竜", "ドラゴン") },
+  { id: "len3", title: "3文字の名前のカードを今日入手する", target: 1, tickets: 0, cp: 300, test: (n) => [...n].length === 3 },
+  { id: "len2", title: "2文字の名前のカードを今日入手する", target: 1, tickets: 0, cp: 300, test: (n) => [...n].length === 2 },
+  { id: "len5", title: "5文字以上の名前のカードを今日入手する", target: 1, tickets: 0, cp: 300, test: (n) => [...n].length >= 5 },
+  { id: "hiragana", title: "ひらがなだけの名前のカードを今日入手する", target: 1, tickets: 10, cp: 0, test: (n) => /^[ぁ-んー]+$/.test(n) },
+  { id: "katakana", title: "カタカナだけの名前のカードを今日入手する", target: 1, tickets: 10, cp: 0, test: (n) => /^[ァ-ヶー]+$/.test(n) },
+  { id: "sr2", title: "SR以上のカードを今日2枚入手する", target: 2, tickets: 0, cp: 500, test: (_n, r) => (RARITY_RANK[r] ?? 0) >= 2 },
+  { id: "ssr", title: "SSR以上のカードを今日入手する", target: 1, tickets: 0, cp: 1000, test: (_n, r) => (RARITY_RANK[r] ?? 0) >= 3 },
+  { id: "ur", title: "UR以上のカードを今日入手する", target: 1, tickets: 30, cp: 0, test: (_n, r) => (RARITY_RANK[r] ?? 0) >= 4 },
+];
+export function todaysNameMissionDefs(day = missionDayKey()): MissionDef[] {
+  const seed = [...day].reduce((a, c) => a * 31 + c.charCodeAt(0), 7);
+  const picked: NameMissionPool[] = [];
+  for (let i = 0; picked.length < 3 && i < NAME_MISSION_POOL.length * 2; i++) {
+    const cand = NAME_MISSION_POOL[(seed + i * 5) % NAME_MISSION_POOL.length];
+    if (!picked.includes(cand)) picked.push(cand);
+  }
+  return picked.map((m) => ({
+    id: `dn-${m.id}`, kind: "daily" as const, title: m.title,
+    metric: `name:${m.id}` as MissionMetric, target: m.target,
+    tickets: m.tickets, cp: m.cp,
+    rewardLabel: m.tickets > 0 ? `ガチャチケット${m.tickets}枚` : `${m.cp}ジュエル`,
+  }));
+}
+export const allMissionDefs = (day = missionDayKey()): MissionDef[] =>
+  [...todaysNameMissionDefs(day), ...MISSION_DEFS];
+export function nameMissionProgress(
+  cards: { name: string; rarity: string; createdAtMs: number }[],
+  dayStartMs: number,
+): Record<string, number> {
+  const today = cards.filter((c) => c.createdAtMs >= dayStartMs);
+  const out: Record<string, number> = {};
+  for (const m of NAME_MISSION_POOL) {
+    out[`name:${m.id}`] = today.filter((c) => m.test(c.name, c.rarity)).length;
+  }
+  return out;
+}
+
 // JSTの日付キー（デイリー受取・当日カウンタ用）。
 export function missionDayKey(now = Date.now()): string {
   const jst = new Date(now + 9 * 60 * 60 * 1000);

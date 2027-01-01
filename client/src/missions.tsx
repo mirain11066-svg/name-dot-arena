@@ -99,6 +99,9 @@ export function MissionsView() {
   // nda-mission-bulk-claim-v1 (2026-12-18): 受け取れる分が
   // 2件以上あるとき「まとめて受け取る」で1タップ一括受取。
   const bulkList = missions.filter((m) => m.claimable && !m.claimed);
+  // nda-name-mission-v1: 今日の名前ミッションはデイリー先頭に分けて出す
+  const nameMissions = kind === "daily" ? missions.filter((m) => m.id.startsWith("dn-")) : [];
+  const restMissions = missions.filter((m) => !nameMissions.includes(m));
   const bulkClaim = async () => {
     if (bulkBusy || claim.isPending || bulkList.length < 2) return;
     setBulkBusy(true);
@@ -133,6 +136,81 @@ export function MissionsView() {
       void queryClient.invalidateQueries({ queryKey: ["cards"] });
     }
   };
+
+  const renderMission = (m: (typeof missions)[number]) => (
+
+        <div
+          key={m.id}
+          className="flex items-center gap-3 rounded-2xl px-4 py-3"
+          style={{
+            ...panelStyle,
+            opacity: m.claimed ? 0.62 : 1,
+            // nda-mission-claim-glow-v1: 受け取れる行そのものを
+            // 金色に光らせて、開いた瞬間に目に入るようにする。
+            ...(m.claimable && !m.claimed
+              ? {
+                  outline: "3px solid #f5b81e",
+                  outlineOffset: -3,
+                  boxShadow:
+                    "0 3px 0 #6e4f08, 0 0 18px rgba(245,184,30,0.75), inset 0 1.5px 0 #fff",
+                }
+              : null),
+          }}
+        >
+          <div className="min-w-0 flex-1">
+            <p className="font-dot text-[16px] leading-snug text-[#4a3200]">{m.title}</p>
+            <div
+              className="mt-1.5 h-[10px] overflow-hidden rounded-full"
+              style={{ background: "#e3d3a8", border: "1.5px solid #a87b14" }}
+              role="progressbar"
+              aria-valuenow={Math.min(m.value, m.target)}
+              aria-valuemax={m.target}
+              aria-label={`${m.title} ${m.value}/${m.target}`}
+            >
+              <div
+                className="h-full rounded-full motion-safe:transition-[width] motion-safe:duration-500"
+                style={{
+                  width: `${Math.min(100, Math.round((m.value / Math.max(1, m.target)) * 100))}%`,
+                  background: "linear-gradient(180deg,#ffd94d,#e8a91c)",
+                }}
+              />
+            </div>
+            <p className="font-dot mt-1 flex items-center gap-2 text-[12.5px] text-[#6b4d12]">
+              <MissionRewardIcon m={m} />
+              <span>{m.value}/{m.target}　報酬：{m.rewardLabel}</span>
+            </p>
+          </div>
+          {m.claimed ? (
+            <span className="font-dot shrink-0 rounded-xl px-3 py-2 text-[14px] text-[#8a6a2a]" style={{ border: "2px solid #c9a84c" }}>
+              受取済み
+            </span>
+          ) : (
+            <button
+              type="button"
+              disabled={!m.claimable || claim.isPending || bulkBusy}
+              aria-busy={claim.isPending && claim.variables === m.id}
+              onClick={() => claim.mutate(m.id)}
+              className={`font-dot min-h-[44px] shrink-0 rounded-xl px-4 py-2.5 text-[15px] transition-transform duration-100 active:translate-y-[2px] disabled:opacity-45${m.claimable ? " motion-safe:animate-pulse" : ""}`}
+              style={{
+                background: m.claimable
+                  ? "linear-gradient(180deg,#ffe27a,#f5b81e)"
+                  : "linear-gradient(180deg,#f3e6c2,#e3d3a8)",
+                border: "2px solid #a87b14",
+                boxShadow: m.claimable
+                  ? "0 3px 0 #6e4f08, 0 0 14px rgba(245,184,30,0.85)"
+                  : "0 3px 0 #6e4f08",
+                color: "#5a3a00",
+              }}
+            >
+              {claim.isPending && claim.variables === m.id
+                ? "受け取り中…"
+                : m.claimable
+                  ? "受け取る"
+                  : `あと${Math.max(0, m.target - m.value)}`}
+            </button>
+          )}
+        </div>
+  );
 
   return (
     <div className="nda-mission-v1 nda-mission-sort-v1 nda-mission-claim-glow-v1 nda-mission-bulk-claim-v1 nda-mission-remaining-v1 mx-auto w-full max-w-2xl px-4 pb-6 pt-2">
@@ -248,79 +326,29 @@ export function MissionsView() {
         {!query.isPending && !query.isError && missions.length === 0 && (
           <p className="font-dot py-6 text-center text-[15px] text-[#6b4d12]">ミッションなし</p>
         )}
-        {missions.map((m) => (
-          <div
-            key={m.id}
-            className="flex items-center gap-3 rounded-2xl px-4 py-3"
-            style={{
-              ...panelStyle,
-              opacity: m.claimed ? 0.62 : 1,
-              // nda-mission-claim-glow-v1: 受け取れる行そのものを
-              // 金色に光らせて、開いた瞬間に目に入るようにする。
-              ...(m.claimable && !m.claimed
-                ? {
-                    outline: "3px solid #f5b81e",
-                    outlineOffset: -3,
-                    boxShadow:
-                      "0 3px 0 #6e4f08, 0 0 18px rgba(245,184,30,0.75), inset 0 1.5px 0 #fff",
-                  }
-                : null),
-            }}
-          >
-            <div className="min-w-0 flex-1">
-              <p className="font-dot text-[16px] leading-snug text-[#4a3200]">{m.title}</p>
-              <div
-                className="mt-1.5 h-[10px] overflow-hidden rounded-full"
-                style={{ background: "#e3d3a8", border: "1.5px solid #a87b14" }}
-                role="progressbar"
-                aria-valuenow={Math.min(m.value, m.target)}
-                aria-valuemax={m.target}
-                aria-label={`${m.title} ${m.value}/${m.target}`}
-              >
-                <div
-                  className="h-full rounded-full motion-safe:transition-[width] motion-safe:duration-500"
-                  style={{
-                    width: `${Math.min(100, Math.round((m.value / Math.max(1, m.target)) * 100))}%`,
-                    background: "linear-gradient(180deg,#ffd94d,#e8a91c)",
-                  }}
-                />
-              </div>
-              <p className="font-dot mt-1 flex items-center gap-2 text-[12.5px] text-[#6b4d12]">
-                <MissionRewardIcon m={m} />
-                <span>{m.value}/{m.target}　報酬：{m.rewardLabel}</span>
+        {nameMissions.length > 0 && (
+          <>
+            <div
+              className="nda-name-mission-v1 px-4 py-3"
+              style={{
+                background: "radial-gradient(rgba(255,255,255,0.35) 1px, transparent 1.4px) 0 0 / 8px 8px, linear-gradient(180deg,#7ec8f7,#3a9be0)",
+                border: "3px solid #14507e",
+                boxShadow: "0 4px 0 #0d3a5e, inset 0 2px 0 rgba(255,255,255,0.7)",
+                clipPath: "polygon(8px 0, calc(100% - 8px) 0, 100% 8px, 100% calc(100% - 8px), calc(100% - 8px) 100%, 8px 100%, 0 calc(100% - 8px), 0 8px)",
+              }}
+            >
+              <p className="font-dot text-center text-[19px] font-bold text-white" style={{ textShadow: "2px 2px 0 #14507e" }}>
+                今日の名前ミッション
+              </p>
+              <p className="font-dot mt-0.5 text-center text-[13px] text-white" style={{ textShadow: "1px 1px 0 #14507e" }}>
+                名前を考えてガチャを引こう
               </p>
             </div>
-            {m.claimed ? (
-              <span className="font-dot shrink-0 rounded-xl px-3 py-2 text-[14px] text-[#8a6a2a]" style={{ border: "2px solid #c9a84c" }}>
-                受取済み
-              </span>
-            ) : (
-              <button
-                type="button"
-                disabled={!m.claimable || claim.isPending || bulkBusy}
-                aria-busy={claim.isPending && claim.variables === m.id}
-                onClick={() => claim.mutate(m.id)}
-                className={`font-dot min-h-[44px] shrink-0 rounded-xl px-4 py-2.5 text-[15px] transition-transform duration-100 active:translate-y-[2px] disabled:opacity-45${m.claimable ? " motion-safe:animate-pulse" : ""}`}
-                style={{
-                  background: m.claimable
-                    ? "linear-gradient(180deg,#ffe27a,#f5b81e)"
-                    : "linear-gradient(180deg,#f3e6c2,#e3d3a8)",
-                  border: "2px solid #a87b14",
-                  boxShadow: m.claimable
-                    ? "0 3px 0 #6e4f08, 0 0 14px rgba(245,184,30,0.85)"
-                    : "0 3px 0 #6e4f08",
-                  color: "#5a3a00",
-                }}
-              >
-                {claim.isPending && claim.variables === m.id
-                  ? "受け取り中…"
-                  : m.claimable
-                    ? "受け取る"
-                    : `あと${Math.max(0, m.target - m.value)}`}
-              </button>
-            )}
-          </div>
-        ))}
+            {nameMissions.map(renderMission)}
+            <p className="font-dot mt-2 text-[15px] font-bold text-[#6b4d12]">デイリー</p>
+          </>
+        )}
+        {restMissions.map(renderMission)}
       </div>
 
     </div>

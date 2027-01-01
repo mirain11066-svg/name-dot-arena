@@ -39,6 +39,7 @@ import {
   LIMITED_CARD,
   MAIL_DEFS,
   MISSION_DEFS,
+  allMissionDefs, nameMissionProgress, // nda-name-mission-v1
   missionClaimKey,
   missionCountPrefix,
   missionDayKey,
@@ -404,6 +405,7 @@ function missionProgressLocal(s: Store): Record<string, number> {
     premium: s.cards.filter((c: any) => c.premium).length,
     scorePlays: countPrefix("mission-count:scorePlays:all:"),
     movesUsed: s.claimedQuests.filter((k) => k.startsWith("mission-count:movesUsed:all:")).reduce((a, k) => a + (Number(k.split(":").pop()) || 0), 0), // nda-sorcerer-mission-v1
+    ...nameMissionProgress(s.cards.map((c) => ({ name: c.name, rarity: c.rarity, createdAtMs: Date.parse(c.createdAt) || 0 })), dayStart), // nda-name-mission-v1
     tutorial: s.claimedQuests.includes("tutorial-complete-v1") || s.claimedQuests.includes(storyRewardKey(1)) || (s.decks.length >= 1 && s.cards.some((c) => c.wins > 0)) ? 1 : 0, // nda-nemurin-mission-v1
   };
 }
@@ -1501,13 +1503,13 @@ export const localActions: Record<string, (args: any) => Promise<any>> = {
   async listMissions(args) {
     const s = db();
     if (args?.tutorialDone && !s.claimedQuests.includes("tutorial-complete-v1")) { s.claimedQuests.push("tutorial-complete-v1"); save(); } // nda-nemurin-mission-v1
-    return { missions: MISSION_DEFS.map((d) => missionViewLocal(d, s)), dayKey: missionDayKey() };
+    return { missions: allMissionDefs().map((d) => missionViewLocal(d, s)), dayKey: missionDayKey() };
   },
 
   async claimMission(args) {
     const s = db();
     if (args?.tutorialDone && !s.claimedQuests.includes("tutorial-complete-v1")) s.claimedQuests.push("tutorial-complete-v1"); // nda-nemurin-mission-v1
-    const def = MISSION_DEFS.find((d) => d.id === args.missionId);
+    const def = allMissionDefs().find((d) => d.id === args.missionId);
     if (!def) throw new Error("そのミッションはない");
     if (s.claimedQuests.includes(missionClaimKey(def))) throw new Error("もう受け取っている");
     if ((missionProgressLocal(s)[def.metric] ?? 0) < def.target) throw new Error("まだ達成していない");
