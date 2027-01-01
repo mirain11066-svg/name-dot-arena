@@ -2234,7 +2234,8 @@ function SummonView({
     const slotLock = tutorialSlotLock();
     if (slotLock && slotLock !== target) return;
     // nda-tutorial-act-v1: 名前入力ステップでは投入させない（決定が先）
-    if (tutorialStepId()?.endsWith("-name")) return;
+    // nda-tutorial-cancel-ticket-v1: 確定済みなら旧保存の名前ステップでも投入可
+    if (tutorialStepId()?.endsWith("-name") && !nameConfirmed) return;
     if (!name.trim()) {
       // nda-polish-ticket-empty-shake-v1: an empty ticket
       // dropped on a tier shakes and puts the cursor back
@@ -2523,6 +2524,12 @@ function SummonView({
     emitTut("cancel");
     submitLockRef.current = false;
     setGachaBusy(false);
+    // nda-tutorial-cancel-ticket-v1: キャンセル後はチケット投入から
+    // やり直せる状態に戻す（名前は確定済みのまま、投入口は空に）。
+    setInsertedKind(null);
+    setTicketFeed(null);
+    ticketInsertPendingRef.current = false;
+    if (name.trim()) setNameConfirmed(true);
     const cardId = summoned?.card.id;
     summonTokenRef.current += 1;
     setArtWaitSec(0);
@@ -3117,7 +3124,10 @@ function SummonView({
             >
               {summonChoices.candidates.length >= 2 ? `同じ名前のカードが${summonChoices.candidates.length}つあるよ。` : ""}どの「<SkillRubyName name={summonChoices.name} cardName />」をガチャする？
             </p>
-            <div className="flex flex-wrap items-start justify-center gap-3 px-2 pt-1">
+            {/* nda-candidate-onerow-v1: 候補とオリジナル生成を同じ一行に並べる。
+                以前はオリジナルが候補の下に単独で出て、画面外・見落としで
+                「モンスターのオリカが出てこない」状態になっていた。 */}
+            <div className="grid w-full items-start gap-2 px-2 pt-1" style={{ gridTemplateColumns: `repeat(${summonChoices.candidates.length + 1}, minmax(0, 1fr))` }}>
               {summonChoices.candidates.map((c, i) => (
                 <button
                   key={c.name}
@@ -3142,9 +3152,9 @@ function SummonView({
                     border: "none",
                     boxShadow: "none",
                     filter: c.ownedByOther ? "brightness(0.42) saturate(0.55) drop-shadow(0 10px 18px rgba(74,48,8,.42))" : "drop-shadow(0 10px 18px rgba(74,48,8,.42))", // nda-world-unique-owner-v1 他所持は暗く
-                    width: "min(340px, 92vw)",
+                    width: "100%",
                     minHeight: "88px",
-                    padding: "18px 58px 16px",
+                    padding: "14px 8px 12px",
                     animation: `floaty 2.8s ease-in-out ${i * 0.5}s infinite`,
                   }}
                 >
@@ -3152,9 +3162,8 @@ function SummonView({
                   <span className="mt-0.5 block pt-0.5 text-[17px] font-black leading-normal"><SkillRubyName name={c.name} cardName /></span>
                 </button>
               ))}
-            </div>
             {/* nda-world-unique-owner-v1: 候補選択には必ず
-                「オリジナルカードを生成」も出す。 */}
+                「オリジナルカードを生成」も同じ一行に出す。 */}
             <button
               type="button"
               onClick={pickOriginalCandidate}
@@ -3168,14 +3177,15 @@ function SummonView({
                 border: "none",
                 boxShadow: "none",
                 filter: summonChoices.originalOwnedByOther ? "brightness(0.42) saturate(0.55) drop-shadow(0 10px 18px rgba(74,48,8,.42))" : "drop-shadow(0 10px 18px rgba(74,48,8,.42))",
-                width: "min(340px, 92vw)",
+                width: "100%",
                 minHeight: "88px",
-                padding: "18px 58px 16px",
+                padding: "14px 8px 12px",
               }}
             >
               <span className="block text-[12px] font-bold text-[#7a5a10]">オリジナル</span>
-              <span className="mt-0.5 block pt-0.5 text-[17px] font-black leading-normal">オリジナルカードを生成</span>
+              <span className="mt-0.5 block pt-0.5 text-[15px] font-black leading-normal">オリジナルカードを生成</span>
             </button>
+            </div>
             {churiaOwnedMsg && (
               <div className="font-dot flex w-[min(340px,92vw)] items-center gap-3 rounded-2xl px-4 py-3 text-left" role="status" aria-label="チュリアの表示"
                 style={{ background: "linear-gradient(180deg,rgba(255,255,255,.96),rgba(219,234,254,.94))", border: "2.5px solid #7c3aed", boxShadow: "0 6px 0 rgba(76,29,149,.45), 0 14px 28px rgba(30,10,60,.35)" }}>
@@ -3777,14 +3787,16 @@ function SummonView({
             <button
               type="button"
               className="platinum-ticket-btn platinum-ticket-confirm font-dot"
-              aria-label={nameConfirmed ? (tutorialSlotLock() === "item" ? "下の段へ入れる" : "上の段へ入れる") : "名前を決定する"}
+              aria-label={nameConfirmed && !tutorialStepId()?.endsWith("-name") ? (tutorialSlotLock() === "item" ? "下の段へ入れる" : "上の段へ入れる") : "名前を決定する"}
               disabled={!name.trim()}
               onClick={() => {
-                if (nameConfirmed) insertTicket(tutorialSlotLock() ?? "monster");
+                // nda-tutorial-cancel-ticket-v1: 名前ステップでは確定済みでも
+                // 「決定」として進める（失敗リトライで詰まない）。
+                if (nameConfirmed && !tutorialStepId()?.endsWith("-name")) insertTicket(tutorialSlotLock() ?? "monster");
                 else confirmName();
               }}
             >
-              {nameConfirmed ? (tutorialSlotLock() === "item" ? "下の段へ" : "上の段へ") : "決定"}
+              {nameConfirmed && !tutorialStepId()?.endsWith("-name") ? (tutorialSlotLock() === "item" ? "下の段へ" : "上の段へ") : "決定"}
             </button>
             {nameConfirmed && !tutorialSlotLock() && (
               <button

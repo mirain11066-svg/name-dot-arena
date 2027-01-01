@@ -719,7 +719,9 @@ export function TutorialOverlay({ kind, cards, onClose, onStart, onGoSummon, onG
           }
           break;
         case "ticket-inserted":
-          if (cur === `${side}-ticket` && d.kind === side) setStep(`${side}-dial`);
+          // nda-tutorial-cancel-ticket-v1: 旧保存で名前ステップのまま
+          // 投入できてもダイヤルへ進める（詰み防止）。
+          if ((cur === `${side}-ticket` || cur === `${side}-name`) && d.kind === side) setStep(`${side}-dial`);
           break;
         case "dial-done":
         case "candidates":
@@ -744,8 +746,11 @@ export function TutorialOverlay({ kind, cards, onClose, onStart, onGoSummon, onG
           break;
         case "cancel":
         case "reset":
+          // nda-tutorial-cancel-ticket-v1: 生成キャンセル時は名前確定済み
+          // なので名前入力へ戻さない。戻すとボタンが「上の段へ」のまま
+          // 投入が名前ステップ判定で止まり、操作が効かなくなる。
           if (cur === "monster-close") setStep("item-talk");
-          else if (cur === `${side}-wait`) setStep(`${side}-name`);
+          else if (cur === `${side}-wait`) setStep(`${side}-ticket`);
           break;
         case "deck-new":
           if (cur === "deck-new") setStep("deck-monster");
