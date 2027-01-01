@@ -6,6 +6,7 @@ import "./iframe-boot"; // nda-iframe-boot-v3: Appより先にStorageを安全�
 // nda-iframe-boot-v5: App(重いchunk)は後読み。先にタイトル起動画面を出す
 import { installArtFallback } from "./nda-config";
 import { applyFpsMode } from "./fps"; // nda-fps-setting-v1
+import { installCrashGuard } from "./crash-guard"; // nda-crash-guard-v1
 import { installI18nDom } from "./i18n"; // nda-i18n-major-v2 nda-lang-after-title-v1
 import "./theme.css";
 import "./kourin-dopa.css";
@@ -17,6 +18,7 @@ import faceChuriaHappy from "./assets/story-face-churia-happy.webp"; // nda-upda
 // retry once from the GitHub-raw mirror; inert inside Muse.
 // nda-fresh-isolated-v1: ?fresh=1 は iframe-boot で別保存領域
 installArtFallback();
+installCrashGuard(); // nda-crash-guard-v1: 前回異常終了ならかるいモードで起動
 applyFpsMode(); // nda-fps-setting-v1: 保存済みFPS設定を起動時に反映
 installI18nDom(); // nda-i18n-major-v2: 主要画面の直書きUI文言を辞書で置換
 

@@ -3,6 +3,8 @@
 //  30 = 軽い（装飾アニメ・影を止め、HP数字更新も間引く）
 //  60 = 標準（スマホ軽量化v4）
 // 120 = なめらか（スマホでも動きを戻す。高負荷・発熱注意）
+import { CRASH_GUARD_EVENT, isLiteMode } from "./crash-guard"; // nda-crash-guard-v1
+
 export type FpsMode = 30 | 60 | 120;
 const KEY = "nda-fps-mode-v1";
 
@@ -14,11 +16,21 @@ export function getFpsMode(): FpsMode {
   return 60;
 }
 
+// nda-crash-guard-v1: かるいモード中は保存済み設定を書き換えず
+// 実効だけ30に落とす。解除されれば保存済み設定へそのまま戻る。
+export function getEffectiveFpsMode(): FpsMode {
+  return isLiteMode() ? 30 : getFpsMode();
+}
+
 export function applyFpsMode(mode: FpsMode = getFpsMode()): FpsMode {
   try {
-    document.documentElement.dataset.ndaFps = String(mode);
+    document.documentElement.dataset.ndaFps = String(isLiteMode() ? 30 : mode);
   } catch { /* no document */ }
   return mode;
+}
+
+if (typeof window !== "undefined") {
+  window.addEventListener(CRASH_GUARD_EVENT, () => applyFpsMode());
 }
 
 export function setFpsMode(mode: FpsMode): FpsMode {
@@ -31,7 +43,7 @@ export function setFpsMode(mode: FpsMode): FpsMode {
 // HP数字カウントの更新間隔。30は100ms、60はスマホ50ms、
 // 120は毎フレーム。
 export function hpTickIntervalMs(): number {
-  const mode = getFpsMode();
+  const mode = getEffectiveFpsMode();
   if (mode === 30) return 100;
   if (mode === 120) return 0;
   return typeof window !== "undefined" &&

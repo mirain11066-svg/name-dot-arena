@@ -6,6 +6,7 @@
 // 非表示タブでは低優先の先読みを止める。仮絵は一切出さない:
 // ここは実物の絵URLだけを先に温める仕組み。
 import { artFallbackUrl } from "./nda-config";
+import { CRASH_GUARD_EVENT, isLiteMode } from "./crash-guard"; // nda-crash-guard-v1
 
 // 0=いま見えている / 1=次ページ・デッキ / 2=その先 / 3=所持分を裏で
 export type ArtPriority = 0 | 1 | 2 | 3;
@@ -21,8 +22,10 @@ const waiters = new Map<string, Set<() => void>>();
 let seq = 0;
 let idleTimer: number | null = null;
 
-const MAX_DECODED = 24;
-const MAX_QUEUE = 160;
+// nda-crash-guard-v1: かるいモードではデコード保持と待ち行列を
+// さらに絞り、低優先 (2以上) の先読み自体を止める。
+function maxDecoded(): number { return isLiteMode() ? 8 : 24; }
+function maxQueue(): number { return isLiteMode() ? 60 : 160; }
 
 function connectionInfo(): { saveData: boolean; slow: boolean } {
   try {
@@ -39,6 +42,7 @@ function connectionInfo(): { saveData: boolean; slow: boolean } {
 }
 
 function concurrency(): number {
+  if (isLiteMode()) return 2;
   const { saveData, slow } = connectionInfo();
   if (saveData || slow) return 2;
   const mem = (navigator as Navigator & { deviceMemory?: number }).deviceMemory;
@@ -95,7 +99,7 @@ export function onCardArtReady(src: string, cb: () => void): () => void {
 function keepDecoded(src: string, img: HTMLImageElement): void {
   decodedCache.delete(src);
   decodedCache.set(src, img);
-  while (decodedCache.size > MAX_DECODED) {
+  while (decodedCache.size > maxDecoded()) {
     const oldest = decodedCache.keys().next().value as string | undefined;
     if (!oldest) break;
     decodedCache.delete(oldest);
@@ -118,11 +122,14 @@ function pump(): void {
   if (typeof window === "undefined") return;
   const { saveData, slow } = connectionInfo();
   const hidden = typeof document !== "undefined" && document.hidden;
+  // nda-crash-guard-v1: 非表示タブでは新規の先読みを始めない。
+  // 表示に戻った時にvisibilitychangeから再開する。
+  if (hidden) return;
   queue.sort((a, b) => a.priority - b.priority || a.seq - b.seq);
   while (loading.size < concurrency() && queue.length > 0) {
     const job = queue[0]!;
     // 低優先は条件が悪い間は始めない（表示分・次ページは止めない）。
-    if (job.priority >= 2 && (hidden || saveData || slow)) break;
+    if (job.priority >= 2 && (hidden || saveData || slow || isLiteMode())) break;
     if (job.priority >= 3 && loading.size >= 2) {
       // 裏読みは同時2本まで。表示分が来たら割り込める余地を残す。
       scheduleIdlePump();
@@ -203,7 +210,8 @@ export function preloadCardArt(
     }
     return;
   }
-  if (queue.length >= MAX_QUEUE && priority >= 2) return;
+  if (isLiteMode() && priority >= 2) return;
+  if (queue.length >= maxQueue() && priority >= 2) return;
   const job: Job = { src, priority, seq: seq++ };
   queue.push(job);
   queued.set(src, job);
@@ -223,6 +231,32 @@ export function preloadCardArts(
 if (typeof document !== "undefined") {
   document.documentElement.dataset.ndaArtPreload = "nda-card-art-preload-v1";
   document.addEventListener("visibilitychange", () => {
-    if (!document.hidden) pump();
+    if (document.hidden) {
+      // nda-crash-guard-v1: 非表示になったら待機タイマーも止める。
+      if (idleTimer != null) {
+        const cic = (window as Window & { cancelIdleCallback?: (id: number) => void }).cancelIdleCallback;
+        if (cic) cic(idleTimer);
+        window.clearTimeout(idleTimer);
+        idleTimer = null;
+      }
+    } else {
+      pump();
+    }
+  });
+  // nda-crash-guard-v1: かるいモードに入ったら保持中のデコードと
+  // 低優先の待ちをその場で落としてメモリを空ける。
+  window.addEventListener(CRASH_GUARD_EVENT, () => {
+    if (!isLiteMode()) { pump(); return; }
+    while (decodedCache.size > maxDecoded()) {
+      const oldest = decodedCache.keys().next().value as string | undefined;
+      if (!oldest) break;
+      decodedCache.delete(oldest);
+    }
+    for (let i = queue.length - 1; i >= 0; i--) {
+      if (queue[i]!.priority >= 2) {
+        queued.delete(queue[i]!.src);
+        queue.splice(i, 1);
+      }
+    }
   });
 }
