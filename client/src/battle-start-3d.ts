@@ -1,18 +1,18 @@
 // nda-battle-start-3d-dopa-v1 (2027-01-02 未來指示):
 // バトル開始時、カードが1枚ずつ3Dで回転してバツン！と
-// 勢いよく迫力満点にドパッと出て、ドパ音も鳴る演出。
+// 勢いよく迫力満点にドパッと出て、回転音→バチィン着地音が鳴る演出。
 //
 // 既存の登場演出 (entrance-in-me / entrance-in-foe、
 // fighter-slot--entrance-waiting で待機) の配線はそのまま使い、
 // キーフレームを battle-start-3d.css で3D回転に差し替える。
 // ここでは (1) 回転中に見えるカード裏面を各カードへ足し、
-// (2) 待機が解けた瞬間を検知して着地タイミングでドパ音・
+// (2) 待機が解けた瞬間を検知して回転開始で回転音、着地でバチィン・
 // 衝撃波・画面の小さな揺れ・振動を出す。
 // transform / opacity だけの演出で、filter は使わない
 // (処理落ち対策)。仮絵は出さない (裏面は正式な裏面素材)。
 import { loadAudioBuffer, playFileSe } from "./audio";
 import cardBackArt from "./assets/card-back-3d-v1.webp"; // nda-card-back-3d-v1
-import dopaHitSe from "./assets/gacha-heavy-tap.mp3";
+import bachiinSe from "./assets/battle-start-bachiin.mp3"; // nda-battle-start-bachiin-v1 未來選択「1 王道バチィン」(2027-01-02)。実録whoosh+カード扇の回転音→520msで実録thwackのバチィン着地。全部CC0素材、合成・ピッチ加工なし
 
 const MARKER = "nda-battle-start-3d-dopa-v1";
 let installed = false;
@@ -35,11 +35,12 @@ function dopaHit(slot: HTMLElement): void {
   if (now - lastHitAt < 90) return;
   lastHitAt = now;
   hitCount += 1;
-  // 着地 (キーフレーム62%付近) に合わせてドパ音。枚数が
-  // 進むほど少しずつ高くして勢いを付ける。
-  const rate = 0.92 + Math.min(hitCount - 1, 5) * 0.07;
+  // nda-battle-start-bachiin-v1: 回転開始と同時に鳴らす。
+  // 音源自体が回転whoosh→520msでバチィン着地の形なので、
+  // 衝撃波・揺れ・振動は着地の520msに合わせる。ピッチは
+  // 変えない (AI味・加工感を出さないため)。
+  playFileSe(bachiinSe as string, 0.98, 0, 1);
   window.setTimeout(() => {
-    playFileSe(dopaHitSe as string, 0.98, 0, rate);
     try { navigator.vibrate?.(28); } catch { /* ignore */ }
     slot.classList.remove("nda-battle-start-hit");
     void slot.offsetWidth;
@@ -54,14 +55,15 @@ function dopaHit(slot: HTMLElement): void {
       slot.classList.remove("nda-battle-start-hit");
       arena?.classList.remove("nda-battle-start-shake");
     }, 520);
-  }, 300);
+  }, 500);
 }
 
 export function installBattleStart3d(): void {
   if (installed || typeof document === "undefined") return;
   installed = true;
   document.documentElement.dataset.battleStart3d = MARKER;
-  void loadAudioBuffer(dopaHitSe as string);
+  document.documentElement.dataset.battleStartSound = "nda-battle-start-bachiin-v1";
+  void loadAudioBuffer(bachiinSe as string);
 
   const seenWaiting = new WeakSet<HTMLElement>();
   const scan = () => {
