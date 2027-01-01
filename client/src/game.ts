@@ -16554,6 +16554,63 @@ genAdd("kitchen", "台所・全体吸収＋回復", "煮込みの大鍋", "命�
 genAdd("kitchen", "台所・状態回復でこうげき", "清める調理", "清めるほど冴える味", [{ op: "cleanseStage", target: "allies", stat: "atk" }, { op: "heal", target: "allies", amount: 40 }]);
 genAdd("kitchen", "台所・処刑＋回復", "食材をさばく包丁", "命を替える包丁", [{ op: "execute", target: "enemyLowest", amount: 28 }, { op: "heal", target: "allies", amount: 60 }]);
 genAdd("kitchen", "台所・とどめ＋回復", "仕上げの一皿", "決めて癒す一皿", [{ op: "damage", target: "enemyLowest2", amount: 110 }, { op: "heal", target: "allies", amount: 50 }]);
+// nda-sp-broad-v1: SPはアイテムだけでなく地名・場所・概念・事象・現象・魔法も名前の意図で出す
+// 場所・地名 10: その土地の加護と地形
+genAdd("place", "場所・天界＋回復", "聖なる泉のほとり", "清らかな土地の加護", [{ op: "field", target: "everyone", field: "tenkai", amount: 3 }, { op: "healPct", target: "allies", amount: 15 }]);
+genAdd("place", "場所・冥界＋割合ダメージ", "死者の谷", "命を吸う土地", [{ op: "field", target: "everyone", field: "meikai", amount: 2 }, { op: "damagePct", target: "enemies", amount: 10 }]);
+genAdd("place", "場所・ぼうぎょ＋回復", "城塞都市の城壁", "街を守る壁", [{ op: "stage", target: "allies", stat: "def", delta: 1 }, { op: "heal", target: "allies", amount: 70 }]);
+genAdd("place", "場所・すばやさ＋CTリセット", "風の街道", "速く駆ける道", [{ op: "stage", target: "allies", stat: "spd", delta: 1 }, { op: "ctReset", target: "allies" }]);
+genAdd("place", "場所・全体攻撃＋ひるみ", "崩れる遺跡", "崩落する古代の地", [{ op: "damage", target: "enemies", amount: 80 }, { op: "status", target: "enemies", status: "sukumi", chance: 50 }]);
+genAdd("place", "場所・状態回復＋回復", "温泉郷の湯", "湯治の土地", [{ op: "cleanse", target: "allies" }, { op: "healPct", target: "allies", amount: 18 }]);
+genAdd("place", "場所・こうげき＋HP1耐え", "闘技場の歓声", "熱狂する観客席", [{ op: "stage", target: "allies", stat: "atk", delta: 1 }, { op: "guardSash", target: "allyLowest" }]);
+genAdd("place", "場所・毒＋CT遅延", "毒沼の湿地", "足を取る沼地", [{ op: "status", target: "enemies", status: "poison", chance: 70 }, { op: "ctDelay", target: "enemies", amount: 1 }]);
+genAdd("place", "場所・全能力＋回復", "王都の大聖堂", "都の加護", [{ op: "stage", target: "allies", stat: "all", delta: 1 }, { op: "heal", target: "allies", amount: 50 }]);
+genAdd("place", "場所・蘇生＋守り", "英霊の丘", "眠る英雄の地", [{ op: "revive", target: "allyLowest", amount: 40 }, { op: "guardCut", target: "allies" }]);
+// 概念 10: 抽象概念そのものの力
+genAdd("concept", "概念・全能力集中2", "勇気そのもの", "心を奮い立たせる概念", [{ op: "stage", target: "allyLowest", stat: "all", delta: 2 }]);
+genAdd("concept", "概念・打ち消し＋回復", "真実の顕現", "偽りを消す概念", [{ op: "dispel", target: "enemies" }, { op: "heal", target: "allies", amount: 60 }]);
+genAdd("concept", "概念・能力逆転", "因果の逆転", "結果が原因を変える概念", [{ op: "invertStages", target: "enemies" }, { op: "damage", target: "enemies", amount: 40 }]);
+genAdd("concept", "概念・HP平均化＋全能力", "平等という理想", "分け合う概念", [{ op: "equalize", target: "allies" }, { op: "stage", target: "allies", stat: "all", delta: 1 }]);
+genAdd("concept", "概念・処刑＋回復", "死という概念", "終わりそのもの", [{ op: "execute", target: "enemyLowest", amount: 35 }, { op: "heal", target: "allies", amount: 60 }]);
+genAdd("concept", "概念・ランダム状態＋回復", "混沌の本質", "秩序を乱す概念", [{ op: "randomStatus", target: "enemies", chance: 70 }, { op: "heal", target: "allies", amount: 40 }]);
+genAdd("concept", "概念・CTリセット＋全能力", "永遠の一瞬", "時を超える概念", [{ op: "ctReset", target: "allies" }, { op: "stage", target: "allies", stat: "all", delta: 1 }]);
+genAdd("concept", "概念・被ダメ減＋状態回復", "慈愛の心", "包み込む概念", [{ op: "guardCut", target: "allies" }, { op: "cleanse", target: "allies" }]);
+genAdd("concept", "概念・割合吸収", "欲望の渦", "奪い合う概念", [{ op: "drainPct", target: "enemies", amount: 12 }]);
+genAdd("concept", "概念・蘇生＋全能力", "希望の光", "諦めない概念", [{ op: "revive", target: "allyLowest", amount: 45 }, { op: "stage", target: "allies", stat: "all", delta: 1 }]);
+// 事象・事件 10: 起きた出来事そのもの
+genAdd("event", "事象・全体攻撃＋恐怖", "大災害の発生", "街を襲う出来事", [{ op: "damage", target: "enemies", amount: 90 }, { op: "status", target: "enemies", status: "fear", chance: 50 }]);
+genAdd("event", "事象・ランダム敵大ダメージ", "隕石の落下", "天から落ちる災い", [{ op: "damage", target: "enemyRandom", amount: 220 }]);
+genAdd("event", "事象・全能力＋興奮", "革命の勃発", "世界を変える出来事", [{ op: "stage", target: "allies", stat: "all", delta: 1 }, { op: "status", target: "enemies", status: "excitement", chance: 50 }]);
+genAdd("event", "事象・回復＋状態回復", "奇跡の生還", "信じられない出来事", [{ op: "healPct", target: "allies", amount: 25 }, { op: "cleanse", target: "allies" }]);
+genAdd("event", "事象・CT遅延＋混乱", "大停電の夜", "街が止まる出来事", [{ op: "ctDelay", target: "enemies", amount: 1 }, { op: "status", target: "enemies", status: "confusion", chance: 50 }]);
+genAdd("event", "事象・合計ダメージ分配", "城壁の崩落", "崩れ落ちる出来事", [{ op: "damageSplit", target: "enemies", amount: 330 }]);
+genAdd("event", "事象・蘇生＋興奮", "英雄の帰還", "歓声に迎えられる出来事", [{ op: "revive", target: "allyLowest", amount: 40 }, { op: "status", target: "enemies", status: "excitement", chance: 40 }]);
+genAdd("event", "事象・打ち消し＋ダメージ", "秘密の暴露", "隠し事が暴かれる出来事", [{ op: "dispel", target: "enemies" }, { op: "damage", target: "enemies", amount: 60 }]);
+genAdd("event", "事象・毒＋恐怖", "疫病の流行", "広がる病の出来事", [{ op: "status", target: "enemies", status: "poison", chance: 70 }, { op: "status", target: "enemies", status: "fear", chance: 40 }]);
+genAdd("event", "事象・ランダム味方全能力2", "運命の出会い", "人生を変える出来事", [{ op: "stage", target: "allyRandom", stat: "all", delta: 2 }, { op: "heal", target: "allyRandom", amount: 80 }]);
+// 現象 10: 自然・超常現象
+genAdd("phenomenon", "現象・全体攻撃＋麻痺", "落雷の連鎖", "空を裂く現象", [{ op: "damage", target: "enemies", amount: 80 }, { op: "status", target: "enemies", status: "paralysis", chance: 50 }]);
+genAdd("phenomenon", "現象・凍結＋CT遅延", "絶対零度の寒波", "凍りつく現象", [{ op: "status", target: "enemies", status: "freeze", chance: 60 }, { op: "ctDelay", target: "enemies", amount: 1 }]);
+genAdd("phenomenon", "現象・場・天界＋回復", "オーロラのカーテン", "空に揺れる光の現象", [{ op: "field", target: "everyone", field: "tenkai", amount: 3 }, { op: "healPct", target: "allies", amount: 15 }]);
+genAdd("phenomenon", "現象・幻＋混乱", "蜃気楼の街", "幻を見せる現象", [{ op: "status", target: "enemies", status: "illusion", chance: 60 }, { op: "status", target: "enemies", status: "confusion", chance: 40 }]);
+genAdd("phenomenon", "現象・割合ダメージ＋すばやさダウン", "重力異常の発生", "体を重くする現象", [{ op: "damagePct", target: "enemies", amount: 12 }, { op: "stage", target: "enemies", stat: "spd", delta: -1 }]);
+genAdd("phenomenon", "現象・回復＋状態回復", "恵みの雨", "大地を潤す現象", [{ op: "healPct", target: "allies", amount: 20 }, { op: "cleanse", target: "allies" }]);
+genAdd("phenomenon", "現象・全体吸収", "命を吸う霧", "静かに奪う現象", [{ op: "drainAllFlat", target: "enemies", amount: 90 }]);
+genAdd("phenomenon", "現象・恐怖＋ダメージ", "皆既日食", "太陽が消える現象", [{ op: "status", target: "enemies", status: "fear", chance: 60 }, { op: "damage", target: "enemies", amount: 60 }]);
+genAdd("phenomenon", "現象・ランダム状態異常", "時空の歪み", "何が起こるか分からない現象", [{ op: "randomStatus", target: "enemies", chance: 80 }]);
+genAdd("phenomenon", "現象・すばやさ＋CTリセット", "追い風の奔流", "背中を押す現象", [{ op: "stage", target: "allies", stat: "spd", delta: 1 }, { op: "ctReset", target: "allies" }]);
+// 魔法 10: 呪文・術式そのもの
+genAdd("magic", "魔法・全体攻撃＋やけど", "火炎魔法・爆炎陣", "燃え盛る術式", [{ op: "damage", target: "enemies", amount: 100 }, { op: "status", target: "enemies", status: "burn", chance: 50 }]);
+genAdd("magic", "魔法・全体回復＋状態回復", "治癒魔法・大回復陣", "命を満たす術式", [{ op: "healPct", target: "allies", amount: 25 }, { op: "cleanse", target: "allies" }]);
+genAdd("magic", "魔法・蘇生＋守り", "蘇生魔法・魂還し", "死者を呼ぶ術式", [{ op: "revive", target: "allyLowest", amount: 50 }, { op: "guardCut", target: "allies" }]);
+genAdd("magic", "魔法・凍結＋ダメージ", "氷結魔法・絶対零度", "凍らせる術式", [{ op: "status", target: "enemies", status: "freeze", chance: 60 }, { op: "damage", target: "enemies", amount: 70 }]);
+genAdd("magic", "魔法・CTリセット＋全能力", "時間魔法・加速領域", "時を操る術式", [{ op: "ctReset", target: "allies" }, { op: "stage", target: "allies", stat: "all", delta: 1 }]);
+genAdd("magic", "魔法・封印＋CT遅延", "封印魔法・魔力封じ", "力を閉ざす術式", [{ op: "status", target: "enemies", status: "seal", chance: 70 }, { op: "ctDelay", target: "enemies", amount: 1 }]);
+genAdd("magic", "魔法・割合吸収＋回復", "吸収魔法・生命奪取", "命を移す術式", [{ op: "drainPct", target: "enemies", amount: 12 }, { op: "heal", target: "allies", amount: 50 }]);
+genAdd("magic", "魔法・打ち消し＋ダメージ", "破魔魔法・術式崩壊", "魔法を壊す魔法", [{ op: "dispel", target: "enemies" }, { op: "damage", target: "enemies", amount: 80 }]);
+genAdd("magic", "魔法・被ダメ減＋回復", "結界魔法・守護領域", "守る術式", [{ op: "guardCut", target: "allies" }, { op: "healPct", target: "allies", amount: 15 }]);
+genAdd("magic", "魔法・処刑＋ランダム状態", "禁呪・終焉の詠唱", "唱えてはいけない術式", [{ op: "execute", target: "enemyLowest", amount: 35 }, { op: "randomStatus", target: "enemies", chance: 50 }]);
+
 
 
 export const GEN_ITEM_EFFECTS: ItemEffectDef[] = GEN_ITEM_ENTRIES.map((e) => ({
@@ -16578,6 +16635,12 @@ for (const fx of GEN_ITEM_EFFECTS) {
 // first (解毒 before 毒, 蘇生の羽 before 羽), so the
 // effect always matches what the name says.
 const GEN_NAME_RULES: [RegExp, string][] = [
+  // nda-sp-broad-v1: 地名・場所・概念・事象・現象・魔法（アイテム名より先に判定）
+  [/魔法|呪文|術式|禁呪|詠唱|魔術|結界魔法|召喚陣|魔法陣/, "magic"],
+  [/現象|落雷|寒波|オーロラ|蜃気楼|日食|月食|流星雨|恵みの雨|時空の歪み|重力異常|皆既/, "phenomenon"],
+  [/事件|災害|革命|停電|崩落|流行|出会い|帰還|暴露|生還|勃発|落下|発生/, "event"],
+  [/概念|勇気|希望|絶望|真実|因果|平等|慈愛|欲望|混沌|秩序|永遠|運命|自由|正義|悪意|愛情|友情|絆そのもの/, "concept"],
+  [/王都|城塞|都市|街道|遺跡|温泉郷|闘技場|湿地|大聖堂|英霊の丘|死者の谷|泉のほとり|村|町|街|城|塔|神殿|洞窟|森|山|海|湖|川|島|国|大陸|世界|天界|冥界|地獄|天国|楽園|魔界|異世界|故郷|港|駅|学校|病院|図書館|市場|広場|橋|門|宮殿|要塞|砦|迷宮|ダンジョン/, "place"],
   // nda-item611-v1 exact-meaning fixes first
   [/充電|充電器|バッテリー/, "ctReset"],
   [/故障|壊れた機械/, "ctDelay"],
@@ -16677,6 +16740,12 @@ function genHashName(name: string): number {
 // （決定的）。固定SPは itemEffectFor の固定判定が先で不変。
 // 所持済み生成SPは名前から導出されるため表示時に自動で寄る。
 const GEN_INTENT_RULES: [RegExp, string, number][] = [
+  // nda-sp-broad-v1: 地名・場所・概念・事象・現象・魔法を最優先
+  [/魔法|呪文|術式|禁呪|詠唱|魔術|魔法陣|召喚陣/, "magic", 18],
+  [/現象|落雷|寒波|オーロラ|蜃気楼|日食|月食|皆既|流星雨|恵みの雨|時空の歪み|重力異常/, "phenomenon", 17],
+  [/事件|災害|革命|停電|崩落|疫病の流行|運命の出会い|英雄の帰還|秘密の暴露|奇跡の生還|勃発|隕石の落下/, "event", 17],
+  [/概念|勇気|希望|絶望|真実|因果|平等|慈愛|欲望|混沌|秩序|永遠|運命|自由|正義|悪意|愛情|友情/, "concept", 16],
+  [/王都|城塞|都市|街道|遺跡|温泉郷|闘技場|湿地|大聖堂|英霊の丘|死者の谷|村|町|街|城|塔|洞窟|森|山|湖|島|大陸|天界|冥界|地獄|天国|楽園|魔界|異世界|故郷|港|駅|学校|市場|広場|宮殿|要塞|迷宮|ダンジョン/, "place", 15],
   // 回復・蘇生・浄化（人物・職業・場所・行為・体液まで）
   // nda-sp-intent-hiragana-v1: ひらがな・英語の意図語彙を追加
   // （「かいふくのくすり」が回復にならなかった反省）。

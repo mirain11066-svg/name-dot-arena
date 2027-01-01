@@ -3033,7 +3033,7 @@ async function generateAndStoreArt(
       ? [
           "16-bit retro JRPG pixel art, visible square pixels, limited color palette, dithering shading, crisp dot art like a classic monster-collecting RPG illustration, not photorealistic, not a photograph, not painterly, not 3D render.",
           `The subject is a magical item called "${row.name}" (${row.epithet}), shown large and glowing in the center of a rich fantasy place that fits the item.`,
-          "Read the meaning of that Japanese name and let the item's design express it. Exactly one item, appearing once only.",
+          "Read the meaning of that Japanese name and let the scene express it: a place as its landscape, a concept as a symbolic scene, an event as the moment it happens, a phenomenon as it occurring, magic as its spell effect, an item as the object. Exactly one subject, appearing once only.", // nda-sp-broad-v1
           "One single full-bleed vertical scene filling the whole picture edge to edge, fully opaque, vibrant colors, no text, no letters, no numbers, no logos, no watermark, no border, no frame, no empty margins.",
         ].join(" ")
       : artPromptForCard({

@@ -198,7 +198,7 @@ function artPrompt(card: Card): string {
     return [
       DOT_LEAD,
       `The subject is a magical item called "${card.name}" (${card.epithet}), shown large and glowing in the center of a rich fantasy place that fits the item.`,
-      "Read the meaning of that Japanese name and let the item's design express it. Exactly one item, appearing once only.",
+      "Read the meaning of that Japanese name and let the scene express it: a place as its landscape, a concept as a symbolic scene, an event as the moment it happens, a phenomenon as it occurring, magic as its spell effect, an item as the object. Exactly one subject, appearing once only.", // nda-sp-broad-v1
       DOT_TAIL,
     ].join(" ");
   }
