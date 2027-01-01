@@ -2244,7 +2244,7 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
   const advDoneRef = useRef<(() => void) | null>(null);
   const [lineDone, setLineDone] = useState(false);
   const [forceFull, setForceFull] = useState(false);
-  const [mouthOpen, setMouthOpen] = useState(false); // nda-rei-mouth-v1 / nda-kyle-mouth-v1
+  // nda-no-mouth-flap-v1 (2027-01-01 未來指示「もうカイルもレイも口パクさせないで」) 口開閉切替は廃止、表情は口閉じ絵で固定
   // 会話AUTO：オン中は1行約5秒で自動送り（選択肢では止まる）
   const [autoAdv, setAutoAdv] = useState(() => {
     try { return localStorage.getItem("nda-story-auto-v1") === "1"; } catch { return false; }
@@ -2271,9 +2271,9 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
       return nv;
     });
   }, []);
-  useEffect(() => { // nda-rei-mouth-v1 / nda-kyle-mouth-v1 口開閉でちらつかないよう先読み
+  useEffect(() => { // nda-no-mouth-flap-v1 表情切替でちらつかないよう口閉じ絵だけ先読み
     if (!adv?.cast.some((c) => c.who === "レイ" || c.who === "カイル")) return;
-    for (const f of [...Object.values(REI_FACES), ...Object.values(KYLE_FACES)]) { const a = new Image(); a.src = f.closed; const b = new Image(); b.src = f.open; }
+    for (const f of [...Object.values(REI_FACES), ...Object.values(KYLE_FACES)]) { const a = new Image(); a.src = f.closed; }
   }, [adv?.cast]);
   const startAdv = useCallback((lines: Line[], bg: string, cast: Cast[], onDone: () => void, opts?: { dark?: boolean; skippable?: boolean }) => {
     advDoneRef.current = onDone;
@@ -3057,13 +3057,13 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
               const speaking = resolveWho(line) === c.who && !!line.who;
               // チュリア・カイルは他者・地の文の間もシーンに反応して表情を変える
               const reiExpr = c.who === "レイ" && speaking ? reiExprFor(line.text) : null; // nda-rei-mouth-v1
-              const kyleExpr = c.who === "カイル" ? kyleExprFor(line.who, line.text, scene) : null; // nda-kyle-mouth-v1 他者の台詞でも表情反応、口パクは本人の台詞だけ
+              const kyleExpr = c.who === "カイル" ? kyleExprFor(line.who, line.text, scene) : null; // nda-no-mouth-flap-v1 他者の台詞でも表情反応、口は動かさない
               const face = c.who === "チュリア"
                 ? churiaFaceFor(line.who, line.text, scene)
                 : kyleExpr
-                  ? (speaking && mouthOpen ? KYLE_FACES[kyleExpr].open : KYLE_FACES[kyleExpr].closed)
+                  ? KYLE_FACES[kyleExpr].closed
                   : reiExpr
-                    ? (mouthOpen ? REI_FACES[reiExpr].open : REI_FACES[reiExpr].closed)
+                    ? REI_FACES[reiExpr].closed
                     : speaking ? (faceFor(line.who, line.text, scene) ?? c.img) : c.img;
               // カイル・メリアは実際に登場する行より前は一切出さない。
               // 登場行＝本人の初台詞／カイルはkyle-in／メリアはmeria
@@ -3122,9 +3122,9 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
                 <div key={`${c.who}-${i}`} aria-hidden="true"
                   data-nda-story-cast="v3-two" data-who={c.who} data-side={side}
                   data-speaking={speaking && onStage ? "1" : wasPrev && onStage ? "prev" : "0"}
-                  data-nda-rei-mouth={reiExpr ? (mouthOpen ? "open" : "closed") : undefined}
+                  data-nda-rei-mouth={reiExpr ? "closed" : undefined}
                   data-nda-rei-expr={reiExpr ?? undefined}
-                  data-nda-kyle-mouth={kyleExpr && speaking ? (mouthOpen ? "open" : "closed") : undefined}
+                  data-nda-kyle-mouth={kyleExpr && speaking ? "closed" : undefined}
                   data-nda-kyle-expr={kyleExpr ?? undefined}
                   className="pointer-events-none absolute select-none"
                   style={{
@@ -3244,12 +3244,7 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
                 style={{ background: `repeating-linear-gradient(90deg, ${convPalette(line.who).edge} 0 7px, rgba(255,255,255,.85) 7px 14px)`, opacity: isDark ? 0.5 : 0.9 }} />
               <p key={`line-${adv.idx}`} className="relative text-[19px] font-bold leading-[1.65]"
                 style={{ color: isDark ? "#f3e5c0" : "#4a3200", animation: "ndaAdvRise .28s ease both" }}>
-                <TypeText key={`${adv.idx}-${line.text}`} text={line.text} forceFull={forceFull} onDone={setLineDone} dark={isDark} speed={advSpeed}
-                  onProgress={(shown) => { // nda-rei-mouth-v1 / nda-kyle-mouth-v1 レイ・カイルの台詞だけ、文字送り3文字ごとに口を開閉（句読点・空白・表示完了では閉じる）
-                    if ((line.who !== "レイ" && line.who !== "カイル" && !(line.who === "???" && line.scene === "kyle-in")) || shown <= 0 || shown >= line.text.length) { setMouthOpen(false); return; }
-                    const ch = line.text[shown - 1];
-                    setMouthOpen(!/[、。！？…・\s「」『』]/.test(ch) && Math.floor((shown - 1) / 3) % 2 === 0);
-                  }} />
+                <TypeText key={`${adv.idx}-${line.text}`} text={line.text} forceFull={forceFull} onDone={setLineDone} dark={isDark} speed={advSpeed} />
               </p>
               {lineDone && !(line.choice && adv.picked?.[adv.idx] == null) && (
                 <span aria-hidden="true" className="absolute bottom-2 right-5 text-[18px] font-black"
