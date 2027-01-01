@@ -177,6 +177,7 @@
 // オープニング到着前の無音仕様も不変）。新規画像なし・
 // 既存生成素材とCSSのみ、仮絵・絵文字なし。
 import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom"; // nda-vs-fix-v2 全画面VS（他UIの下に閉じ込めない）
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { clampLv, getCardLevel, leveledHp, scaledStats } from "./card-level"; // nda-story-recommended-v1 推奨戦力・合計HP
 import storySprites from "./assets/story-sprites.webp";
@@ -3497,12 +3498,11 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
             // 「〇〇があらわれた！」型をなくし、左=青プレイヤー／
             // 右=赤相手がぶつかるゲーム風ドット演出へ。敵が
             // キャラクターならそのgif、モンスターなら3匹。
-            const isFinal = play.wave >= wavesOf(ep);
             const monsters = [currentEnemy.kind, ...currentEnemy.minionKinds].slice(0, 3);
             while (monsters.length < 3) monsters.push(currentEnemy.kind);
-            return (
+            return createPortal(
             <div className="nda-vs-intro" role="dialog" aria-label={`${pName} VS ${currentEnemy.foeName ?? currentEnemy.kind.name}`}
-              data-nda-vs-collision="nda-vs-collision-all-v1">
+              data-nda-vs-collision="nda-vs-collision-all-v1" data-nda-vs-fix="v2">
               <style>{`@keyframes nda-vs-darklight{0%,62%{opacity:0}82%{opacity:1}100%{opacity:0}}`}</style>
               <div className="nda-vs-side nda-vs-side--me">
                 {avatarById(avatarId) && <img src={avatarById(avatarId)!.src} alt="" />}
@@ -3520,15 +3520,11 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
                 )}
                 <span>{currentEnemy.foeName ?? currentEnemy.kind.name}</span>
               </div>
+              <div className="nda-vs-bolt" aria-hidden="true" />
               <div className="nda-vs-mark" aria-hidden="true">VS</div>
-              <p className="absolute left-1/2 z-[5] -translate-x-1/2 whitespace-nowrap px-4 py-1 text-[15px] font-black"
-                style={{ bottom: "max(1rem, env(safe-area-inset-bottom))", background: "#0b1026", color: "#ffe9a8", border: "3px solid #f4b92f", boxShadow: "5px 5px 0 rgba(0,0,0,.55)" }}>
-                WAVE {play.wave}/{wavesOf(ep)}{isFinal ? "・決戦！" : ""}
-              </p>
               <div className="nda-vs-flash" aria-hidden="true" />
               <div aria-hidden="true" style={{ position: "absolute", inset: 0, zIndex: 4, background: "#000", opacity: 0, pointerEvents: "none", animation: "nda-vs-darklight 2.9s ease-in-out both" }} />
-            </div>
-            );
+            </div>, document.body);
           })()}
           {screen === "waveclear" && (
             <div className="relative" style={{ animation: "ndaAdvIn .3s ease both" }}>

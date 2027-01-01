@@ -21977,20 +21977,32 @@ html[data-nda-fps="30"] .nda-eject-slash,html[data-nda-fps="30"] .nda-eject-star
 .nda-tradefx-tap{position:relative;z-index:2;color:#e9d5ff;font-size:14px;font-weight:900;opacity:0;animation:nda-tradefx-fadein 3.4s linear both}
 @keyframes nda-tradefx-fadein{0%,56%{opacity:0;transform:translateY(12px)}68%,100%{opacity:1;transform:translateY(0)}}
 @media (prefers-reduced-motion:reduce){.nda-tradefx *,.nda-mystery-bar span,.nda-mystery-q{animation-duration:.01s!important;animation-delay:0s!important}}
-
-/* nda-mystery-trade-dot-v1 + nda-trade-badge-v1 + nda-boshu-bar-v1 (2027-01-01 未來承認):
-   ミステリー紫バー/？/ボタン/シートをゲーム風ドット統合、募集バーもドット、
-   成立していたらバー右上に赤丸数字バッジ。 */
-.nda-mystery-bar{background:radial-gradient(rgba(255,255,255,.28) 1.2px,transparent 1.8px) 0 0/9px 9px,linear-gradient(180deg,#b06ee8 0,#7b2fbf 45%,#4c1480 100%);box-shadow:0 4px 0 #2a0a47,4px 4px 0 rgba(42,10,71,.35),inset 0 0 0 2px #e9d5ff;font-family:"DotGothic16",sans-serif;text-shadow:2px 2px 0 #2a0a47}
-.nda-mystery-bar .nda-mystery-q{font-size:26px;color:#ffe98a;text-shadow:2px 2px 0 #2a0a47,-1px -1px 0 #2a0a47}
-.nda-mystery-bar .nda-mystery-q:nth-child(2n){color:#f0abfc}
-.nda-mystery-bar .nda-mystery-q:nth-child(3n){color:#a5f3fc}
-.nda-mystery-btn{background:radial-gradient(rgba(255,255,255,.35) 1.2px,transparent 1.8px) 0 0/9px 9px,linear-gradient(180deg,#c084fc,#7b2fbf)!important;box-shadow:0 4px 0 #2a0a47,inset 0 0 0 2px #e9d5ff!important;font-family:"DotGothic16",sans-serif}
-.nda-mystery-row{background:radial-gradient(rgba(123,47,191,.14) 1.2px,transparent 1.8px) 0 0/9px 9px,linear-gradient(180deg,#fff,#efe6ff)!important;box-shadow:0 4px 0 #4c1480,4px 4px 0 rgba(42,10,71,.3),inset 0 0 0 2px #7b2fbf!important}
-.nda-mystery-bar-btn{position:relative}
-.nda-mystery-bar-btn .nda-mystery-q{font-size:22px;color:#ffe98a;text-shadow:2px 2px 0 #2a0a47}
-.nda-boshu-bar{position:relative;background:radial-gradient(rgba(255,255,255,.4) 1.2px,transparent 1.8px) 0 0/9px 9px,linear-gradient(180deg,#7dd3fc 0,#0284c7 55%,#075985 100%)!important;border-color:#082f49!important;box-shadow:0 4px 0 #082f49,4px 4px 0 rgba(8,47,73,.35),inset 0 0 0 2px #e0f2fe!important;color:#fff!important;font-family:"DotGothic16",sans-serif;text-shadow:2px 2px 0 #082f49}
-.nda-boshu-sheet{background:radial-gradient(rgba(2,132,199,.14) 1.2px,transparent 1.8px) 0 0/9px 9px,linear-gradient(180deg,#fff,#e0f2fe)!important;box-shadow:0 6px 0 #075985,6px 6px 0 rgba(8,47,73,.3),inset 0 0 0 2px #0284c7!important}
-.nda-trade-badge{position:absolute;top:5px;right:10px;z-index:3;min-width:26px;height:26px;padding:0 5px;display:inline-flex;align-items:center;justify-content:center;border-radius:999px;background:radial-gradient(circle at 35% 30%,#fca5a5,#dc2626 60%,#991b1b);border:3px solid #fff;box-shadow:0 3px 0 rgba(69,10,10,.85),0 0 12px rgba(220,38,38,.85);color:#fff;font-family:"DotGothic16",sans-serif;font-size:16px;font-weight:900;line-height:1;text-shadow:1px 1px 0 #7f1d1d;animation:nda-trade-badge-pop 1s steps(2,end) infinite}
-@keyframes nda-trade-badge-pop{0%,100%{transform:scale(1)}50%{transform:scale(1.18)}}
-@media (prefers-reduced-motion:reduce){.nda-trade-badge{animation:none}}
+/* nda-vs-fix-v2 (2027-01-01 未來指摘): 位置がおかしい・敵がいない・
+   全画面で他UIなし・VSの色が汚い・2枚目（ポケモンBW風VS）の
+   電撃バチバチ感。相手=右上（赤）／自分=左下（青）の斜め分割、
+   真ん中に電撃帯＋きれいな黄→橙VS。portalでbody直下に出す。 */
+.nda-vs-intro{z-index:9999;background:#000}
+.nda-vs-side{width:100%;height:58%}
+.nda-vs-side--foe{top:0;bottom:auto;right:0;left:0;background:linear-gradient(100deg,#2a0a3a 0 22%,#7f1d1d 22% 55%,#dc2626 55% 82%,#f97316 82% 100%);clip-path:polygon(0 0,100% 0,100% 78%,0 100%)}
+.nda-vs-side--me{bottom:0;top:auto;left:0;right:0;background:linear-gradient(100deg,#082f6b 0 22%,#1d4ed8 22% 55%,#0ea5e9 55% 82%,#34d399 82% 100%);clip-path:polygon(0 22%,100% 0,100% 100%,0 100%)}
+@keyframes nda-vs-me{0%{transform:translate(-70%,45%)}70%{transform:translate(1.5%,-1%)}85%{transform:translate(-.6%,.4%)}100%{transform:translate(0,0)}}
+@keyframes nda-vs-foe{0%{transform:translate(70%,-45%)}70%{transform:translate(-1.5%,1%)}85%{transform:translate(.6%,-.4%)}100%{transform:translate(0,0)}}
+.nda-vs-side img{position:absolute;height:min(calc(var(--app-h,100dvh)*.42),460px);max-width:58%}
+.nda-vs-side--me img{left:3%;top:16%}
+.nda-vs-side--foe img{right:3%;bottom:16%}
+.nda-vs-side span{position:absolute;padding:0;background:transparent;border:none;box-shadow:none;font-size:clamp(28px,7.5vmin,52px);letter-spacing:.04em;color:#fff;text-shadow:3px 3px 0 #000,-2px -2px 0 rgba(0,0,0,.55),0 0 18px rgba(0,0,0,.6)}
+.nda-vs-side--foe span{left:5%;top:7%;border:none}
+.nda-vs-side--me span{right:5%;bottom:7%;border:none}
+.nda-vs-foe-cards{position:absolute;right:2%;bottom:15%;z-index:1;display:flex;align-items:flex-end}
+.nda-vs-foe-cards img{position:relative;left:auto;right:auto;top:auto;bottom:auto;height:auto;width:30vw;max-width:190px;aspect-ratio:4/3;object-fit:cover;border:3px solid #000;box-shadow:6px 6px 0 rgba(0,0,0,.5);image-rendering:pixelated}
+.nda-vs-foe-cards img:nth-child(1){transform:rotate(-5deg)}
+.nda-vs-foe-cards img:nth-child(2){transform:rotate(2deg) translateY(-14px);margin-left:-4vw;z-index:1}
+.nda-vs-foe-cards img:nth-child(3){transform:rotate(6deg);margin-left:-4vw}
+.nda-vs-monsters{position:absolute;right:2%;bottom:12%;width:72%;height:min(calc(var(--app-h,100dvh)*.36),400px)}
+.nda-vs-bolt{position:absolute;left:-6%;right:-6%;top:50%;z-index:1;height:124px;transform:translateY(-50%);pointer-events:none;background:linear-gradient(180deg,#fff 0,#e0f2fe 34%,#7dd3fc 62%,#2563eb 100%);clip-path:polygon(0 30%,7% 48%,13% 18%,20% 50%,27% 14%,34% 48%,41% 20%,48% 54%,55% 16%,62% 48%,69% 18%,76% 52%,83% 20%,90% 48%,96% 26%,100% 40%,100% 62%,94% 50%,88% 84%,81% 52%,74% 88%,67% 54%,60% 90%,53% 56%,46% 92%,39% 56%,32% 88%,25% 54%,18% 86%,11% 54%,5% 80%,0 66%);filter:drop-shadow(0 0 10px #fde047) drop-shadow(0 0 26px rgba(56,189,248,.95));animation:nda-vs-bolt .16s steps(2) infinite}
+.nda-vs-bolt::before,.nda-vs-bolt::after{content:"";position:absolute;left:0;right:0;height:26px;background:#e0f2fe;clip-path:polygon(0 50%,10% 20%,22% 70%,34% 25%,46% 75%,58% 22%,70% 72%,82% 28%,92% 68%,100% 45%,100% 62%,90% 84%,80% 48%,68% 88%,56% 44%,44% 90%,32% 46%,20% 86%,10% 50%,0 70%);filter:drop-shadow(0 0 8px #7dd3fc)}
+.nda-vs-bolt::before{top:-30px;opacity:.85}
+.nda-vs-bolt::after{bottom:-30px;opacity:.7;transform:scaleX(-1)}
+@keyframes nda-vs-bolt{0%{opacity:1;transform:translateY(-50%) scaleY(1)}50%{opacity:.72;transform:translateY(-52%) scaleY(.82)}100%{opacity:1;transform:translateY(-48%) scaleY(1.12)}}
+.nda-vs-mark{z-index:2;font-size:clamp(96px,27vmin,260px);letter-spacing:-.04em;background:linear-gradient(180deg,#fffde7 0%,#ffec8b 26%,#ffd21f 52%,#ff9d00 78%,#ff6a00 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-stroke:0;text-shadow:none;filter:drop-shadow(3px 0 0 #000) drop-shadow(-3px 0 0 #000) drop-shadow(0 3px 0 #000) drop-shadow(0 -3px 0 #000) drop-shadow(0 0 5px #fff) drop-shadow(6px 7px 0 rgba(0,0,0,.8)) drop-shadow(0 0 26px rgba(255,190,0,.9))}
+@media (prefers-reduced-motion:reduce){.nda-vs-bolt{animation-duration:.01s}}
