@@ -1953,6 +1953,7 @@ function deepMid(ep: Episode, wave: number, p: string): Line[] {
 // ---- セーブ（旧マップ進行から移行） ----
 type Save = {
   introDone?: boolean; openingDone?: boolean; opening?: string;
+  openingSkipAsked?: boolean; // nda-opening-skip-ask-before-name-v1 「名前だけは思い出せる」前に操作スキップ選択済み
   cleared?: number; resume?: { ep: number; wave?: number } | null; // waveは旧ウェーブ制セーブ互換（無視）
   hp?: Record<string, { hp: number; maxHp: number }>; deckId?: number;
   areaId?: string; unlocked?: number; rewardClaimed?: number[];
@@ -2406,6 +2407,7 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
 
   // ---- 第1話オープニング ----
   const [opStage, setOpStage] = useState<string | null>(null);
+  const [opSkipAsk, setOpSkipAsk] = useState(false); // nda-opening-skip-ask-before-name-v1
   const opStartedRef = useRef(false);
   const finishOpening = useCallback(() => {
     // nda-story-skip-speed-v1: 会話スキップで宝箱場面を飛ばしても
@@ -2447,11 +2449,21 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
     const lines = statueLines(pName);
     startAdv(lines, bgPlaza, castFor(lines), () => { persist({ opening: "forest-btn" }); setOpStage("forest-btn"); });
   }, [persist, pName, castFor, startAdv]);
-  const runPlaza = useCallback(() => {
-    persist({ opening: "plaza" }); setOpStage("plaza");
+  const startPlaza = useCallback(() => {
+    persist({ opening: "plaza", openingSkipAsked: true }); setOpStage("plaza");
     const lines = afterProfileLines(pName);
     startAdv(lines, bgPlaza, castFor(lines), () => { persist({ opening: "statue-btn" }); setOpStage("statue-btn"); });
   }, [persist, pName, castFor, startAdv]);
+  // nda-opening-skip-ask-before-name-v1 (2027-01-02 未來指示
+  // 「名前だけは思い出せるが出る処理の前に操作までスキップ
+  // するかがでるように。選択してから処理初めて」):
+  // afterProfileLines（先頭が「名前だけは思い出せる…」）は
+  // 選択前には一切開始しない。選択画面だけを出し、「見る」で
+  // 初めて広場処理、「スキップ」で操作チュートリアルへ進む。
+  const runPlaza = useCallback(() => {
+    if (saveRef.current.openingSkipAsked) { startPlaza(); return; }
+    setOpStage("skip-ask"); setOpSkipAsk(true);
+  }, [startPlaza]);
   useEffect(() => {
     if (!openingActive || opStartedRef.current) return;
     opStartedRef.current = true;
@@ -2840,6 +2852,7 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
         const line = adv?.lines[Math.min(adv.idx, adv.lines.length - 1)];
         const scene = line?.scene ?? "";
         if (scene === "arrive" || scene === "farewell") url = null; // 王国BGM（ホームBGM）
+        else if (opStage === "skip-ask") url = ""; // nda-opening-skip-ask-before-name-v1 選択前は処理もBGMも始めない
         else if (playerName) url = storyBgmForestUrl; // アバター作成完了〜森BGM
         else {
           url = ""; // タイトルタップ後〜アバター作成完了まで無音
@@ -3262,6 +3275,34 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
     </button>
   );
 
+  // nda-opening-skip-ask-before-name-v1: 選択するまで
+  // 「名前だけは思い出せる…」以降の処理を始めない。
+  if (inOpening && opSkipAsk && !adv) {
+    return (
+      <div className="font-dot fixed inset-0 z-[120] flex items-center justify-center bg-black/85 p-4" role="dialog" aria-modal="true" aria-label="ストーリーをスキップしますか" data-nda-story-skip-ask="before-name-v1" data-nda-dotui-skip="v1">
+        <style>{ADV_CSS}</style>
+        <div className="w-full max-w-md border-[3px] border-[#a87b14] px-5 py-6 text-center shadow-[0_6px_0_#6e4f08,0_24px_50px_rgba(0,0,0,0.55)]"
+          style={{ background: "radial-gradient(rgba(217,154,18,.28) 1.4px,transparent 1.6px) 0 0/9px 9px,linear-gradient(180deg,#fffaf0,#f7ead0 58%,#ecd9a8)" }}>
+          <h2 className="text-[24px] font-black text-[#4a3200]">ストーリーをスキップする？</h2>
+          <p className="mt-2 text-[14px] font-bold leading-relaxed text-[#7a5a1e]">
+            スキップすると操作チュートリアルから始まるよ。<br />ストーリーはあとでモードセレクトから見られるよ。
+          </p>
+          <button type="button" data-nda-story-skip-ask="skip"
+            className="mt-5 min-h-[58px] w-full border-[3px] border-[#8a5a00] text-[19px] font-black text-[#2a1c00] shadow-[0_4px_0_#6e4f08,0_0_20px_rgba(244,201,47,.8)] active:translate-y-[1px]"
+            style={{ background: "linear-gradient(180deg,#ffe98a,#f4b92f)" }}
+            onClick={() => { persist({ openingSkipAsked: true }); setOpSkipAsk(false); finishOpening(); }}>
+            スキップして始める
+          </button>
+          <button type="button" data-nda-story-skip-ask="watch"
+            className="mt-3 min-h-[54px] w-full border-[3px] border-[#0b3f8f] text-[18px] font-black text-white shadow-[0_4px_0_#0b3f8f] active:translate-y-[1px]"
+            style={{ background: "linear-gradient(180deg,#7cc7ff,#1e6fe8)" }}
+            onClick={() => { setOpSkipAsk(false); startPlaza(); }}>
+            ストーリーを見る
+          </button>
+        </div>
+      </div>
+    );
+  }
   // オープニングの場面ボタン（石像を調べる／森へ進む）
   if (inOpening && !adv && (opStage === "statue-btn" || opStage === "forest-btn")) {
     const statue = opStage === "statue-btn";

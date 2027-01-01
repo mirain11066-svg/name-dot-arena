@@ -10359,7 +10359,10 @@ export function App() {
             setProfileEditing(false); setOpeningProfile(false);
             // nda-fix9-20261231: 名前入力後、はじめにストーリーを
             // スキップするか聞く（既存の名前変更では聞かない）。
-            if (firstProfile && !loadTutorialState().welcomed && !openingDoneLocal) setStorySkipAsk(true);
+            // nda-opening-skip-ask-before-name-v1: オープニング対象は
+            // story側で「名前だけは思い出せる」前に聞くため、ここでは
+            // 重ねて出さない（選択前に広場処理が始まる競合防止）。
+            if (firstProfile && !openingEligible && !loadTutorialState().welcomed && !openingDoneLocal) setStorySkipAsk(true);
           }}
           onCancel={() => { setProfileEditing(false); setOpeningProfile(false); }}
         />
