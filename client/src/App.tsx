@@ -94,6 +94,9 @@ import dialRatchetSe from "./assets/dial-ratchet-jijiji.mp3";
 // nda-ui-tap-basic-20261227-v1: 基本タップ音、未來添付2026-12-27（2.mp3そのまま）
 import uiTapSe from "./assets/ui-tap-basic-20261227.mp3";
 import gachaDialArt from "./assets/gacha-dial.webp";
+import gachaDialYumehyouArt from "./assets/gacha-dial-yumehyou-v1.webp"; // nda-gacha-skin-dial-v1 スキンに合わせてダイヤルも夢氷色に
+// nda-gacha-skin-dial-v1: 夢氷スキン選択中か（機体・回す時のダイヤル共通判定）
+function gachaSkinYumehyouActive() { try { return localStorage.getItem("nda-gacha-skin-choice") === "yumehyou" && localStorage.getItem("nda-gacha-skin-yumehyou-unlocked") === "1"; } catch { return false; } }
 import navCardIcon from "./assets/nav-card-icon.webp";
 import navBattleIcon from "./assets/nav-battle-icon.webp";
 import uiBtnPlate from "./assets/ui-btn-plate.webp";
@@ -3111,7 +3114,7 @@ function SummonView({
               ticket on a tier to pull that gacha. The QR
               reader is a switch on the machine itself. */}
           <div ref={machineArtRef} className={`gacha-2tier gacha-2tier--art gacha-2tier--tap-heavy${phase !== "idle" ? " gacha-2tier--busy" : ""}`} data-sfx="nda-gacha-tap-instant-v1" onPointerDown={tapGachaMachine}>
-            <img src={(() => { try { return localStorage.getItem("nda-gacha-skin-choice") === "yumehyou" && localStorage.getItem("nda-gacha-skin-yumehyou-unlocked") === "1" ? gachaSkinYumehyou : magicGacha2Tier; } catch { return magicGacha2Tier; } })()} alt="魔法のカードガチャ" className="gacha-machine-art" draggable={false} data-nda-gacha-skin="yumehyou-v1" />
+            <img src={gachaSkinYumehyouActive() ? gachaSkinYumehyou : magicGacha2Tier} alt="魔法のカードガチャ" className="gacha-machine-art" draggable={false} data-nda-gacha-skin="yumehyou-v1" />
             <div
               ref={tierMonsterRef}
               className={`gacha-dropzone gacha-dropzone--monster${ticketDrag.target === "monster" ? " gacha-dropzone--drop" : ""}`}
@@ -3540,7 +3543,7 @@ function SummonView({
         ) : insertedKind && phase === "idle" && !summonChoices ? (
           <>
           <div className="nda-ticket-spacer" aria-hidden="true" style={{ height: ticketSpacerH }} />
-          <div ref={dialCloseupRef} className="gacha-dial-closeup" role="dialog" aria-label="ダイヤルを円を描いて時計回りに回す">
+          <div ref={dialCloseupRef} className={`gacha-dial-closeup${gachaSkinYumehyouActive() ? " gacha-dial-closeup--yumehyou" : ""}`} role="dialog" aria-label="ダイヤルを円を描いて時計回りに回す" data-nda-gacha-skin-dial="yumehyou-v1">
             <div
               ref={dialBigRef}
               className="gacha-dial-big"
@@ -3561,9 +3564,9 @@ function SummonView({
                 ref={dialWheelRef}
                 className="gacha-dial-big-wheel"
                 aria-hidden="true"
-                style={{ transition: "none" }}
+                style={{ transition: "none", backgroundImage: `url(${gachaSkinYumehyouActive() ? gachaDialYumehyouArt : gachaDialArt})` }}
               >
-                <img className="gacha-dial-big-art" src={gachaDialArt} alt="" draggable={false} />
+                <img className="gacha-dial-big-art" src={gachaSkinYumehyouActive() ? gachaDialYumehyouArt : gachaDialArt} alt="" draggable={false} />
               </span>
               <span className="gacha-dial-big-hub font-dot" aria-hidden="true">？</span>
               
