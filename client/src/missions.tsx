@@ -167,7 +167,7 @@ export function MissionsView() {
           }}
         >
           <div className="min-w-0 flex-1">
-            <p className="font-dot text-[16px] leading-snug text-[#4a3200]">{m.title}</p>
+            <p className="font-dot text-[16px] leading-snug text-[#4a3200]">{m.id === "m-tutorial-ozora" ? "チュートリアルを完了する（大空のガチャ）" : m.title}</p> {/* nda-gacha-skin-ozora-mission-v2 サーバー旧題名でも分けて表示 */}
             <div
               className="mt-1.5 h-[10px] overflow-hidden rounded-full"
               style={{ background: "#e3d3a8", border: "1.5px solid #a87b14" }}
