@@ -2197,6 +2197,9 @@ const ADV_CSS = `
 .nda-story-top-progress{border:3px solid #14506e;border-radius:0;background:#ffffff;box-shadow:0 3px 0 #14506e,3px 3px 0 rgba(10,50,80,.25)}
 .nda-story-top-progress>div{background:repeating-linear-gradient(90deg,transparent 0 14px,rgba(90,58,0,.35) 14px 16px),linear-gradient(180deg,#ffe97a 0 48%,#f4b92f 49% 100%)}
 .nda-story-top-credit{border:2px solid #14506e;border-radius:0;background:rgba(255,255,255,.92);box-shadow:3px 3px 0 rgba(10,50,80,.3);color:#14506e}
+/* nda-story-choice-dot-v1 (2027-01-01 未來指示): ストーリーのはい・いいえ／選択肢UIをゲーム風ドットに。丸ピル・滑らかグラデをやめ、階段角・ドット柄・二段塗り・硬い段差影。はい=赤／いいえ=青は維持。 */
+.nda-story-choice-btn{border-radius:0 !important;image-rendering:pixelated;clip-path:polygon(0 9px,3px 9px,3px 6px,6px 6px,6px 3px,9px 3px,9px 0,calc(100% - 9px) 0,calc(100% - 9px) 3px,calc(100% - 6px) 3px,calc(100% - 6px) 6px,calc(100% - 3px) 6px,calc(100% - 3px) 9px,100% 9px,100% calc(100% - 9px),calc(100% - 3px) calc(100% - 9px),calc(100% - 3px) calc(100% - 6px),calc(100% - 6px) calc(100% - 6px),calc(100% - 6px) calc(100% - 3px),calc(100% - 9px) calc(100% - 3px),calc(100% - 9px) 100%,9px 100%,9px calc(100% - 3px),6px calc(100% - 3px),6px calc(100% - 6px),3px calc(100% - 6px),3px calc(100% - 9px),0 calc(100% - 9px))}
+.nda-story-choice-btn:active{transform:translateY(3px)}
 `;
 
 // nda-story-map-clamp-dot-v1: マップ寸法は必ず画面以上にし（余白なし）、
@@ -3233,12 +3236,13 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
               <div data-nda-story-choice="overlay-v1" className="absolute inset-x-0 bottom-3 z-30 flex flex-col items-center gap-3 px-6" style={{ animation: "ndaAdvRise .3s ease both" }}>
                 {line.choice.options.map((opt, i) => (
                   <button key={opt} type="button" aria-label={`選択肢：${opt}`}
-                    className="nda-adv-btn w-[min(360px,86vw)] rounded-full px-6 py-3.5 text-[19px] font-black"
+                    className="nda-adv-btn nda-story-choice-btn font-dot w-[min(360px,86vw)] px-6 py-3.5 text-[19px] font-black"
+                    data-nda-story-choice-btn="dot-v1"
                     style={opt === "はい"
-                      ? { background: "linear-gradient(180deg,#ff8a7a,#e8321e)", color: "#ffffff", border: "3px solid #8f1408", boxShadow: "0 8px 22px rgba(0,0,0,.45)", textShadow: "0 2px 0 rgba(90,10,0,.8)" }
+                      ? { background: "radial-gradient(rgba(255,255,255,.45) 1.4px,transparent 1.6px) 0 0/9px 9px,linear-gradient(180deg,#ff8a7a 0 48%,#e8321e 49% 100%)", color: "#ffffff", border: "none", boxShadow: "inset 0 0 0 3px #5f0d04,inset 0 0 0 5px rgba(255,255,255,.85)", textShadow: "2px 2px 0 rgba(90,10,0,.9)" }
                       : opt === "いいえ"
-                        ? { background: "linear-gradient(180deg,#7cc7ff,#1e6fe8)", color: "#ffffff", border: "3px solid #0b3f8f", boxShadow: "0 8px 22px rgba(0,0,0,.45)", textShadow: "0 2px 0 rgba(0,30,90,.8)" }
-                        : { background: "linear-gradient(180deg,#ffffff,#dff1ff)", color: "#4a3200", border: "3px solid #c9962e", boxShadow: "0 8px 22px rgba(0,0,0,.45)" }}
+                        ? { background: "radial-gradient(rgba(255,255,255,.45) 1.4px,transparent 1.6px) 0 0/9px 9px,linear-gradient(180deg,#7cc7ff 0 48%,#1e6fe8 49% 100%)", color: "#ffffff", border: "none", boxShadow: "inset 0 0 0 3px #062a5f,inset 0 0 0 5px rgba(255,255,255,.85)", textShadow: "2px 2px 0 rgba(0,30,90,.9)" }
+                        : { background: "radial-gradient(rgba(217,154,18,.35) 1.4px,transparent 1.6px) 0 0/9px 9px,linear-gradient(180deg,#ffffff 0 48%,#dff1ff 49% 100%)", color: "#4a3200", border: "none", boxShadow: "inset 0 0 0 3px #5a3a00,inset 0 0 0 5px #fff3cf", textShadow: "1px 1px 0 rgba(255,255,255,.7)" }}
                     onClick={(e) => { e.stopPropagation(); pickChoice(i); }}>
                     {renderConvText(opt)}
                   </button>

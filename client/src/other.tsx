@@ -83,6 +83,7 @@ function SettingsView({ onTutorial }: { onTutorial: (kind: TutorialKind) => void
   void onTutorial; // nda-settings-no-tutorial-v1: 設定からチュートリアル削除
   const [homeBg, setHomeBg] = useState(() => { try { return localStorage.getItem("nda-home-bg-choice") ?? "bright"; } catch { return "bright"; } });
   const [homeBgm, setHomeBgm] = useState(() => { try { return localStorage.getItem("nda-home-bgm-choice") ?? "10"; } catch { return "random"; } });
+  const [battleBgm, setBattleBgm] = useState(() => { try { return localStorage.getItem("nda-battle-bgm-choice") ?? "random"; } catch { return "random"; } }); // nda-battle-bgm-choice-v1
   const [gachaSkin, setGachaSkin] = useState(() => { try { return localStorage.getItem("nda-gacha-skin-choice") ?? "default"; } catch { return "default"; } }); // nda-gacha-skin-yumehyou-v1
   const chooseHome = (key: string, value: string, set: (v: string) => void) => {
     set(value);
@@ -287,6 +288,34 @@ function SettingsView({ onTutorial }: { onTutorial: (kind: TutorialKind) => void
             );
           })}
         </div>
+        <h3 className="font-dot mt-4 text-[16px] text-[#7a5200]">バトルBGM</h3>
+        <div className="mt-2 grid grid-cols-2 gap-2" role="radiogroup" aria-label="バトルBGMを選ぶ">
+          {[
+            { v: "random", label: "ランダム" },
+            { v: "0", label: "バトルBGM1" },
+            { v: "1", label: "バトルBGM2" },
+            { v: "2", label: "Battle Theme I" },
+            { v: "3", label: "Retro Game Music Level 1" },
+            { v: "4", label: "a_song" },
+            { v: "5", label: "Peritune RetroRPG Battle" },
+          ].map((o) => {
+            const selected = battleBgm === o.v;
+            return (
+              <button key={o.v} type="button" role="radio" aria-checked={selected}
+                aria-label={`バトルBGM ${o.label}${selected ? "（選択中）" : ""}`}
+                onClick={() => chooseHome("nda-battle-bgm-choice", o.v, setBattleBgm)}
+                className="font-dot min-h-[44px] rounded-xl px-2 py-1.5 text-[13px] font-bold active:translate-y-[1px]"
+                style={{
+                  background: selected ? "linear-gradient(180deg,#ffe27a,#e8b81e)" : "linear-gradient(180deg,#fffdf4,#e3efff)",
+                  border: `2.5px solid ${selected ? "#a87b14" : "#c9b078"}`,
+                  color: selected ? "#4a3200" : "#7a6a45",
+                }}>
+                {selected ? "● " : ""}{o.label}
+              </button>
+            );
+          })}
+        </div>
+        <p className="mt-2 text-[12px] leading-relaxed text-[#6b4d12]">降臨以外のバトルに適用されるよ。降臨は専用BGMのまま。</p>
       </section>
       {/* nda-fx-credits-v1 (2026-12-31): 属性演出素材のクレジット。
           サイコ=Frakassets (CC BY 4.0・表記必須)、数字=Jersey 10
