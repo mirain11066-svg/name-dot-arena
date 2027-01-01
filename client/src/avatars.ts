@@ -4,8 +4,10 @@
 // タイプA=茶髪・緑マントの冒険者、タイプB=金髪横ポニー・
 // 茶マント（裏地ティール）・青リボン・水晶剣の冒険者。
 // v6: タイプA周りの紫フチを黒へ（未來指示）。
-// 旧16差分webpは削除し、embedded-art/hero-a-v6.gif.b64 / hero-b-v5.gif.b64 同梱。
-import heroAGif from "./assets/hero-a-v6.gif";
+// v7: タイプA gif先頭フレームだけ透過なしで黒背景が定期的に
+// チカチカしていた分を、全フレーム透過で作り直し（未來指摘）。
+// 旧16差分webpは削除し、embedded-art/hero-a-v7.gif.b64 / hero-b-v5.gif.b64 同梱。
+import heroAGif from "./assets/hero-a-v7.gif";
 import heroBGif from "./assets/hero-b-v5.gif";
 
 export type HeroExpression = "normal";
