@@ -18642,7 +18642,7 @@ button[aria-label^="ソロプレイ（モードセレクト"]:focus-visible {
 .nda-avatar-v2__hero-btn{position:absolute;z-index:4;left:50%;bottom:11%;height:76%;transform:translateX(-50%);
   background:none;border:none;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .nda-avatar-v2__hero{height:100%;width:auto;max-width:78vw;object-fit:contain;image-rendering:auto;
-  filter:drop-shadow(0 14px 14px rgba(20,60,30,.35));animation:nda-avatar-v2-pop .28s ease-out,nda-avatar-v2-bob 2.6s ease-in-out .28s infinite}
+  filter:drop-shadow(0 14px 14px rgba(20,60,30,.35));animation:nda-avatar-v2-pop .28s ease-out /* nda-hero-ab-v5 gif自体が揺れるのでCSS bobなし */}
 @keyframes nda-avatar-v2-pop{from{scale:.9;opacity:.4}to{scale:1;opacity:1}}
 @keyframes nda-avatar-v2-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
 .nda-avatar-v2__podium{position:absolute;z-index:2;left:50%;bottom:5.5%;width:min(62vw,320px);height:44px;transform:translateX(-50%);

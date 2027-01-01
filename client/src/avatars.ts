@@ -1,51 +1,15 @@
-// nda-hero-adventurer-v4 (2026-12-28): 未來参考「冒険者男性」風に
-// タイプAを作り直し（茶髪・緑マフラーケープ・生成りチュニック・
-// 灰ズボン・茶ブーツ、剣なし）、タイプBはその女性版（横ポニー）。
-// A/B各16差分とも同じ等身・同じ尺度で統一、マゼンタ色差キー＋
-// アンミックス透過（マゼンタ残り0px確認）。
-// 主人公アバターは2モデルのみ（nda-hero-rei-v3, 2026-12-28 男女ゲーム主人公の雰囲気で作り直し・空色マント＋金カードブローチで男女ペア感）。
-// 旧130種棚は全削除。タイプA=男 / タイプB=女、地味だけど主人公。
-// 各タイプ表情・ポーズ差分16種。v2: 高精細ドット絵へ作り直し、マゼンタ背景を
-// 色差キー＋アンミックスで抜いて白フチ・にじみなしの透過webp化し
-// embedded-art/hero-{a,b}-*.webp.b64 として同梱（遅延はブラウザ任せ、軽量）。
-import heroA_normal from "./assets/hero-a-normal.webp";
-import heroA_smile from "./assets/hero-a-smile.webp";
-import heroA_surprise from "./assets/hero-a-surprise.webp";
-import heroA_troubled from "./assets/hero-a-troubled.webp";
-import heroA_angry from "./assets/hero-a-angry.webp";
-import heroA_sad from "./assets/hero-a-sad.webp";
-import heroA_resolve from "./assets/hero-a-resolve.webp";
-import heroA_shy from "./assets/hero-a-shy.webp";
-import heroA_think from "./assets/hero-a-think.webp";
-import heroA_laugh from "./assets/hero-a-laugh.webp";
-import heroA_run from "./assets/hero-a-run.webp";
-import heroA_battle from "./assets/hero-a-battle.webp";
-import heroA_card from "./assets/hero-a-card.webp";
-import heroA_thumb from "./assets/hero-a-thumb.webp";
-import heroA_sleepy from "./assets/hero-a-sleepy.webp";
-import heroA_jump from "./assets/hero-a-jump.webp";
-// nda-avatar-typeb-gif-v1 (2027-01-01): タイプBは未來参考絵から作り直した
-// ドット絵ゆらゆらgif1枚（表情差分なし・全表情共通）。
-import heroB_sway from "./assets/hero-b-sway.gif";
+// nda-hero-ab-v5 (2027-01-01 未來指示): タイプA/Bを添付参考で
+// レイと同じ要領のドット絵立ち絵へ作り直し。表情差分はなし、
+// ゆらゆら動くgif1種だけ（文字・透かしなし、背景なし透過）。
+// タイプA=茶髪・緑マントの冒険者、タイプB=金髪横ポニー・
+// 茶マント（裏地ティール）・青リボン・水晶剣の冒険者。
+// 旧16差分webpは削除し、embedded-art/hero-{a,b}-v5.gif.b64 同梱。
+import heroAGif from "./assets/hero-a-v5.gif";
+import heroBGif from "./assets/hero-b-v5.gif";
 
-export type HeroExpression = "normal" | "smile" | "surprise" | "troubled" | "angry" | "sad" | "resolve" | "shy" | "think" | "laugh" | "run" | "battle" | "card" | "thumb" | "sleepy" | "jump";
+export type HeroExpression = "normal";
 export const HERO_EXPRESSIONS: { id: HeroExpression; label: string }[] = [
   { id: "normal", label: "通常" },
-  { id: "smile", label: "笑顔" },
-  { id: "surprise", label: "驚き" },
-  { id: "troubled", label: "困惑" },
-  { id: "angry", label: "怒り" },
-  { id: "sad", label: "悲しみ" },
-  { id: "resolve", label: "決意" },
-  { id: "shy", label: "照れ" },
-  { id: "think", label: "考え中" },
-  { id: "laugh", label: "大笑い" },
-  { id: "run", label: "走る" },
-  { id: "battle", label: "構え" },
-  { id: "card", label: "カード" },
-  { id: "thumb", label: "いいね" },
-  { id: "sleepy", label: "眠い" },
-  { id: "jump", label: "跳ぶ" },
 ];
 
 export type AvatarDef = {
@@ -56,46 +20,9 @@ export type AvatarDef = {
   expressions: Record<HeroExpression, string>;
 };
 
-const heroA: Record<HeroExpression, string> = {
-  normal: heroA_normal,
-  smile: heroA_smile,
-  surprise: heroA_surprise,
-  troubled: heroA_troubled,
-  angry: heroA_angry,
-  sad: heroA_sad,
-  resolve: heroA_resolve,
-  shy: heroA_shy,
-  think: heroA_think,
-  laugh: heroA_laugh,
-  run: heroA_run,
-  battle: heroA_battle,
-  card: heroA_card,
-  thumb: heroA_thumb,
-  sleepy: heroA_sleepy,
-  jump: heroA_jump,
-};
-const heroB: Record<HeroExpression, string> = {
-  normal: heroB_sway,
-  smile: heroB_sway,
-  surprise: heroB_sway,
-  troubled: heroB_sway,
-  angry: heroB_sway,
-  sad: heroB_sway,
-  resolve: heroB_sway,
-  shy: heroB_sway,
-  think: heroB_sway,
-  laugh: heroB_sway,
-  run: heroB_sway,
-  battle: heroB_sway,
-  card: heroB_sway,
-  thumb: heroB_sway,
-  sleepy: heroB_sway,
-  jump: heroB_sway,
-};
-
 export const AVATARS: AvatarDef[] = [
-  { id: "type-a", gender: "male", label: "タイプA", src: heroA.normal, expressions: heroA },
-  { id: "type-b", gender: "female", label: "タイプB", src: heroB.normal, expressions: heroB },
+  { id: "type-a", gender: "male", label: "タイプA", src: heroAGif, expressions: { normal: heroAGif } },
+  { id: "type-b", gender: "female", label: "タイプB", src: heroBGif, expressions: { normal: heroBGif } },
 ];
 
 /** 旧アバターIDの移行: f** はタイプB、それ以外（m** / mon**）はタイプA。
@@ -115,28 +42,12 @@ export function avatarById(id: string | null | undefined): AvatarDef | null {
 
 export function avatarExpressionSrc(
   id: string | null | undefined,
-  expr: HeroExpression,
+  _expr: HeroExpression,
 ): string | null {
-  return avatarById(id)?.expressions[expr] ?? null;
+  return avatarById(id)?.src ?? null;
 }
 
-/** ストーリー台詞から主人公の表情・ポーズを選ぶ。 */
-export function heroExpressionForText(text: string): HeroExpression {
-  if (/カードを|掲げ|召喚|ガチャ/.test(text)) return "card";
-  if (/行くぞ|行こう|守る|終わらせ|通さない|任せろ|覚悟|信じる|引くつもり|止めるまで|決着/.test(text)) return "resolve";
-  if (/戦|構え|来るぞ|危ない|襲われ|囲まれ/.test(text)) return "battle";
-  if (/！？|えっ|なに|何だ|どうして|まさか|カイル！|メリアも！|どうやって/.test(text)) return "surprise";
-  if (/寒い|熱い|滑る|足場|霧|静かすぎ|落ち着かない|平気なのか|本当に/.test(text)) return "troubled";
-  if (/許さ|ふざけ|怒/.test(text)) return "angry";
-  if (/ごめん|悲し|失|もういない|……$/.test(text)) return "sad";
-  if (/ありがとう|よかった|うれし|助かった/.test(text)) return "smile";
-  if (/はは|あは|笑/.test(text)) return "laugh";
-  if (/照|恥ずかし|くっつ/.test(text)) return "shy";
-  if (/だろう|かな|のか|なぜ|結局|何者|幾つ|覚えて/.test(text)) return "think";
-  if (/急|走|追/.test(text)) return "run";
-  if (/眠|あくび|疲れ/.test(text)) return "sleepy";
-  if (/やった|できた|勝/.test(text)) return "jump";
-  if (/大丈夫|任せ|よろしく|ああ。|うん。/.test(text)) return "thumb";
+/** 表情差分なし（nda-hero-ab-v5）。常に通常。 */
+export function heroExpressionForText(_text: string): HeroExpression {
   return "normal";
 }
-
