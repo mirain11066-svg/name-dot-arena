@@ -24,6 +24,7 @@ import { getFpsMode, setFpsMode, type FpsMode } from "./fps"; // nda-fps-setting
 import { LANGUAGES, t, useLanguage } from "./i18n"; // nda-i18n-18-v1
 import type { Card } from "./game";
 import { ensureIllustration } from "./real-art";
+import { unlockWithObtainPopup } from "./obtain-popup"; // nda-gacha-skin-kaihou-v1
 import type { TutorialKind } from "./tutorial";
 
 const FIELDS = actionFields<typeof Actions>();
@@ -237,9 +238,9 @@ function SettingsView({ onTutorial }: { onTutorial: (kind: TutorialKind) => void
         <div className="mt-2 grid grid-cols-3 gap-2" role="radiogroup" aria-label="ガチャスキンを選ぶ">
           {[
             { v: "default", label: "いつものガチャ" },
-            ...((() => { try { return localStorage.getItem("nda-gacha-skin-yumehyou-unlocked") === "1"; } catch { return false; } })() ? [{ v: "yumehyou", label: "夢氷のガチャ" }] : []),
-            ...((() => { try { return localStorage.getItem("nda-gacha-skin-ozora-unlocked") === "1"; } catch { return false; } })() ? [{ v: "ozora", label: "大空のガチャ" }] : []), // nda-gacha-skin-ozora-v1
-            ...((() => { try { return localStorage.getItem("nda-gacha-skin-yuumon-unlocked") === "1"; } catch { return false; } })() ? [{ v: "yuumon", label: "幽紋のガチャ" }] : []), // nda-gacha-skin-yuumon-v1
+            ...((() => { try { return (localStorage.getItem("nda-gacha-skin-yumehyou-unlocked") === "1" || localStorage.getItem("nda-gacha-skin-all-unlocked") === "1"); } catch { return false; } })() ? [{ v: "yumehyou", label: "夢氷のガチャ" }] : []),
+            ...((() => { try { return (localStorage.getItem("nda-gacha-skin-ozora-unlocked") === "1" || localStorage.getItem("nda-gacha-skin-all-unlocked") === "1"); } catch { return false; } })() ? [{ v: "ozora", label: "大空のガチャ" }] : []), // nda-gacha-skin-ozora-v1
+            ...((() => { try { return (localStorage.getItem("nda-gacha-skin-yuumon-unlocked") === "1" || localStorage.getItem("nda-gacha-skin-all-unlocked") === "1"); } catch { return false; } })() ? [{ v: "yuumon", label: "幽紋のガチャ" }] : []), // nda-gacha-skin-yuumon-v1
           ].map((o) => {
             const selected = gachaSkin === o.v;
             return (
@@ -603,6 +604,20 @@ function PasswordView() {
       } catch { /* ignore */ }
       setError(null);
       setMessage("ストーリーが全部解放された！　マップの全ての場所へ行けるよ。");
+      setWord("");
+      return;
+    }
+    // nda-gacha-skin-kaihou-v1 (2027-01-01 未來指示): あいことば
+    // 「ガチャかいほう」で全ガチャスキン（夢氷・大空・幽紋）を解放。
+    // 設定の「ガチャスキン」に全部出て選べる。初めて解放された分だけ
+    // 左ポップアップ。既に全部解放済みでも成功メッセージを出す。
+    if (["ガチャかいほう", "がちゃかいほう", "ガチャ解放"].includes(norm)) {
+      try { window.localStorage.setItem("nda-gacha-skin-all-unlocked", "1"); } catch { /* ignore */ }
+      for (const [skin, label] of [["yumehyou", "夢氷のガチャ"], ["ozora", "大空のガチャ"], ["yuumon", "幽紋のガチャ"]] as const) {
+        unlockWithObtainPopup("gachaSkin", `ガチャスキン「${label}」`, `nda-gacha-skin-${skin}-unlocked`);
+      }
+      setError(null);
+      setMessage("ガチャスキンが全部解放された！　設定の「ガチャスキン」から選べるよ。");
       setWord("");
       return;
     }

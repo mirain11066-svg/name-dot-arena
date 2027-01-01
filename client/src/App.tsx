@@ -101,11 +101,11 @@ import gachaDialYumehyouArt from "./assets/gacha-dial-yumehyou-v1.webp"; // nda-
 import gachaDialOzoraArt from "./assets/gacha-dial-ozora-v1.webp"; // nda-gacha-skin-ozora-v1 スキンに合わせてダイヤルも大空色に
 import gachaDialYuumonArt from "./assets/gacha-dial-yuumon-v1.webp"; // nda-gacha-skin-yuumon-v1 スキンに合わせてダイヤルも幽紋に
 // nda-gacha-skin-dial-v1: 夢氷スキン選択中か（機体・回す時のダイヤル共通判定）
-function gachaSkinYumehyouActive() { try { return localStorage.getItem("nda-gacha-skin-choice") === "yumehyou" && localStorage.getItem("nda-gacha-skin-yumehyou-unlocked") === "1"; } catch { return false; } }
+function gachaSkinYumehyouActive() { try { return localStorage.getItem("nda-gacha-skin-choice") === "yumehyou" && (localStorage.getItem("nda-gacha-skin-yumehyou-unlocked") === "1" || localStorage.getItem("nda-gacha-skin-all-unlocked") === "1"); } catch { return false; } }
 // nda-gacha-skin-ozora-v1: 大空スキン選択中か（機体・回す時のダイヤル共通判定）
-function gachaSkinOzoraActive() { try { return localStorage.getItem("nda-gacha-skin-choice") === "ozora" && localStorage.getItem("nda-gacha-skin-ozora-unlocked") === "1"; } catch { return false; } }
+function gachaSkinOzoraActive() { try { return localStorage.getItem("nda-gacha-skin-choice") === "ozora" && (localStorage.getItem("nda-gacha-skin-ozora-unlocked") === "1" || localStorage.getItem("nda-gacha-skin-all-unlocked") === "1"); } catch { return false; } }
 // nda-gacha-skin-yuumon-v1: 幽紋スキン選択中か
-function gachaSkinYuumonActive() { try { return localStorage.getItem("nda-gacha-skin-choice") === "yuumon" && localStorage.getItem("nda-gacha-skin-yuumon-unlocked") === "1"; } catch { return false; } }
+function gachaSkinYuumonActive() { try { return localStorage.getItem("nda-gacha-skin-choice") === "yuumon" && (localStorage.getItem("nda-gacha-skin-yuumon-unlocked") === "1" || localStorage.getItem("nda-gacha-skin-all-unlocked") === "1"); } catch { return false; } }
 import navCardIcon from "./assets/nav-card-icon.webp";
 import navBattleIcon from "./assets/nav-battle-icon.webp";
 import uiBtnPlate from "./assets/ui-btn-plate.webp";
