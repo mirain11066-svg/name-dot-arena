@@ -21,7 +21,6 @@ type SoundSettings,
 } from "./audio";
 import { CardView } from "./card";
 import { getFpsMode, setFpsMode, type FpsMode } from "./fps"; // nda-fps-setting-v1
-import { CRASH_GUARD_EVENT, isLiteMode, setLiteMode } from "./crash-guard"; // nda-crash-guard-v1
 import { LANGUAGES, t, useLanguage } from "./i18n"; // nda-i18n-18-v1
 import type { Card } from "./game";
 import { ensureIllustration } from "./real-art";
@@ -84,12 +83,6 @@ function SettingsView({ onTutorial }: { onTutorial: (kind: TutorialKind) => void
     getSoundSettings(),
   );
   const [fps, setFps] = useState<FpsMode>(() => getFpsMode());
-  const [lite, setLite] = useState<boolean>(() => isLiteMode()); // nda-crash-guard-v1
-  useEffect(() => {
-    const sync = () => setLite(isLiteMode());
-    window.addEventListener(CRASH_GUARD_EVENT, sync);
-    return () => window.removeEventListener(CRASH_GUARD_EVENT, sync);
-  }, []);
   void onTutorial; // nda-settings-no-tutorial-v1: 設定からチュートリアル削除
   const [homeBg, setHomeBg] = useState(() => { try { return localStorage.getItem("nda-home-bg-choice") ?? "bright"; } catch { return "bright"; } });
   const [homeBgm, setHomeBgm] = useState(() => { try { return localStorage.getItem("nda-home-bgm-choice") ?? "10"; } catch { return "random"; } });
@@ -200,11 +193,7 @@ function SettingsView({ onTutorial }: { onTutorial: (kind: TutorialKind) => void
                 role="radio"
                 aria-checked={selected}
                 aria-label={`FPS ${o.label} ${o.sub}${selected ? "（選択中）" : ""}`}
-                onClick={() => {
-                  // nda-crash-guard-v1: 60/120を選んだらかるいモードも解除
-                  if (o.v > 30 && isLiteMode()) setLite(setLiteMode(false));
-                  setFps(setFpsMode(o.v));
-                }}
+                onClick={() => setFps(setFpsMode(o.v))}
                 className="font-dot min-h-[56px] rounded-xl px-2 py-1.5 active:translate-y-[1px]"
                 style={{
                   background: selected ? o.on : "linear-gradient(180deg,#fffdf4,#e3efff)",
@@ -225,28 +214,6 @@ function SettingsView({ onTutorial }: { onTutorial: (kind: TutorialKind) => void
         </div>
         <p className="mt-2 text-[12px] leading-relaxed text-[#6b4d12]">
           30はスマホの重さ・発熱を抑える軽い設定、60は標準、120は動きがなめらかになる代わりに重くなるよ。この端末に保存されるよ。
-        </p>
-        <h3 className="font-dot mt-4 text-[16px] text-[#7a5200]">かるいモード</h3>
-        <div className="mt-2 grid grid-cols-2 gap-2" role="radiogroup" aria-label="かるいモードを選ぶ">
-          {([{ v: true, label: "ON" }, { v: false, label: "OFF" }] as const).map((o) => {
-            const selected = lite === o.v;
-            return (
-              <button key={o.label} type="button" role="radio" aria-checked={selected}
-                aria-label={`かるいモード ${o.label}${selected ? "（選択中）" : ""}`}
-                onClick={() => setLite(setLiteMode(o.v))}
-                className="font-dot min-h-[48px] rounded-xl px-2 py-1.5 text-[15px] font-black active:translate-y-[1px]"
-                style={{
-                  background: selected ? "linear-gradient(180deg,#9fe8b0,#3ecf5a)" : "linear-gradient(180deg,#fffdf4,#e3efff)",
-                  border: `2.5px solid ${selected ? "#1e7d32" : "#c9b078"}`,
-                  color: selected ? "#1d2c05" : "#7a6a45",
-                }}>
-                {selected ? "● " : ""}{o.label}
-              </button>
-            );
-          })}
-        </div>
-        <p className="mt-2 text-[12px] leading-relaxed text-[#6b4d12]">
-          落ちた後は自動でONになるよ。FPS30相当で、カード絵の先読みも減らすよ。安定したら自動で戻るし、ここでもいつでも戻せるよ。
         </p>
       </section>
       <section

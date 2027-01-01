@@ -6,7 +6,6 @@
 // 非表示タブでは低優先の先読みを止める。仮絵は一切出さない:
 // ここは実物の絵URLだけを先に温める仕組み。
 import { artFallbackUrl } from "./nda-config";
-import { CRASH_GUARD_EVENT, isLiteMode } from "./crash-guard"; // nda-crash-guard-v1
 
 // 0=いま見えている / 1=次ページ・デッキ / 2=その先 / 3=所持分を裏で
 export type ArtPriority = 0 | 1 | 2 | 3;
@@ -22,10 +21,16 @@ const waiters = new Map<string, Set<() => void>>();
 let seq = 0;
 let idleTimer: number | null = null;
 
-// nda-crash-guard-v1: かるいモードではデコード保持と待ち行列を
-// さらに絞り、低優先 (2以上) の先読み自体を止める。
-function maxDecoded(): number { return isLiteMode() ? 8 : 24; }
-function maxQueue(): number { return isLiteMode() ? 60 : 160; }
+// nda-no-lite-mode-v1 (2027-01-02 未來指示「軽いモードで起動
+// しないように。撤廃。何やってもすぐ落ちる」): かるいモードは
+// 撤廃し、代わりに常時上限でメモリ圧を抑える。iOS Safariは
+// デコード済み画像の保持がタブ落ちの主因になりやすいので、
+// デコード保持は24→6、待ち行列は160→36に常時絞る。表示分
+// (優先度0/1) は止めない。見た目とFPS設定は変えない。
+const MAX_DECODED = 6;
+const MAX_QUEUE = 36;
+function maxDecoded(): number { return MAX_DECODED; }
+function maxQueue(): number { return MAX_QUEUE; }
 
 function connectionInfo(): { saveData: boolean; slow: boolean } {
   try {
@@ -42,12 +47,9 @@ function connectionInfo(): { saveData: boolean; slow: boolean } {
 }
 
 function concurrency(): number {
-  if (isLiteMode()) return 2;
-  const { saveData, slow } = connectionInfo();
-  if (saveData || slow) return 2;
-  const mem = (navigator as Navigator & { deviceMemory?: number }).deviceMemory;
-  if (typeof mem === "number" && mem <= 2) return 3;
-  return 4;
+  // nda-no-lite-mode-v1: 同時先読みは常時2本まで (旧4本)。
+  // デコードが同時に走る数を抑えてメモリの山を作らない。
+  return 2;
 }
 
 export function isCardArtReady(src: string): boolean {
@@ -63,7 +65,14 @@ export function resolvedCardArtSrc(src: string): string {
 export function markCardArtReady(src: string, actualSrc?: string): void {
   if (!src) return;
   const wasReady = readySrc.has(src);
+  // nda-no-lite-mode-v1: ready印も無上限に溜めない (古い順に落とす)。
+  readySrc.delete(src);
   readySrc.set(src, actualSrc || src);
+  while (readySrc.size > 160) {
+    const oldest = readySrc.keys().next().value as string | undefined;
+    if (!oldest) break;
+    readySrc.delete(oldest);
+  }
   if (!wasReady) {
     const set = waiters.get(src);
     if (set) {
@@ -122,14 +131,14 @@ function pump(): void {
   if (typeof window === "undefined") return;
   const { saveData, slow } = connectionInfo();
   const hidden = typeof document !== "undefined" && document.hidden;
-  // nda-crash-guard-v1: 非表示タブでは新規の先読みを始めない。
+  // nda-no-lite-mode-v1: 非表示タブでは新規の先読みを始めない。
   // 表示に戻った時にvisibilitychangeから再開する。
   if (hidden) return;
   queue.sort((a, b) => a.priority - b.priority || a.seq - b.seq);
   while (loading.size < concurrency() && queue.length > 0) {
     const job = queue[0]!;
     // 低優先は条件が悪い間は始めない（表示分・次ページは止めない）。
-    if (job.priority >= 2 && (hidden || saveData || slow || isLiteMode())) break;
+    if (job.priority >= 2 && (hidden || saveData || slow)) break;
     if (job.priority >= 3 && loading.size >= 2) {
       // 裏読みは同時2本まで。表示分が来たら割り込める余地を残す。
       scheduleIdlePump();
@@ -210,7 +219,10 @@ export function preloadCardArt(
     }
     return;
   }
-  if (isLiteMode() && priority >= 2) return;
+  // nda-no-lite-mode-v1: 裏読み (優先度3=所持分をまとめて温める)
+  // は常時しない。表示・次ページ・その先 (0/1/2) だけ先読みし、
+  // 落ちる原因のデコード churn を止める。
+  if (priority >= 3) return;
   if (queue.length >= maxQueue() && priority >= 2) return;
   const job: Job = { src, priority, seq: seq++ };
   queue.push(job);
@@ -232,7 +244,7 @@ if (typeof document !== "undefined") {
   document.documentElement.dataset.ndaArtPreload = "nda-card-art-preload-v1";
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) {
-      // nda-crash-guard-v1: 非表示になったら待機タイマーも止める。
+      // nda-no-lite-mode-v1: 非表示になったら待機タイマーも止める。
       if (idleTimer != null) {
         const cic = (window as Window & { cancelIdleCallback?: (id: number) => void }).cancelIdleCallback;
         if (cic) cic(idleTimer);
@@ -243,20 +255,18 @@ if (typeof document !== "undefined") {
       pump();
     }
   });
-  // nda-crash-guard-v1: かるいモードに入ったら保持中のデコードと
-  // 低優先の待ちをその場で落としてメモリを空ける。
-  window.addEventListener(CRASH_GUARD_EVENT, () => {
-    if (!isLiteMode()) { pump(); return; }
-    while (decodedCache.size > maxDecoded()) {
-      const oldest = decodedCache.keys().next().value as string | undefined;
-      if (!oldest) break;
-      decodedCache.delete(oldest);
-    }
-    for (let i = queue.length - 1; i >= 0; i--) {
-      if (queue[i]!.priority >= 2) {
-        queued.delete(queue[i]!.src);
-        queue.splice(i, 1);
-      }
-    }
-  });
+  // nda-no-lite-mode-v1: 非表示タブではアニメーションも止める
+  // (旧クラッシュガードのこの部分だけ常時対策として残す。
+  // かるいモードのぼかし停止は撤廃し、見た目は変えない)。
+  try {
+    const style = document.createElement("style");
+    style.id = "nda-tab-hidden-style";
+    style.textContent =
+      'html[data-nda-tab-hidden="1"] *,html[data-nda-tab-hidden="1"] *::before,html[data-nda-tab-hidden="1"] *::after{animation-play-state:paused !important}';
+    document.head.appendChild(style);
+    document.documentElement.dataset.ndaTabHidden = document.hidden ? "1" : "0";
+    document.addEventListener("visibilitychange", () => {
+      document.documentElement.dataset.ndaTabHidden = document.hidden ? "1" : "0";
+    });
+  } catch { /* ignore */ }
 }

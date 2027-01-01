@@ -6,7 +6,6 @@ import "./iframe-boot"; // nda-iframe-boot-v3: Appより先にStorageを安全�
 // nda-iframe-boot-v5: App(重いchunk)は後読み。先にタイトル起動画面を出す
 import { installArtFallback } from "./nda-config";
 import { applyFpsMode } from "./fps"; // nda-fps-setting-v1
-import { installCrashGuard } from "./crash-guard"; // nda-crash-guard-v1
 import { installI18nDom } from "./i18n"; // nda-i18n-major-v2 nda-lang-after-title-v1
 import "./theme.css";
 import "./kourin-dopa.css";
@@ -18,7 +17,15 @@ import faceChuriaHappy from "./assets/story-face-churia-happy.webp"; // nda-upda
 // retry once from the GitHub-raw mirror; inert inside Muse.
 // nda-fresh-isolated-v1: ?fresh=1 は iframe-boot で別保存領域
 installArtFallback();
-installCrashGuard(); // nda-crash-guard-v1: 前回異常終了ならかるいモードで起動
+// nda-no-lite-mode-v1 (2027-01-02 未來指示): かるいモードは撤廃。
+// 旧クラッシュガードの保存印だけ消して、自動で軽い起動に
+// ならないようにする。処理落ち対策は art-preload.ts の常時上限
+// (同時先読み・デコード保持・待ち行列) と非表示タブ停止で行う。
+try {
+  window.localStorage.removeItem("nda-crash-guard-lite-v1");
+  window.localStorage.removeItem("nda-crash-guard-alive-v1");
+  window.sessionStorage.removeItem("nda-crash-guard-alive-v1");
+} catch { /* storage unavailable */ }
 applyFpsMode(); // nda-fps-setting-v1: 保存済みFPS設定を起動時に反映
 installI18nDom(); // nda-i18n-major-v2: 主要画面の直書きUI文言を辞書で置換
 

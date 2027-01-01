@@ -3,7 +3,6 @@
 //  30 = 軽い（装飾アニメ・影を止め、HP数字更新も間引く）
 //  60 = 標準（スマホ軽量化v4）
 // 120 = なめらか（スマホでも動きを戻す。高負荷・発熱注意）
-import { CRASH_GUARD_EVENT, isLiteMode } from "./crash-guard"; // nda-crash-guard-v1
 
 export type FpsMode = 30 | 60 | 120;
 const KEY = "nda-fps-mode-v1";
@@ -16,21 +15,17 @@ export function getFpsMode(): FpsMode {
   return 60;
 }
 
-// nda-crash-guard-v1: かるいモード中は保存済み設定を書き換えず
-// 実効だけ30に落とす。解除されれば保存済み設定へそのまま戻る。
+// nda-no-lite-mode-v1: かるいモード撤廃。実効FPSは常に保存済み
+// 設定そのまま (自動で30に落とさない)。
 export function getEffectiveFpsMode(): FpsMode {
-  return isLiteMode() ? 30 : getFpsMode();
+  return getFpsMode();
 }
 
 export function applyFpsMode(mode: FpsMode = getFpsMode()): FpsMode {
   try {
-    document.documentElement.dataset.ndaFps = String(isLiteMode() ? 30 : mode);
+    document.documentElement.dataset.ndaFps = String(mode);
   } catch { /* no document */ }
   return mode;
-}
-
-if (typeof window !== "undefined") {
-  window.addEventListener(CRASH_GUARD_EVENT, () => applyFpsMode());
 }
 
 export function setFpsMode(mode: FpsMode): FpsMode {

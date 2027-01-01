@@ -9237,8 +9237,9 @@ export function App() {
         ...byNew.filter((c) => c.classId === "item"),
       ];
       const srcs = ordered.map((c) => cardArtSrc(c)).filter(Boolean) as string[];
-      preloadCardArts(srcs.slice(0, 27), 2);
-      preloadCardArts(srcs.slice(27, 90), 3);
+      // nda-no-lite-mode-v1: 起動直後の裏温めは18枚まで。
+      // 所持分90枚のデコード churn が落ちる原因になりやすい。
+      preloadCardArts(srcs.slice(0, 18), 2);
     }, 900);
     return () => window.clearTimeout(timer);
   }, [cards, storedArt]);
