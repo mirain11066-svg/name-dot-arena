@@ -167,3 +167,58 @@ html[data-nda-fps="30"] .battle-arena .battle-card-bob {
     animation: none !important;
   }
 }
+
+/* nda-3d-perf-v1 (2027-01-02 未來指示「スマホ版、3D関連の
+   ときの処理落ちえぐい。軽量化ではなく処理落ち対策工夫」):
+   見た目・厚み・裏面・回転は落とさない。詰まりの主因は
+   6枚常時 preserve-3d の待機傾きが毎フレーム巨大な面
+   (filter/影入り) を再描画すること。対策は合成側だけ:
+   1) 待機傾きは steps 化し再描画回数だけ落とす (ドット絵
+      らしいカクカクは元々の上下動と同じ作法)。
+   2) will-change は登場回転中だけに限定し、常時は外す。
+   3) contain でカード内の再描画を外へ波及させない。
+   4) backface-visibility で裏向きの面を描かせない。
+   5) スマホでは面内の filter を外し transform のみに寄せる
+      (色・形はそのまま、drop-shadow の毎フレーム再計算だけ
+      消す)。衝撃波のぼかし影もスマホでは外す。 */
+.battle-arena .fighter-slot,
+.battle-arena .fighter-card-box,
+.battle-arena .nda-battle-card-3d {
+  contain: layout style;
+}
+.battle-arena .nda-battle-card-3d {
+  isolation: isolate;
+}
+.battle-arena .nda-battle-card-3d > div {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+/* 紙層は厚みの断面なので裏返っても残すが、描画は閉じ込める */
+.battle-arena .nda-battle-card-3d > div[aria-hidden="true"]:not(:last-child) {
+  backface-visibility: visible;
+  -webkit-backface-visibility: visible;
+  contain: size layout paint style;
+}
+.battle-arena .fighter-card-box[style*="entrance-in"],
+.battle-arena .battle-card-bob.attack-lunge {
+  will-change: transform;
+}
+@media (pointer: coarse), (max-width: 900px) {
+  .battle-arena .battle-card-bob:not(.attack-lunge):not(.battle-card-bob--still) {
+    animation-timing-function: steps(18, end) !important;
+    will-change: auto !important;
+  }
+  .battle-arena .fighter-card-box:not([style*="entrance-in"]) {
+    will-change: auto !important;
+  }
+  .battle-arena .nda-battle-card-3d * {
+    filter: none !important;
+  }
+  .battle-arena .fighter-slot.nda-battle-start-hit::before {
+    box-shadow: 0 0 0 3px rgba(0,0,0,.55);
+  }
+  .nda-card-3d-sway {
+    animation-timing-function: steps(24, end);
+    will-change: auto;
+  }
+}
