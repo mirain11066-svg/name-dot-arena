@@ -22137,3 +22137,18 @@ html[data-nda-fps="30"] .nda-eject-slash,html[data-nda-fps="30"] .nda-eject-star
   color: #fff !important; font-size: 15px; font-weight: 900; line-height: 1.4;
   text-shadow: 2px 2px 0 rgba(60, 8, 4, .9);
 }
+
+/* nda-vs-readable-v1 (2027-01-02 未來指摘): VSが見えにくい・
+   ギザギザ帯がAIすぎる・タイプBが帯で見切れる。
+   原因はドパv3の .nda-vs-mark filter上書きで黒フチが消え、
+   電撃帯124px+上下疑似要素で184px級の滑らかな帯になっていたこと。
+   帯は細い電撃線へ、VSは黒フチ復活で最前面へ大きく、
+   自分側アバターは少し下げて頭が帯の下に来るようにする。末尾固定。 */
+.nda-vs-intro .nda-vs-bolt{height:34px;z-index:1;background:linear-gradient(180deg,#fff 0 38%,#bae6fd 39% 62%,#0284c7 63% 100%);clip-path:polygon(0 42%,6% 42%,9% 8%,13% 58%,17% 58%,20% 16%,24% 66%,28% 66%,31% 22%,35% 72%,39% 72%,42% 26%,46% 78%,50% 78%,53% 30%,57% 72%,61% 72%,64% 22%,68% 66%,72% 66%,75% 16%,79% 58%,83% 58%,86% 8%,90% 42%,100% 42%,100% 58%,90% 58%,86% 92%,82% 42%,78% 42%,75% 84%,71% 34%,67% 34%,64% 78%,60% 28%,56% 28%,53% 70%,49% 22%,45% 22%,42% 74%,38% 28%,34% 28%,31% 78%,27% 34%,23% 34%,20% 84%,16% 42%,12% 42%,9% 92%,5% 58%,0 58%);filter:drop-shadow(0 0 6px #fde047) drop-shadow(0 0 14px rgba(56,189,248,.9));animation:nda-vs-bolt-thin .14s steps(2) infinite}
+.nda-vs-intro .nda-vs-bolt::before,.nda-vs-intro .nda-vs-bolt::after{height:10px;background:#e0f2fe;filter:drop-shadow(0 0 5px #7dd3fc)}
+.nda-vs-intro .nda-vs-bolt::before{top:-16px;opacity:.8}
+.nda-vs-intro .nda-vs-bolt::after{bottom:-16px;opacity:.65}
+@keyframes nda-vs-bolt-thin{0%{opacity:1;transform:translateY(-50%) scaleY(1)}50%{opacity:.75;transform:translateY(-54%) scaleY(.8)}100%{opacity:1;transform:translateY(-46%) scaleY(1.15)}}
+.nda-vs-intro .nda-vs-mark{z-index:7;font-size:clamp(124px,36vmin,320px);filter:drop-shadow(4px 0 0 #000) drop-shadow(-4px 0 0 #000) drop-shadow(0 4px 0 #000) drop-shadow(0 -4px 0 #000) drop-shadow(7px 8px 0 rgba(0,0,0,.85)) drop-shadow(0 0 30px rgba(255,190,0,.95))}
+.nda-vs-intro .nda-vs-side--me img{top:29%;height:min(calc(var(--app-h,100dvh)*.39),460px);z-index:2}
+@media (prefers-reduced-motion:reduce){.nda-vs-intro .nda-vs-bolt{animation-duration:.01s}}
