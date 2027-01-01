@@ -22,6 +22,7 @@ const PaintView = lazy(() => viewModule("paint", import("./paint"), "PaintView")
 const TradeView = lazy(() => viewModule("trade", import("./trade"), "TradeView")); // nda-trade-v1 後読み
 import { getPaintArt, loadPaintCache } from "./paint-store"; // nda-paint-v1
 import { grantRental200, isRentalCard, loadRentalCards, rentalGranted } from "./rental-cards"; // nda-rental-200-v1
+import { OBTAIN_KIND_LABEL, unlockWithObtainPopup, type ObtainKind } from "./obtain-popup"; // nda-obtain-popup-v1
 import mycolleEntryArt from "./assets/mycolle-bg-castle.webp"; // nda-mycolle-entry-topright-v1
 import { InstallGuide, shouldShowInstallGuide } from "./install-guide";
 import { getFpsMode, setFpsMode, shouldShowPerfGuide, markPerfGuideSeen, type FpsMode } from "./fps"; // nda-perf-guide-v1
@@ -82,7 +83,7 @@ import moonlightHillBg from "./assets/home-bg-moonlight-hill-v1.webp"; // nda-ho
 import hailinkBgArt from "./assets/hailink-art-v1.webp"; // nda-hailink-bgm-bg-v1 SPカード「ハイリンク」入手で解放されるホーム背景「ハイリンク」
 import magicGacha2Tier from "./assets/magic-gacha-2tier.webp";
 import gachaSkinYumehyou from "./assets/gacha-skin-yumehyou-v1.webp"; // nda-gacha-skin-yumehyou-v1 宝箱から排出されるガチャスキン「夢氷のガチャ」（排出口・チケット挿入口・ダイヤル位置は現行機と同一）
-import gachaSkinOzora from "./assets/gacha-skin-ozora-v1.webp"; // nda-gacha-skin-ozora-v1 チュートリアルクリアのミッションで入手するガチャスキン「大空のガチャ」（位置は現行機と同一・文字なし）
+import gachaSkinOzora from "./assets/gacha-skin-ozora-v2.webp"; // nda-gacha-skin-ozora-v2 外観も雲の大空に変更（夢氷のように中身だけでなく外枠・柱・パネル・台座まで変更。排出口・チケット挿入口・ダイヤル位置は現行機に合わせて整形済み・文字なし）
 // nda-gacha-tap-instant-v1: 候補1「重いガチャ機」の0.1〜0.5秒切り抜きMP3
 import gachaHeavyTapSe from "./assets/gacha-heavy-tap.mp3";
 // nda-stock-ui-se-v1: 株UI（上部リソースバー）押下音、候補5「ポップ＋キラッ」
@@ -1590,6 +1591,26 @@ function SummonView({
   const [preview, setPreview] = useState(false);
   const [, setShowDetail] = useState(false);
   const [summonKind, setSummonKind] = useState<"monster" | "item">("monster");
+  // nda-orica-contest-v1: オリカコンテスト土台（ガチャ画面右のドット矢印→滑らかにタブが変わり大きいUI、タップで自分のカードを提出）
+  const [contestOpen, setContestOpen] = useState(false);
+  const [contestPicking, setContestPicking] = useState(false);
+  const [contestEntry, setContestEntry] = useState<{ id: number; name: string; rarity: string; at: number } | null>(() => {
+    try { const raw = localStorage.getItem("nda-orica-contest-entry-v1"); return raw ? JSON.parse(raw) : null; } catch { return null; }
+  });
+  const [contestMsg, setContestMsg] = useState<string | null>(null);
+  const contestCard = contestEntry ? cards.find((c) => c.id === contestEntry.id) ?? null : null;
+  function submitContestCard(card: Card) {
+    const entry = { id: card.id, name: card.name, rarity: card.rarity, at: Date.now() };
+    try { localStorage.setItem("nda-orica-contest-entry-v1", JSON.stringify(entry)); } catch { /* 保存できなくても画面上は提出扱い */ }
+    setContestEntry(entry);
+    setContestPicking(false);
+    setContestMsg(`「${card.name}」を提出した！`);
+  }
+  function withdrawContestCard() {
+    try { localStorage.removeItem("nda-orica-contest-entry-v1"); } catch { /* noop */ }
+    setContestEntry(null);
+    setContestMsg("提出を取り消した");
+  }
   const [summonChoices, setSummonChoices] = useState<{
     name: string;
     candidates: { name: string; work: string; ownedByOther?: boolean }[];
@@ -2643,7 +2664,7 @@ function SummonView({
       // nda-takada-title-v1: 初入手で称号「神を召喚せし者」と
       // ホームBGM「てーん」を入手（設定で選べるようになる）
       if (isTakadaCard(summoned.card) && !summoned.alreadyOwned) {
-        try { localStorage.setItem("nda-takada-bgm-unlocked", "1"); } catch { /* ignore */ }
+        unlockWithObtainPopup("homeBgm", "ホームBGM「てーん」", "nda-takada-bgm-unlocked"); // nda-obtain-popup-v1
         void api.setPlayerTitle({ titleId: "takada-god" }).catch(() => undefined);
       }
       // nda-yaju-inmu-v1: 野獣先輩が出たらINMU KING再生。
@@ -2651,7 +2672,7 @@ function SummonView({
       // 称号「淫夢厨」を付ける。
       if (isYajuCard(summoned.card) && !isYajuThemePlaying()) playYajuTheme();
       if (isYajuCard(summoned.card)) {
-        try { localStorage.setItem("nda-yaju-bgm-unlocked", "1"); } catch { /* ignore */ }
+        unlockWithObtainPopup("homeBgm", "ホームBGM「INMU KING」", "nda-yaju-bgm-unlocked"); // nda-obtain-popup-v1
         if (!summoned.alreadyOwned) void api.setPlayerTitle({ titleId: "yaju-inmu" }).catch(() => undefined);
       }
       // nda-futonchan-theme-v1: 布団ちゃんが出たらBGM再生。
@@ -2660,14 +2681,14 @@ function SummonView({
       // 「ヒウンシティ」をゲットしたらホームBGMとホーム背景
       // 「ヒウンシティ」を解放（既存所持者の再入手でも解放）。
       if (summoned.card.name.replace(/[\u3041-\u3096]/g, (c) => String.fromCharCode(c.charCodeAt(0) + 0x60)).includes("ヒウンシティ")) {
-        try { localStorage.setItem("nda-hiun-city-bgm-unlocked", "1"); } catch { /* ignore */ }
-        try { localStorage.setItem("nda-hiun-city-bg-unlocked", "1"); } catch { /* ignore */ }
+        unlockWithObtainPopup("homeBgm", "ホームBGM「ヒウンシティ」", "nda-hiun-city-bgm-unlocked"); // nda-obtain-popup-v1
+        unlockWithObtainPopup("homeBg", "ホーム背景「ヒウンシティ」", "nda-hiun-city-bg-unlocked"); // nda-obtain-popup-v1
       }
       // nda-hailink-bgm-bg-v1: SPカード「ハイリンク」をゲットしたら
       // ホームBGMとホーム背景「ハイリンク」を解放（再入手でも解放）。
       if (summoned.card.name.replace(/[\u3041-\u3096]/g, (c) => String.fromCharCode(c.charCodeAt(0) + 0x60)).includes("ハイリンク")) {
-        try { localStorage.setItem("nda-hailink-bgm-unlocked", "1"); } catch { /* ignore */ }
-        try { localStorage.setItem("nda-hailink-bg-unlocked", "1"); } catch { /* ignore */ }
+        unlockWithObtainPopup("homeBgm", "ホームBGM「ハイリンク」", "nda-hailink-bgm-unlocked"); // nda-obtain-popup-v1
+        unlockWithObtainPopup("homeBg", "ホーム背景「ハイリンク」", "nda-hailink-bg-unlocked"); // nda-obtain-popup-v1
       }
     }
     if (phase === "idle") sePlayedForRef.current = null;
@@ -2927,6 +2948,73 @@ function SummonView({
 
   return (
     <div className="summon-screen summon-screen--gacha-only relative">
+      {/* nda-orica-contest-v1: 右のゲーム風ドット矢印。押すとタブが滑らかに変わりオリカコンテストの大きいUIが出る */}
+      <button
+        type="button"
+        className={`orica-contest-arrow${contestOpen ? " orica-contest-arrow--open" : ""}`}
+        aria-label={contestOpen ? "オリカコンテストを閉じてガチャに戻る" : "オリカコンテストを開く"}
+        aria-expanded={contestOpen}
+        data-nda-orica-contest="arrow-v1"
+        onClick={() => { setContestOpen((v) => !v); setContestPicking(false); }}
+      >
+        <span className="orica-contest-arrow-dots" aria-hidden="true">
+          {["#....", "##...", "###..", "####.", "#####", "####.", "###..", "##...", "#...."].map((row, y) =>
+            row.split("").map((ch, x) => (
+              <i key={`${x}-${y}`} className={ch === "#" ? "on" : ""} />
+            )),
+          )}
+        </span>
+      </button>
+      <section
+        className={`orica-contest-panel${contestOpen ? " orica-contest-panel--open" : ""}`}
+        aria-hidden={!contestOpen}
+        aria-label="オリカコンテスト"
+        data-nda-orica-contest="panel-v1"
+      >
+        <div className="orica-contest-head">
+          <h2 className="font-dot">オリカコンテスト</h2>
+          <span className="font-dot orica-contest-badge">受付中</span>
+        </div>
+        {contestMsg && <p className="font-dot orica-contest-msg" role="status">{contestMsg}</p>}
+        {!contestPicking && (
+          <>
+            <div className="orica-contest-entry">
+              {contestCard ? (
+                <>
+                  <div className="orica-contest-entry-card"><CardTile fighter={contestCard} /></div>
+                  <p className="font-dot orica-contest-entry-name">提出中「{contestCard.name}」</p>
+                </>
+              ) : contestEntry ? (
+                <p className="font-dot orica-contest-empty">提出中「{contestEntry.name}」</p>
+              ) : (
+                <p className="font-dot orica-contest-empty">まだ提出してない</p>
+              )}
+            </div>
+            <button type="button" className="font-dot orica-contest-submit" onClick={() => { setContestPicking(true); setContestMsg(null); }}>
+              {contestEntry ? "提出カードを変える" : "自分のカードを提出する"}
+            </button>
+            {contestEntry && (
+              <button type="button" className="font-dot orica-contest-withdraw" onClick={withdrawContestCard}>提出を取り消す</button>
+            )}
+          </>
+        )}
+        {contestPicking && (
+          <>
+            <p className="font-dot orica-contest-pick-label">提出するカードをタップ</p>
+            <div className="orica-contest-grid">
+              {cards.filter((c) => c.classId !== "item").map((c) => (
+                <button key={c.id} type="button" className="orica-contest-pick" aria-label={`${c.name}をオリカコンテストに提出する`} onClick={() => submitContestCard(c)}>
+                  <CardTile fighter={c} artPriority="low" />
+                </button>
+              ))}
+              {cards.filter((c) => c.classId !== "item").length === 0 && (
+                <p className="font-dot orica-contest-empty">提出できるカードがない</p>
+              )}
+            </div>
+            <button type="button" className="font-dot orica-contest-withdraw" onClick={() => setContestPicking(false)}>やめる</button>
+          </>
+        )}
+      </section>
       {/* nda-gacha-generating-lock-v1: 生成中はキャンセル以外
           触っても反応しない透明の全画面ブロッカー。 */}
       {(phase === "charge" || phase === "materialize") && (
@@ -3118,7 +3206,7 @@ function SummonView({
               ticket on a tier to pull that gacha. The QR
               reader is a switch on the machine itself. */}
           <div ref={machineArtRef} className={`gacha-2tier gacha-2tier--art gacha-2tier--tap-heavy${phase !== "idle" ? " gacha-2tier--busy" : ""}`} data-sfx="nda-gacha-tap-instant-v1" onPointerDown={tapGachaMachine}>
-            <img src={gachaSkinOzoraActive() ? gachaSkinOzora : gachaSkinYumehyouActive() ? gachaSkinYumehyou : magicGacha2Tier} alt="魔法のカードガチャ" className="gacha-machine-art" draggable={false} data-nda-gacha-skin="ozora-v1" />
+            <img src={gachaSkinOzoraActive() ? gachaSkinOzora : gachaSkinYumehyouActive() ? gachaSkinYumehyou : magicGacha2Tier} alt="魔法のカードガチャ" className="gacha-machine-art" draggable={false} data-nda-gacha-skin="ozora-v2" />
             <div
               ref={tierMonsterRef}
               className={`gacha-dropzone gacha-dropzone--monster${ticketDrag.target === "monster" ? " gacha-dropzone--drop" : ""}`}
@@ -8926,8 +9014,8 @@ export function App() {
   // 入手や既存所持でもホームBGM・背景「ハイリンク」を解放する。
   useEffect(() => {
     if (cards.some((c) => c.name.replace(/[\u3041-\u3096]/g, (ch) => String.fromCharCode(ch.charCodeAt(0) + 0x60)).includes("ハイリンク"))) {
-      try { localStorage.setItem("nda-hailink-bgm-unlocked", "1"); } catch { /* ignore */ }
-      try { localStorage.setItem("nda-hailink-bg-unlocked", "1"); } catch { /* ignore */ }
+      unlockWithObtainPopup("homeBgm", "ホームBGM「ハイリンク」", "nda-hailink-bgm-unlocked"); // nda-obtain-popup-v1
+      unlockWithObtainPopup("homeBg", "ホーム背景「ハイリンク」", "nda-hailink-bg-unlocked"); // nda-obtain-popup-v1
     }
   }, [cards]);
   // nda-rental-200-v1: チュートリアル終了後にレンタル200枚付与。
@@ -9098,6 +9186,29 @@ export function App() {
     }, 3600);
     return () => window.clearTimeout(t);
   }, [friendFormedPopup]);
+
+  // 入手ポップアップ (nda-obtain-popup-v1, 2027-01-01 未來指示):
+  // ホーム背景・バトルBGM・ホームBGM・ガチャスキン入手でも
+  // 左ポップアップを出す。バトル中はキューに溜めて終わって
+  // から1件ずつ（宝箱入手はリザルト後に見える）。
+  const [obtainQueue, setObtainQueue] = useState<{ kind: ObtainKind; label: string }[]>([]);
+  useEffect(() => {
+    const onObtain = (e: Event) => {
+      const d = (e as CustomEvent<{ kind: ObtainKind; label: string }>).detail;
+      if (!d?.kind || !d?.label) return;
+      setObtainQueue((q) => (q.some((x) => x.kind === d.kind && x.label === d.label) ? q : [...q, d]));
+    };
+    window.addEventListener("nda-obtain-popup", onObtain);
+    return () => window.removeEventListener("nda-obtain-popup", onObtain);
+  }, []);
+  const obtainPopup = !battleActive && !friendReqPopup && !friendFormedPopup && !challengePopup ? obtainQueue[0] ?? null : null;
+  useEffect(() => {
+    if (!obtainPopup) return;
+    const t = window.setTimeout(() => {
+      setObtainQueue((q) => q.filter((x) => !(x.kind === obtainPopup.kind && x.label === obtainPopup.label)));
+    }, 3600);
+    return () => window.clearTimeout(t);
+  }, [obtainPopup]);
 
   function goDeck() {
     // Deck building has its own dedicated screen now: decks
@@ -9758,6 +9869,17 @@ export function App() {
                 <img src={iconFriend} alt="" aria-hidden="true" draggable={false} className="h-9 w-9 shrink-0 object-contain" />
               )}
               <span>{friendFormedPopup.name}と<br />フレンドになった！</span>
+            </p>
+          </div>
+        </div>
+      )}
+      {obtainPopup && (
+        <div className="nda-obtain-popup-v1 nda-popup-left fixed z-[91]" data-nda-obtain-popup={obtainPopup.kind}>
+          <div role="status" aria-label={`${obtainPopup.label}をゲット`}
+            className="font-dot w-full max-w-md rounded-3xl px-4 py-3">
+            <p className="flex items-center gap-2.5 text-left text-[16px] font-black leading-snug">
+              <img src={obtainPopup.kind === "battleBgm" ? navBattleIcon : obtainPopup.kind === "gachaSkin" ? iconGift : obtainPopup.kind === "homeBg" ? iconStory : iconCrown} alt="" aria-hidden="true" draggable={false} className="h-9 w-9 shrink-0 object-contain" />
+              <span>{OBTAIN_KIND_LABEL[obtainPopup.kind]}ゲットだ！<br />{obtainPopup.label.replace(/^(ホーム背景|バトルBGM|ホームBGM|ガチャスキン)/, "")}</span>
             </p>
           </div>
         </div>
