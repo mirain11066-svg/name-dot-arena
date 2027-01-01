@@ -9,6 +9,10 @@
 // 旧16差分webpは削除し、embedded-art/hero-a-v7.gif.b64 / hero-b-v5.gif.b64 同梱。
 import heroAGif from "./assets/hero-a-v7.gif";
 import heroBGif from "./assets/hero-b-v5.gif";
+import cpuRobotArt from "./assets/cpu-robot.webp"; // nda-cpu-robot-v1 CPUアバターはロボット
+
+/** nda-cpu-robot-v1: CPU対戦相手のアバター（適当なロボット）。 */
+export const CPU_ROBOT_SRC: string = cpuRobotArt;
 
 export type HeroExpression = "normal";
 export const HERO_EXPRESSIONS: { id: HeroExpression; label: string }[] = [

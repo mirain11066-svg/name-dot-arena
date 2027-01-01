@@ -22035,3 +22035,8 @@ html[data-nda-fps="30"] .nda-eject-slash,html[data-nda-fps="30"] .nda-eject-star
 .nda-vs-foe-cards img:nth-child(3){transform:rotate(7deg) translateY(18px);margin-left:-9vw}
 .nda-vs-side--foe>img{right:4%;top:4%;bottom:auto;height:min(calc(var(--app-h,100dvh)*.46),500px)}
 .nda-vs-monsters{right:2%;top:6%;bottom:auto;width:78%;height:min(calc(var(--app-h,100dvh)*.40),440px)}
+/* nda-cpu-robot-v1 (2027-01-01 未來指示): CPUのアバターは
+   適当なロボット。VS上部に大きく、敵カード3枚（右上）は残す。 */
+.nda-vs-side--foe img.nda-vs-cpu-robot{right:auto;left:14%;bottom:auto;top:9%;height:min(calc(var(--app-h,100dvh)*.36),400px);max-width:34%;z-index:1;animation:nda-cpu-robot-bob 1.3s ease-in-out infinite}
+@keyframes nda-cpu-robot-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@media (prefers-reduced-motion:reduce){.nda-vs-side--foe img.nda-vs-cpu-robot{animation:none}}
