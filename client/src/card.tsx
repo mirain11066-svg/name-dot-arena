@@ -1690,7 +1690,7 @@ function CardTileInner({
             </span>
           </span>
           {fighter.classId === "item" ? (
-            <span className="truncate font-bold text-[#f4c92f]" style={{ fontSize: "clamp(7px, 7cqw, 10px)" }}>{itemEffectFor(fighter.name).label}</span>
+            <span className="truncate font-bold text-[#f4c92f]" style={{ fontSize: "clamp(7px, 7cqw, 10px)" }}>{itemEffectFor(fighter.name, fighter.rarity).label}</span>
           ) : (
             <span className="font-black text-white" style={{ fontSize: "clamp(8px, 8.5cqw, 13px)", textShadow: "0 1.5px 0 rgba(0,0,0,0.85), 0 0 7px rgba(125,211,252,0.55)" }}>
               Lv.{tileLv ?? 1}
@@ -8651,7 +8651,7 @@ style={{ writingMode: "vertical-rl", letterSpacing: "0.14em", padding: "12px 7px
   // illustration wears the real generated picture the
   // summon gate stored in artUrl — never a stand-in scene.
   if (fighter.classId === "item") {
-    const fx = itemEffectFor(fighter.name);
+    const fx = itemEffectFor(fighter.name, fighter.rarity);
     const itemArt = paintArt
       ? { src: paintArt, objectPosition: "50% 50%" }
       : (ITEM_ART[fighter.name] ??

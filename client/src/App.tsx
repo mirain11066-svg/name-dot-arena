@@ -1043,8 +1043,8 @@ function SummonCardDetail({ card, meta }: { card: Card; meta?: string }) {
       <div className="detail-panel detail-panel--dqw text-left" aria-label={`${card.name}の詳細`}>
         <div className="dqw-nameplate"><p className="dqw-name"><SkillRubyName name={card.name} cardName /></p></div>
         <p className="dqw-band">効果</p>
-        <p className="dqw-ability-name">{itemEffectFor(card.name).label}</p>
-        <p className="dqw-desc"><StatusText text={itemEffectFor(card.name).desc} /></p>
+        <p className="dqw-ability-name">{itemEffectFor(card.name, card.rarity).label}</p>
+        <p className="dqw-desc"><StatusText text={itemEffectFor(card.name, card.rarity).desc} /></p>
       </div>
     );
   }
@@ -5624,10 +5624,10 @@ function CollectionView({
                 <div className="mt-3">
                   <p className="text-[12px] font-bold text-[#8fa876]">効果</p>
                   <p className="font-dot mt-0.5 text-[15px] font-bold" style={{ color: "#b5e048" }}>
-                    {itemEffectFor(detail.name).label}
+                    {itemEffectFor(detail.name, detail.rarity).label}
                   </p>
                   <p className="mt-0.5 text-[13px] leading-relaxed text-[#e8f2d8]">
-                    <StatusText text={itemEffectFor(detail.name).desc} />
+                    <StatusText text={itemEffectFor(detail.name, detail.rarity).desc} />
                   </p>
                 </div>
               </div>
@@ -6186,10 +6186,10 @@ function DeckView({
                     <div className="mt-3">
                       <p className="text-[12px] font-bold text-[#8fa876]">効果</p>
                       <p className="font-dot mt-0.5 text-[15px] font-bold" style={{ color: "#b5e048" }}>
-                        {itemEffectFor(detail.name).label}
+                        {itemEffectFor(detail.name, detail.rarity).label}
                       </p>
                       <p className="mt-0.5 text-[13px] leading-relaxed text-[#e8f2d8]">
-                        <StatusText text={itemEffectFor(detail.name).desc} />
+                        <StatusText text={itemEffectFor(detail.name, detail.rarity).desc} />
                       </p>
                     </div>
                   </div>

@@ -16612,6 +16612,164 @@ genAdd("magic", "魔法・被ダメ減＋回復", "結界魔法・守護領域",
 genAdd("magic", "魔法・処刑＋ランダム状態", "禁呪・終焉の詠唱", "唱えてはいけない術式", [{ op: "execute", target: "enemyLowest", amount: 35 }, { op: "randomStatus", target: "enemies", chance: 50 }]);
 
 
+// nda-sp-broad-v2: 追加150効果（v1の50と合わせて200）。場所・概念・事象・現象・魔法 各20、攻撃技25、必殺技25
+// 場所 +20
+genAdd("place", "場所・状態回復＋被ダメ減", "雪原の宿場町", "雪に閉ざされた宿場", [{"op": "cleanse", "target": "allies"}, {"op": "guardCut", "target": "allies"}]);
+genAdd("place", "場所・単体大ダメージ200", "砂漠のオアシス", "命をつなぐ水場", [{"op": "damage", "target": "enemyHighest", "amount": 200}]);
+genAdd("place", "場所・全能力＋回復", "火山の麓の村", "熱を分け合う里", [{"op": "stage", "target": "allies", "stat": "all", "delta": 1}, {"op": "heal", "target": "allies", "amount": 80}]);
+genAdd("place", "場所・吸収＋状態回復", "霧深い港町", "霧に包まれた港", [{"op": "drainAllFlat", "target": "enemies", "amount": 90}, {"op": "cleanse", "target": "allies"}]);
+genAdd("place", "場所・CTリセット＋すばやさ", "天空の浮遊島", "空に浮かぶ島", [{"op": "ctReset", "target": "allies"}, {"op": "stage", "target": "allies", "stat": "spd", "delta": 1}]);
+genAdd("place", "場所・打ち消し＋ダメージ", "地下の大空洞", "地の底の大広間", [{"op": "dispel", "target": "enemies"}, {"op": "damage", "target": "enemies", "amount": 95}]);
+genAdd("place", "場所・蘇生＋守り", "桜並木の参道", "花びら舞う道", [{"op": "revive", "target": "allyLowest", "amount": 45}, {"op": "guardSash", "target": "allyLowest"}]);
+genAdd("place", "場所・ランダム状態＋回復", "星降る高原", "星空に近い台地", [{"op": "randomStatus", "target": "enemies", "chance": 70}, {"op": "heal", "target": "allies", "amount": 50}]);
+genAdd("place", "場所・合計ダメージ分配", "深緑の渓谷", "緑に沈む谷", [{"op": "damageSplit", "target": "enemies", "amount": 280}]);
+genAdd("place", "場所・処刑＋回復", "黄金の麦畑", "実り豊かな平原", [{"op": "execute", "target": "enemyLowest", "amount": 25}, {"op": "healPct", "target": "allies", "amount": 15}]);
+genAdd("place", "場所・HP平均化＋全能力", "氷結した大湖", "凍りついた湖面", [{"op": "equalize", "target": "allies"}, {"op": "stage", "target": "allies", "stat": "all", "delta": 1}]);
+genAdd("place", "場所・連撃", "雷鳴の岬", "雷が落ち続ける岬", [{"op": "randomHits", "target": "enemyRandom", "amount": 65, "delta": 5}]);
+genAdd("place", "場所・連鎖ダメージ", "月明かりの砂浜", "月光に光る浜", [{"op": "chainDamage", "target": "enemyLowest", "amount": 185}]);
+genAdd("place", "場所・割合吸収", "古戦場の跡地", "戦いの記憶残る地", [{"op": "drainPct", "target": "enemies", "amount": 10}]);
+genAdd("place", "場所・能力逆転＋ダメージ", "竜の巣窟", "竜が眠る洞", [{"op": "invertStages", "target": "enemies"}, {"op": "damage", "target": "enemies", "amount": 70}]);
+genAdd("place", "場所・場展開＋回復", "妖精の泉", "妖精集う泉", [{"op": "field", "target": "everyone", "field": "reverse", "amount": 3}, {"op": "healPct", "target": "allies", "amount": 12}]);
+genAdd("place", "場所・封印＋CT遅延", "時計塔の広場", "時を告げる塔の下", [{"op": "status", "target": "enemies", "status": "seal", "chance": 60}, {"op": "ctDelay", "target": "enemies", "amount": 1}]);
+genAdd("place", "場所・瀕死ほど強化", "虹のかかる滝壺", "虹を生む滝", [{"op": "stageByMissing", "target": "allies", "stat": "spd"}, {"op": "heal", "target": "allies", "amount": 40}]);
+genAdd("place", "場所・状態回復で強化", "忘れられた王墓", "王が眠る墓所", [{"op": "cleanseStage", "target": "allies", "stat": "atk"}, {"op": "heal", "target": "allies", "amount": 40}]);
+genAdd("place", "場所・弱い敵集中", "辺境の開拓村", "切り開かれた村", [{"op": "damage", "target": "enemyLowest2", "amount": 120}, {"op": "status", "target": "enemyLowest2", "status": "paralysis", "chance": 50}]);
+// 概念 +20
+genAdd("concept", "概念・状態回復＋被ダメ減", "自由という翼", "縛られない概念", [{"op": "cleanse", "target": "allies"}, {"op": "guardCut", "target": "allies"}]);
+genAdd("concept", "概念・単体大ダメージ200", "正義の天秤", "裁く概念", [{"op": "damage", "target": "enemyHighest", "amount": 200}]);
+genAdd("concept", "概念・全能力＋回復", "絶望の淵", "底なしの概念", [{"op": "stage", "target": "allies", "stat": "all", "delta": 1}, {"op": "heal", "target": "allies", "amount": 80}]);
+genAdd("concept", "概念・吸収＋状態回復", "秩序の歯車", "回り続ける概念", [{"op": "drainAllFlat", "target": "enemies", "amount": 90}, {"op": "cleanse", "target": "allies"}]);
+genAdd("concept", "概念・CTリセット＋すばやさ", "運命の糸", "絡み合う概念", [{"op": "ctReset", "target": "allies"}, {"op": "stage", "target": "allies", "stat": "spd", "delta": 1}]);
+genAdd("concept", "概念・打ち消し＋ダメージ", "愛情の温もり", "包む概念", [{"op": "dispel", "target": "enemies"}, {"op": "damage", "target": "enemies", "amount": 95}]);
+genAdd("concept", "概念・蘇生＋守り", "友情の証", "結ばれる概念", [{"op": "revive", "target": "allyLowest", "amount": 45}, {"op": "guardSash", "target": "allyLowest"}]);
+genAdd("concept", "概念・ランダム状態＋回復", "悪意の棘", "刺さる概念", [{"op": "randomStatus", "target": "enemies", "chance": 70}, {"op": "heal", "target": "allies", "amount": 50}]);
+genAdd("concept", "概念・合計ダメージ分配", "孤独という名の部屋", "閉ざされた概念", [{"op": "damageSplit", "target": "enemies", "amount": 280}]);
+genAdd("concept", "概念・処刑＋回復", "誇り高き魂", "折れない概念", [{"op": "execute", "target": "enemyLowest", "amount": 25}, {"op": "healPct", "target": "allies", "amount": 15}]);
+genAdd("concept", "概念・HP平均化＋ぼうぎょ", "後悔の重さ", "背負う概念", [{"op": "equalize", "target": "allies"}, {"op": "stage", "target": "allies", "stat": "def", "delta": 1}, {"op": "heal", "target": "allies", "amount": 30}]);
+genAdd("concept", "概念・連撃", "憧れの背中", "追いかける概念", [{"op": "randomHits", "target": "enemyRandom", "amount": 65, "delta": 5}]);
+genAdd("concept", "概念・連鎖ダメージ", "嫉妬の炎", "燃え上がる概念", [{"op": "chainDamage", "target": "enemyLowest", "amount": 185}]);
+genAdd("concept", "概念・割合吸収", "平穏な日常", "守りたい概念", [{"op": "drainPct", "target": "enemies", "amount": 10}]);
+genAdd("concept", "概念・能力逆転＋ダメージ", "覚悟の証", "決めた概念", [{"op": "invertStages", "target": "enemies"}, {"op": "damage", "target": "enemies", "amount": 70}]);
+genAdd("concept", "概念・場展開＋回復", "約束の重み", "果たす概念", [{"op": "field", "target": "everyone", "field": "reverse", "amount": 3}, {"op": "healPct", "target": "allies", "amount": 12}]);
+genAdd("concept", "概念・封印＋CT遅延", "嘘という名の仮面", "隠す概念", [{"op": "status", "target": "enemies", "status": "seal", "chance": 60}, {"op": "ctDelay", "target": "enemies", "amount": 1}]);
+genAdd("concept", "概念・瀕死ほど強化", "本能の叫び", "抑えられない概念", [{"op": "stageByMissing", "target": "allies", "stat": "spd"}, {"op": "heal", "target": "allies", "amount": 40}]);
+genAdd("concept", "概念・状態回復で強化", "理性という名の檻", "抑える概念", [{"op": "cleanseStage", "target": "allies", "stat": "atk"}, {"op": "heal", "target": "allies", "amount": 40}]);
+genAdd("concept", "概念・弱い敵集中", "無常という流れ", "移ろう概念", [{"op": "damage", "target": "enemyLowest2", "amount": 120}, {"op": "status", "target": "enemyLowest2", "status": "paralysis", "chance": 50}]);
+// 事象 +20
+genAdd("event", "事象・状態回復＋被ダメ減", "王国の建国祭", "祝われる出来事", [{"op": "cleanse", "target": "allies"}, {"op": "guardCut", "target": "allies"}]);
+genAdd("event", "事象・単体大ダメージ200", "大橋の開通式", "渡り初めの出来事", [{"op": "damage", "target": "enemyHighest", "amount": 200}]);
+genAdd("event", "事象・全能力＋回復", "彗星の接近", "空を騒がす出来事", [{"op": "stage", "target": "allies", "stat": "all", "delta": 1}, {"op": "heal", "target": "allies", "amount": 80}]);
+genAdd("event", "事象・吸収＋状態回復", "宝物の発見", "掘り当てた出来事", [{"op": "drainAllFlat", "target": "enemies", "amount": 90}, {"op": "cleanse", "target": "allies"}]);
+genAdd("event", "事象・CTリセット＋すばやさ", "嵐の上陸", "荒れ狂う出来事", [{"op": "ctReset", "target": "allies"}, {"op": "stage", "target": "allies", "stat": "spd", "delta": 1}]);
+genAdd("event", "事象・打ち消し＋ダメージ", "雪崩の発生", "山が崩れる出来事", [{"op": "dispel", "target": "enemies"}, {"op": "damage", "target": "enemies", "amount": 95}]);
+genAdd("event", "事象・蘇生＋守り", "火山の噴火", "大地が怒る出来事", [{"op": "revive", "target": "allyLowest", "amount": 45}, {"op": "guardSash", "target": "allyLowest"}]);
+genAdd("event", "事象・ランダム状態＋回復", "皆既月食の夜", "月が消える出来事", [{"op": "randomStatus", "target": "enemies", "chance": 70}, {"op": "heal", "target": "allies", "amount": 50}]);
+genAdd("event", "事象・合計ダメージ分配", "大豊作の年", "実りすぎた出来事", [{"op": "damageSplit", "target": "enemies", "amount": 280}]);
+genAdd("event", "事象・処刑＋回復", "疫病の終息", "病が去る出来事", [{"op": "execute", "target": "enemyLowest", "amount": 25}, {"op": "healPct", "target": "allies", "amount": 15}]);
+genAdd("event", "事象・HP平均化＋全能力", "戦争の終結", "平和が戻る出来事", [{"op": "equalize", "target": "allies"}, {"op": "stage", "target": "allies", "stat": "all", "delta": 1}]);
+genAdd("event", "事象・連撃", "英雄の誕生", "語り継がれる出来事", [{"op": "randomHits", "target": "enemyRandom", "amount": 65, "delta": 5}]);
+genAdd("event", "事象・連鎖ダメージ", "魔王の復活", "世界が震える出来事", [{"op": "chainDamage", "target": "enemyLowest", "amount": 185}]);
+genAdd("event", "事象・割合吸収", "神殿の崩壊", "聖地が落ちる出来事", [{"op": "drainPct", "target": "enemies", "amount": 10}]);
+genAdd("event", "事象・能力逆転＋ダメージ", "大洪水の発生", "街が沈む出来事", [{"op": "invertStages", "target": "enemies"}, {"op": "damage", "target": "enemies", "amount": 70}]);
+genAdd("event", "事象・場展開＋回復", "干ばつの夏", "雨が降らない出来事", [{"op": "field", "target": "everyone", "field": "reverse", "amount": 3}, {"op": "healPct", "target": "allies", "amount": 12}]);
+genAdd("event", "事象・封印＋CT遅延", "流星群の夜", "星が降る出来事", [{"op": "status", "target": "enemies", "status": "seal", "chance": 60}, {"op": "ctDelay", "target": "enemies", "amount": 1}]);
+genAdd("event", "事象・瀕死ほど強化", "王位継承の儀", "冠が移る出来事", [{"op": "stageByMissing", "target": "allies", "stat": "spd"}, {"op": "heal", "target": "allies", "amount": 40}]);
+genAdd("event", "事象・状態回復で強化", "反乱の鎮圧", "乱れが収まる出来事", [{"op": "cleanseStage", "target": "allies", "stat": "atk"}, {"op": "heal", "target": "allies", "amount": 40}]);
+genAdd("event", "事象・弱い敵集中", "奇跡の大逆転", "信じられない出来事", [{"op": "damage", "target": "enemyLowest2", "amount": 120}, {"op": "status", "target": "enemyLowest2", "status": "paralysis", "chance": 50}]);
+// 現象 +20
+genAdd("phenomenon", "現象・状態回復＋被ダメ減", "二重の虹", "空にかかる現象", [{"op": "cleanse", "target": "allies"}, {"op": "guardCut", "target": "allies"}]);
+genAdd("phenomenon", "現象・単体大ダメージ200", "夜光雲の輝き", "夜に光る雲", [{"op": "damage", "target": "enemyHighest", "amount": 200}]);
+genAdd("phenomenon", "現象・全能力＋回復", "蜃気楼の城", "幻の城", [{"op": "stage", "target": "allies", "stat": "all", "delta": 1}, {"op": "heal", "target": "allies", "amount": 80}]);
+genAdd("phenomenon", "現象・吸収＋状態回復", "海の発光現象", "光る海面", [{"op": "drainAllFlat", "target": "enemies", "amount": 90}, {"op": "cleanse", "target": "allies"}]);
+genAdd("phenomenon", "現象・CTリセット＋すばやさ", "砂嵐の壁", "砂の壁", [{"op": "ctReset", "target": "allies"}, {"op": "stage", "target": "allies", "stat": "spd", "delta": 1}]);
+genAdd("phenomenon", "現象・打ち消し＋ダメージ", "雹の豪雨", "氷が降る現象", [{"op": "dispel", "target": "enemies"}, {"op": "damage", "target": "enemies", "amount": 95}]);
+genAdd("phenomenon", "現象・蘇生＋守り", "竜巻の発生", "渦巻く風", [{"op": "revive", "target": "allyLowest", "amount": 45}, {"op": "guardSash", "target": "allyLowest"}]);
+genAdd("phenomenon", "現象・ランダム状態＋回復", "地鳴りの響き", "大地の音", [{"op": "randomStatus", "target": "enemies", "chance": 70}, {"op": "heal", "target": "allies", "amount": 50}]);
+genAdd("phenomenon", "現象・合計ダメージ分配", "温泉の噴出", "湯が噴き上がる現象", [{"op": "damageSplit", "target": "enemies", "amount": 280}]);
+genAdd("phenomenon", "現象・処刑＋回復", "間欠泉の噴射", "定期的に噴く湯", [{"op": "execute", "target": "enemyLowest", "amount": 25}, {"op": "healPct", "target": "allies", "amount": 15}]);
+genAdd("phenomenon", "現象・HP平均化＋全能力", "潮の満ち引き", "海が動く現象", [{"op": "equalize", "target": "allies"}, {"op": "stage", "target": "allies", "stat": "all", "delta": 1}]);
+genAdd("phenomenon", "現象・連撃", "磁気嵐の到来", "磁場が乱れる現象", [{"op": "randomHits", "target": "enemyRandom", "amount": 65, "delta": 5}]);
+genAdd("phenomenon", "現象・連鎖ダメージ", "太陽嵐の直撃", "太陽の怒り", [{"op": "chainDamage", "target": "enemyLowest", "amount": 185}]);
+genAdd("phenomenon", "現象・割合吸収", "深海の発光生物", "闇で光る命", [{"op": "drainPct", "target": "enemies", "amount": 10}]);
+genAdd("phenomenon", "現象・能力逆転＋ダメージ", "雪の結晶の舞", "結晶が舞う現象", [{"op": "invertStages", "target": "enemies"}, {"op": "damage", "target": "enemies", "amount": 70}]);
+genAdd("phenomenon", "現象・場展開＋回復", "霧氷の森", "白く凍る森", [{"op": "field", "target": "everyone", "field": "reverse", "amount": 3}, {"op": "healPct", "target": "allies", "amount": 12}]);
+genAdd("phenomenon", "現象・封印＋CT遅延", "火球の飛来", "燃える球", [{"op": "status", "target": "enemies", "status": "seal", "chance": 60}, {"op": "ctDelay", "target": "enemies", "amount": 1}]);
+genAdd("phenomenon", "現象・瀕死ほど強化", "幻日の出現", "太陽が増える現象", [{"op": "stageByMissing", "target": "allies", "stat": "spd"}, {"op": "heal", "target": "allies", "amount": 40}]);
+genAdd("phenomenon", "現象・状態回復で強化", "ブロッケン現象", "影が大きくなる現象", [{"op": "cleanseStage", "target": "allies", "stat": "atk"}, {"op": "heal", "target": "allies", "amount": 40}]);
+genAdd("phenomenon", "現象・弱い敵集中", "赤潮の発生", "海が赤く染まる現象", [{"op": "damage", "target": "enemyLowest2", "amount": 120}, {"op": "status", "target": "enemyLowest2", "status": "paralysis", "chance": 50}]);
+// 魔法 +20
+genAdd("magic", "魔法・状態回復＋被ダメ減", "雷撃魔法・落雷陣", "雷を呼ぶ術式", [{"op": "cleanse", "target": "allies"}, {"op": "guardCut", "target": "allies"}]);
+genAdd("magic", "魔法・単体大ダメージ200", "水流魔法・大渦巻", "水を操る術式", [{"op": "damage", "target": "enemyHighest", "amount": 200}]);
+genAdd("magic", "魔法・全能力＋回復", "大地魔法・岩盤隆起", "地を動かす術式", [{"op": "stage", "target": "allies", "stat": "all", "delta": 1}, {"op": "heal", "target": "allies", "amount": 80}]);
+genAdd("magic", "魔法・吸収＋状態回復", "疾風魔法・真空刃", "風を切る術式", [{"op": "drainAllFlat", "target": "enemies", "amount": 90}, {"op": "cleanse", "target": "allies"}]);
+genAdd("magic", "魔法・CTリセット＋すばやさ", "光魔法・聖光爆裂", "光を放つ術式", [{"op": "ctReset", "target": "allies"}, {"op": "stage", "target": "allies", "stat": "spd", "delta": 1}]);
+genAdd("magic", "魔法・打ち消し＋ダメージ", "闇魔法・影縛り", "影を操る術式", [{"op": "dispel", "target": "enemies"}, {"op": "damage", "target": "enemies", "amount": 95}]);
+genAdd("magic", "魔法・蘇生＋守り", "回復魔法・再生の雨", "命を降らす術式", [{"op": "revive", "target": "allyLowest", "amount": 45}, {"op": "guardSash", "target": "allyLowest"}]);
+genAdd("magic", "魔法・ランダム状態＋回復", "強化魔法・剛力付与", "力を与える術式", [{"op": "randomStatus", "target": "enemies", "chance": 70}, {"op": "heal", "target": "allies", "amount": 50}]);
+genAdd("magic", "魔法・合計ダメージ分配", "弱体魔法・衰弱の霧", "力を奪う術式", [{"op": "damageSplit", "target": "enemies", "amount": 280}]);
+genAdd("magic", "魔法・処刑＋回復", "転移魔法・瞬間移動", "場所を跳ぶ術式", [{"op": "execute", "target": "enemyLowest", "amount": 25}, {"op": "healPct", "target": "allies", "amount": 15}]);
+genAdd("magic", "魔法・HP平均化＋全能力", "召喚魔法・精霊降臨", "精霊を呼ぶ術式", [{"op": "equalize", "target": "allies"}, {"op": "stage", "target": "allies", "stat": "all", "delta": 1}]);
+genAdd("magic", "魔法・連撃", "幻術・夢幻迷宮", "幻を見せる術式", [{"op": "randomHits", "target": "enemyRandom", "amount": 65, "delta": 5}]);
+genAdd("magic", "魔法・連鎖ダメージ", "呪術・衰弱の呪い", "呪いをかける術式", [{"op": "chainDamage", "target": "enemyLowest", "amount": 185}]);
+genAdd("magic", "魔法・割合吸収", "結界魔法・反射障壁", "跳ね返す術式", [{"op": "drainPct", "target": "enemies", "amount": 10}]);
+genAdd("magic", "魔法・能力逆転＋ダメージ", "時間魔法・停滞領域", "時を止める術式", [{"op": "invertStages", "target": "enemies"}, {"op": "damage", "target": "enemies", "amount": 70}]);
+genAdd("magic", "魔法・場展開＋回復", "空間魔法・重力圧壊", "重力を操る術式", [{"op": "field", "target": "everyone", "field": "reverse", "amount": 3}, {"op": "healPct", "target": "allies", "amount": 12}]);
+genAdd("magic", "魔法・封印＋CT遅延", "生命魔法・命の循環", "命を巡らす術式", [{"op": "status", "target": "enemies", "status": "seal", "chance": 60}, {"op": "ctDelay", "target": "enemies", "amount": 1}]);
+genAdd("magic", "魔法・瀕死ほど強化", "死霊魔法・魂狩り", "魂を狩る術式", [{"op": "stageByMissing", "target": "allies", "stat": "spd"}, {"op": "heal", "target": "allies", "amount": 40}]);
+genAdd("magic", "魔法・状態回復で強化", "天候魔法・嵐召喚", "天気を変える術式", [{"op": "cleanseStage", "target": "allies", "stat": "atk"}, {"op": "heal", "target": "allies", "amount": 40}]);
+genAdd("magic", "魔法・弱い敵集中", "究極魔法・世界樹の裁き", "世界を裁く術式", [{"op": "damage", "target": "enemyLowest2", "amount": 120}, {"op": "status", "target": "enemyLowest2", "status": "paralysis", "chance": 50}]);
+// 攻撃技 +25
+genAdd("attack", "攻撃技・全体攻撃50＋状態", "烈火掌", "燃える掌底", [{"op": "damage", "target": "enemies", "amount": 50}, {"op": "status", "target": "enemies", "status": "poison", "chance": 40}]);
+genAdd("attack", "攻撃技・回復＋def上昇", "旋風脚", "風を巻く蹴り", [{"op": "healPct", "target": "allies", "amount": 16}, {"op": "stage", "target": "allies", "stat": "def", "delta": 1}]);
+genAdd("attack", "攻撃技・割合ダメージ＋spd低下", "雷光突き", "雷の突き", [{"op": "damagePct", "target": "enemies", "amount": 12}, {"op": "stage", "target": "enemies", "stat": "spd", "delta": -1}]);
+genAdd("attack", "攻撃技・状態回復＋被ダメ減", "氷結拳", "凍らせる拳", [{"op": "cleanse", "target": "allies"}, {"op": "guardCut", "target": "allies"}]);
+genAdd("attack", "攻撃技・単体大ダメージ200", "地砕き", "大地を砕く一撃", [{"op": "damage", "target": "enemyHighest", "amount": 200}]);
+genAdd("attack", "攻撃技・全能力＋回復", "空破斬", "空を裂く斬撃", [{"op": "stage", "target": "allies", "stat": "all", "delta": 1}, {"op": "heal", "target": "allies", "amount": 80}]);
+genAdd("attack", "攻撃技・吸収＋状態回復", "連打乱舞", "止まらない連打", [{"op": "drainAllFlat", "target": "enemies", "amount": 90}, {"op": "cleanse", "target": "allies"}]);
+genAdd("attack", "攻撃技・CTリセット＋すばやさ", "回転蹴り", "回って蹴る技", [{"op": "ctReset", "target": "allies"}, {"op": "stage", "target": "allies", "stat": "spd", "delta": 1}]);
+genAdd("attack", "攻撃技・打ち消し＋ダメージ", "飛び膝蹴り", "跳んで膝を入れる技", [{"op": "dispel", "target": "enemies"}, {"op": "damage", "target": "enemies", "amount": 95}]);
+genAdd("attack", "攻撃技・蘇生＋守り", "肘打ちの極み", "鋭い肘", [{"op": "revive", "target": "allyLowest", "amount": 45}, {"op": "guardSash", "target": "allyLowest"}]);
+genAdd("attack", "攻撃技・ランダム状態＋回復", "頭突き特攻", "頭から突っ込む技", [{"op": "randomStatus", "target": "enemies", "chance": 70}, {"op": "heal", "target": "allies", "amount": 50}]);
+genAdd("attack", "攻撃技・合計ダメージ分配", "投げ飛ばし", "掴んで投げる技", [{"op": "damageSplit", "target": "enemies", "amount": 280}]);
+genAdd("attack", "攻撃技・処刑＋回復", "関節極め", "関節を極める技", [{"op": "execute", "target": "enemyLowest", "amount": 25}, {"op": "healPct", "target": "allies", "amount": 15}]);
+genAdd("attack", "攻撃技・HP平均化＋全能力", "気功波", "気を放つ波", [{"op": "equalize", "target": "allies"}, {"op": "stage", "target": "allies", "stat": "all", "delta": 1}]);
+genAdd("attack", "攻撃技・連撃", "真空波動", "真空の波動", [{"op": "randomHits", "target": "enemyRandom", "amount": 65, "delta": 5}]);
+genAdd("attack", "攻撃技・連鎖ダメージ", "炎の息吹", "炎を吐く技", [{"op": "chainDamage", "target": "enemyLowest", "amount": 185}]);
+genAdd("attack", "攻撃技・割合吸収", "毒霧噴射", "毒の霧", [{"op": "drainPct", "target": "enemies", "amount": 10}]);
+genAdd("attack", "攻撃技・能力逆転＋ダメージ", "電撃タックル", "電気を纏う突進", [{"op": "invertStages", "target": "enemies"}, {"op": "damage", "target": "enemies", "amount": 70}]);
+genAdd("attack", "攻撃技・場展開＋回復", "岩石落とし", "岩を落とす技", [{"op": "field", "target": "everyone", "field": "reverse", "amount": 3}, {"op": "healPct", "target": "allies", "amount": 12}]);
+genAdd("attack", "攻撃技・封印＋CT遅延", "水流弾", "水の弾丸", [{"op": "status", "target": "enemies", "status": "seal", "chance": 60}, {"op": "ctDelay", "target": "enemies", "amount": 1}]);
+genAdd("attack", "攻撃技・瀕死ほど強化", "影縫い", "影を縫う技", [{"op": "stageByMissing", "target": "allies", "stat": "spd"}, {"op": "heal", "target": "allies", "amount": 40}]);
+genAdd("attack", "攻撃技・状態回復で強化", "光の矢", "光を射る技", [{"op": "cleanseStage", "target": "allies", "stat": "atk"}, {"op": "heal", "target": "allies", "amount": 40}]);
+genAdd("attack", "攻撃技・弱い敵集中", "闇の爪撃", "闇の爪", [{"op": "damage", "target": "enemyLowest2", "amount": 120}, {"op": "status", "target": "enemyLowest2", "status": "paralysis", "chance": 50}]);
+genAdd("attack", "攻撃技・全体蘇生＋守り", "音速拳", "音を超える拳", [{"op": "reviveAll", "target": "allies", "amount": 45}, {"op": "guardCut", "target": "allies"}]);
+genAdd("attack", "攻撃技・能力奪取＋ダメージ", "重力プレス", "重力で潰す技", [{"op": "stealStage", "target": "enemyHighest", "stat": "all"}, {"op": "damage", "target": "enemies", "amount": 110}]);
+// 必殺技 +25
+genAdd("finisher", "必殺技・全体攻撃50＋状態", "最終奥義・天破", "天を破る必殺", [{"op": "damage", "target": "enemies", "amount": 70}, {"op": "status", "target": "enemies", "status": "poison", "chance": 40}]);
+genAdd("finisher", "必殺技・回復＋def上昇", "究極必殺・星砕き", "星を砕く必殺", [{"op": "healPct", "target": "allies", "amount": 16}, {"op": "stage", "target": "allies", "stat": "def", "delta": 1}]);
+genAdd("finisher", "必殺技・割合ダメージ＋spd低下", "秘奥義・龍神降臨", "龍を呼ぶ必殺", [{"op": "damagePct", "target": "enemies", "amount": 12}, {"op": "stage", "target": "enemies", "stat": "spd", "delta": -1}]);
+genAdd("finisher", "必殺技・状態回復＋被ダメ減", "禁断必殺・魂燃焼", "魂を燃やす必殺", [{"op": "cleanse", "target": "allies"}, {"op": "guardCut", "target": "allies"}]);
+genAdd("finisher", "必殺技・単体大ダメージ200", "最終兵器・終焉砲", "終わらせる必殺", [{"op": "damage", "target": "enemyHighest", "amount": 280}]);
+genAdd("finisher", "必殺技・全能力＋回復", "奥義・無限連斬", "終わらない斬撃", [{"op": "stage", "target": "allies", "stat": "all", "delta": 1}, {"op": "heal", "target": "allies", "amount": 80}]);
+genAdd("finisher", "必殺技・吸収＋状態回復", "必殺・天地崩壊", "天地を崩す必殺", [{"op": "drainAllFlat", "target": "enemies", "amount": 125}, {"op": "cleanse", "target": "allies"}]);
+genAdd("finisher", "必殺技・CTリセット＋すばやさ", "極意・一閃", "一瞬で決める必殺", [{"op": "ctReset", "target": "allies"}, {"op": "stage", "target": "allies", "stat": "spd", "delta": 1}]);
+genAdd("finisher", "必殺技・打ち消し＋ダメージ", "大奥義・鳳凰天翔", "鳳凰が舞う必殺", [{"op": "dispel", "target": "enemies"}, {"op": "damage", "target": "enemies", "amount": 133}]);
+genAdd("finisher", "必殺技・蘇生＋守り", "最終決戦兵器", "決戦の必殺", [{"op": "revive", "target": "allyLowest", "amount": 45}, {"op": "guardSash", "target": "allyLowest"}]);
+genAdd("finisher", "必殺技・ランダム状態＋回復", "必殺奥義・時空断裂", "時空を裂く必殺", [{"op": "randomStatus", "target": "enemies", "chance": 70}, {"op": "heal", "target": "allies", "amount": 50}]);
+genAdd("finisher", "必殺技・合計ダメージ分配", "究極奥義・神罰", "神の裁き", [{"op": "damageSplit", "target": "enemies", "amount": 392}]);
+genAdd("finisher", "必殺技・処刑＋回復", "秘技・分身乱舞", "分身の必殺", [{"op": "execute", "target": "enemyLowest", "amount": 25}, {"op": "healPct", "target": "allies", "amount": 15}]);
+genAdd("finisher", "必殺技・HP平均化＋全能力", "最終奥義・絶対零度圏", "凍りつく必殺", [{"op": "equalize", "target": "allies"}, {"op": "stage", "target": "allies", "stat": "all", "delta": 1}]);
+genAdd("finisher", "必殺技・連撃", "必殺・太陽落とし", "太陽を落とす必殺", [{"op": "randomHits", "target": "enemyRandom", "amount": 91, "delta": 5}]);
+genAdd("finisher", "必殺技・連鎖ダメージ", "奥義・月読の裁き", "月が裁く必殺", [{"op": "chainDamage", "target": "enemyLowest", "amount": 259}]);
+genAdd("finisher", "必殺技・割合吸収", "禁技・命の代償", "命と引き換えの必殺", [{"op": "drainPct", "target": "enemies", "amount": 10}]);
+genAdd("finisher", "必殺技・能力逆転＋ダメージ", "最終奥義・世界崩壊", "世界を崩す必殺", [{"op": "invertStages", "target": "enemies"}, {"op": "damage", "target": "enemies", "amount": 98}]);
+genAdd("finisher", "必殺技・場展開＋回復", "必殺技・真・昇龍拳", "昇る龍の拳", [{"op": "field", "target": "everyone", "field": "reverse", "amount": 3}, {"op": "healPct", "target": "allies", "amount": 12}]);
+genAdd("finisher", "必殺技・封印＋CT遅延", "奥義・万雷轟天", "万の雷", [{"op": "status", "target": "enemies", "status": "seal", "chance": 60}, {"op": "ctDelay", "target": "enemies", "amount": 1}]);
+genAdd("finisher", "必殺技・瀕死ほど強化", "秘奥義・氷河世紀", "氷の時代を呼ぶ必殺", [{"op": "stageByMissing", "target": "allies", "stat": "spd"}, {"op": "heal", "target": "allies", "amount": 40}]);
+genAdd("finisher", "必殺技・状態回復で強化", "最終必殺・因果断ち", "因果を断つ必殺", [{"op": "cleanseStage", "target": "allies", "stat": "atk"}, {"op": "heal", "target": "allies", "amount": 40}]);
+genAdd("finisher", "必殺技・弱い敵集中", "究極技・光速連打", "光速の連打", [{"op": "damage", "target": "enemyLowest2", "amount": 168}, {"op": "status", "target": "enemyLowest2", "status": "paralysis", "chance": 50}]);
+genAdd("finisher", "必殺技・全体蘇生＋守り", "大必殺・地獄門開放", "地獄を開く必殺", [{"op": "reviveAll", "target": "allies", "amount": 45}, {"op": "guardCut", "target": "allies"}]);
+genAdd("finisher", "必殺技・能力奪取＋ダメージ", "最終奥義・創世の一撃", "世界を作り直す必殺", [{"op": "stealStage", "target": "enemyHighest", "stat": "all"}, {"op": "damage", "target": "enemies", "amount": 154}]);
 
 export const GEN_ITEM_EFFECTS: ItemEffectDef[] = GEN_ITEM_ENTRIES.map((e) => ({
   kind: "gen",
@@ -16641,6 +16799,8 @@ const GEN_NAME_RULES: [RegExp, string][] = [
   [/事件|災害|革命|停電|崩落|流行|出会い|帰還|暴露|生還|勃発|落下|発生/, "event"],
   [/概念|勇気|希望|絶望|真実|因果|平等|慈愛|欲望|混沌|秩序|永遠|運命|自由|正義|悪意|愛情|友情|絆そのもの/, "concept"],
   [/王都|城塞|都市|街道|遺跡|温泉郷|闘技場|湿地|大聖堂|英霊の丘|死者の谷|泉のほとり|村|町|街|城|塔|神殿|洞窟|森|山|海|湖|川|島|国|大陸|世界|天界|冥界|地獄|天国|楽園|魔界|異世界|故郷|港|駅|学校|病院|図書館|市場|広場|橋|門|宮殿|要塞|砦|迷宮|ダンジョン/, "place"],
+  [/必殺|奥義|最終兵器|究極技|秘奥義|禁技/, "finisher"], // nda-sp-broad-v2
+  [/攻撃技|格闘技|拳法|剣術|掌|蹴り|連打|乱舞|波動|気功|タックル|投げ技|斬撃|打撃|パンチ|キック|スラッシュ/, "attack"], // nda-sp-broad-v2
   // nda-item611-v1 exact-meaning fixes first
   [/充電|充電器|バッテリー/, "ctReset"],
   [/故障|壊れた機械/, "ctDelay"],
@@ -16745,7 +16905,10 @@ const GEN_INTENT_RULES: [RegExp, string, number][] = [
   [/現象|落雷|寒波|オーロラ|蜃気楼|日食|月食|皆既|流星雨|恵みの雨|時空の歪み|重力異常/, "phenomenon", 17],
   [/事件|災害|革命|停電|崩落|疫病の流行|運命の出会い|英雄の帰還|秘密の暴露|奇跡の生還|勃発|隕石の落下/, "event", 17],
   [/概念|勇気|希望|絶望|真実|因果|平等|慈愛|欲望|混沌|秩序|永遠|運命|自由|正義|悪意|愛情|友情/, "concept", 16],
-  [/王都|城塞|都市|街道|遺跡|温泉郷|闘技場|湿地|大聖堂|英霊の丘|死者の谷|村|町|街|城|塔|洞窟|森|山|湖|島|大陸|天界|冥界|地獄|天国|楽園|魔界|異世界|故郷|港|駅|学校|市場|広場|宮殿|要塞|迷宮|ダンジョン/, "place", 15],
+  [/王都|城塞|都市|街道|遺跡|温泉郷|闘技場|湿地|大聖堂|英霊の丘|死者の谷|村|町|街|城|塔|洞窟|森|山|湖|島|大陸|天界|冥界|地獄|天国|楽園|魔界|異世界|故郷|港|駅|学校|市場|広場|宮殿|要塞|迷宮|ダンジョン|雪原|砂漠|高原|渓谷|平原|麦畑|砂浜|岬|滝壺|王墓|宿場町|オアシス|浮遊島|空洞|参道|巣窟|跡地|開拓村|(都|府|県|市|区|郡|郷)$/, "place", 15], // nda-sp-broad-v2 地名語尾
+  // nda-sp-broad-v2: 攻撃技・必殺技（回復・蘇生の明示語より弱く）
+  [/必殺|奥義|最終兵器|究極技|秘奥義|禁技|大技|フィニッシュ|とどめの一撃/, "finisher", 13],
+  [/攻撃技|格闘技|拳法|空手|柔道|剣術|槍術|弓術|掌|蹴り|拳|突き|連打|乱舞|波動|気功|タックル|投げ技|関節技|一撃|斬撃|打撃|蹴撃|アタック|ストライク|パンチ|キック|スラッシュ|バースト/, "attack", 12],
   // 回復・蘇生・浄化（人物・職業・場所・行為・体液まで）
   // nda-sp-intent-hiragana-v1: ひらがな・英語の意図語彙を追加
   // （「かいふくのくすり」が回復にならなかった反省）。
@@ -16805,7 +16968,34 @@ function genIntentCategory(cardName: string): string | null {
 
 // The generated-item effect for a name: category from the
 // name's meaning, exact variation fixed by name hash.
-export function genItemEffectFor(cardName: string): ItemEffectDef {
+// nda-sp-broad-v2: SPレアリティで効果の強さが変わる。
+// N0.6 / R0.8 / SR1.0 / SSR1.25 / UR1.5 / LR1.8（数値・確率）。
+// 固定SPは対象外（itemEffectFor の固定判定が先）。
+const SP_RARITY_MULT: Record<string, number> = {
+  normal: 0.6, rare: 0.8, sr: 1.0, super: 1.0,
+  ultra: 1.25, ssr: 1.25, legend: 1.5, lr: 1.8,
+};
+export function spEffectForRarity(fx: ItemEffectDef, rarity?: string): ItemEffectDef {
+  const mult = SP_RARITY_MULT[rarity ?? ""];
+  if (!mult || mult === 1 || fx.kind !== "gen" || !fx.gen) return fx;
+  const ops = fx.gen.map((o) => {
+    const next = { ...o };
+    if (typeof next.amount === "number" && next.op !== "field" && next.op !== "ctDelay" && next.op !== "itemBlock") {
+      next.amount = Math.max(1, Math.round(next.amount * mult));
+      if (next.op === "revive" || next.op === "reviveAll" || next.op === "execute") next.amount = Math.min(100, next.amount);
+      if (next.op === "healPct" || next.op === "damagePct" || next.op === "drainPct") next.amount = Math.min(60, next.amount);
+    }
+    if (typeof next.chance === "number") next.chance = Math.min(100, Math.max(5, Math.round(next.chance * mult)));
+    return next;
+  });
+  return { ...fx, gen: ops, desc: ops.map(genOpDesc).join("。") + "。" };
+}
+
+export function genItemEffectFor(cardName: string, rarity?: string): ItemEffectDef {
+  return spEffectForRarity(genItemEffectBase(cardName), rarity);
+}
+
+function genItemEffectBase(cardName: string): ItemEffectDef {
   // nda-item611-v1: 毒の罠 is a poison trap, never a burn trap.
   if (/罠|トラップ|落とし穴/.test(cardName)) {
     const pool = GEN_BY_CATEGORY.get("trap") ?? [];
@@ -17779,7 +17969,7 @@ export function isEvioliteTarget(species: string | undefined): boolean {
 }
 
 // The effect an item card carries, fixed by its name.
-export function itemEffectFor(cardName: string): ItemEffectDef {
+export function itemEffectFor(cardName: string, rarity?: string): ItemEffectDef {
   // nda-mega-stone-alias-v1: a mega stone summoned under an
   // intuitive spelling must still mega evolve. The official
   // stone name often drops a kana from the Pokemon's name
@@ -17968,7 +18158,7 @@ export function itemEffectFor(cardName: string): ItemEffectDef {
   if (normalized.includes("きあいのタスキ")) return FOCUS_SASH;
   // nda-item-name-effects-v1: generated items get the
   // effect their name means, never a random catalog pick.
-  return genItemEffectFor(cardName);
+  return genItemEffectFor(cardName, rarity); // nda-sp-broad-v2 レアリティ倍率
 }
 
 // ---- メガシンカ (mega evolution) ----
