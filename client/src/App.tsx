@@ -1598,8 +1598,22 @@ function SummonView({
     try { const raw = localStorage.getItem("nda-orica-contest-entry-v1"); return raw ? JSON.parse(raw) : null; } catch { return null; }
   });
   const [contestMsg, setContestMsg] = useState<string | null>(null);
-  const contestCard = contestEntry ? cards.find((c) => c.id === contestEntry.id) ?? null : null;
+  // nda-orica-original-only-v1: オリカコンテストは固定カード
+  // （appearance.speciesあり）を選べない。オリジナルだけ提出可。
+  const isContestEligible = (c: Card) => c.classId !== "item" && !(c.appearance as Appearance | undefined)?.species;
+  const contestCards = cards.filter(isContestEligible);
+  const contestCardRaw = contestEntry ? cards.find((c) => c.id === contestEntry.id) ?? null : null;
+  const contestCard = contestCardRaw && isContestEligible(contestCardRaw) ? contestCardRaw : null;
+  useEffect(() => {
+    // 既に固定カードを提出していた分は取り消す。
+    if (contestEntry && contestCardRaw && !isContestEligible(contestCardRaw)) {
+      try { localStorage.removeItem("nda-orica-contest-entry-v1"); } catch { /* noop */ }
+      setContestEntry(null);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [contestEntry, contestCardRaw]);
   function submitContestCard(card: Card) {
+    if (!isContestEligible(card)) { setContestMsg("固定カードは提出できない"); return; }
     const entry = { id: card.id, name: card.name, rarity: card.rarity, at: Date.now() };
     try { localStorage.setItem("nda-orica-contest-entry-v1", JSON.stringify(entry)); } catch { /* 保存できなくても画面上は提出扱い */ }
     setContestEntry(entry);
@@ -3000,15 +3014,15 @@ function SummonView({
         )}
         {contestPicking && (
           <>
-            <p className="font-dot orica-contest-pick-label">提出するカードをタップ</p>
+            <p className="font-dot orica-contest-pick-label">提出するオリジナルカードをタップ</p>
             <div className="orica-contest-grid">
-              {cards.filter((c) => c.classId !== "item").map((c) => (
+              {contestCards.map((c) => (
                 <button key={c.id} type="button" className="orica-contest-pick" aria-label={`${c.name}をオリカコンテストに提出する`} onClick={() => submitContestCard(c)}>
                   <CardTile fighter={c} artPriority="low" />
                 </button>
               ))}
-              {cards.filter((c) => c.classId !== "item").length === 0 && (
-                <p className="font-dot orica-contest-empty">提出できるカードがない</p>
+              {contestCards.length === 0 && (
+                <p className="font-dot orica-contest-empty">提出できるオリジナルカードがない</p>
               )}
             </div>
             <button type="button" className="font-dot orica-contest-withdraw" onClick={() => setContestPicking(false)}>やめる</button>
