@@ -27,6 +27,7 @@ import mycolleEntryArt from "./assets/mycolle-bg-castle.webp"; // nda-mycolle-en
 import { InstallGuide, shouldShowInstallGuide } from "./install-guide";
 import { getFpsMode, setFpsMode, shouldShowPerfGuide, markPerfGuideSeen, type FpsMode } from "./fps"; // nda-perf-guide-v1
 import { getNetConsent, setNetConsent } from "./net-consent"; // nda-net-consent-v1
+import { TitleLiveCanvas } from "./title-live"; // nda-title-live-v1 動くタイトル層
 import { LANGUAGES, getLanguage, hasChosenLanguage, t, useLanguage, type LangCode } from "./i18n"; // nda-i18n-18-v1 nda-i18n-major-v2
 import {
 TutorialOverlay,
@@ -8665,6 +8666,7 @@ function TitleScreen({ leaving, onStart, heroCards, audioArmed }: { leaving: boo
           グロー・画面端ビネット・舞うミニカード・光の粒を重ね、
           ロゴ→目的→所持カードのステージ→STARTの順に段階登場。
           演出中もタップ/Enter/Spaceで即開始できる(入力は止めない)。 */}
+      <TitleLiveCanvas />{/* nda-title-live-v1 動く雲3層・鳥・光の粒・流れ星 */}
       <div className="tv4-glow" aria-hidden="true" />
       <div className="tv4-vignette" aria-hidden="true" />
       <div className="tv4-flycards" aria-hidden="true">
