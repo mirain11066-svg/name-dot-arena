@@ -17639,6 +17639,22 @@ export const ROUTE_10: ItemEffectDef = {
   category: "atkUp",
 };
 
+// ハイリンク (nda-hailink-v1): fixed SP. 噴水の広場で
+// 味方全体を癒し、状態異常を治してすばやさを上げる。
+export const HAILINK: ItemEffectDef = {
+  kind: "gen",
+  label: "全体回復＋状態回復＋すばやさ",
+  desc: "噴水の広場で味方全体のHPを15%回復し、状態異常を治してすばやさが1段階上昇する。",
+  cpuName: "ハイリンク",
+  cpuEpithet: "世界をつなぐ噴水広場",
+  gen: [
+    { op: "healPct", target: "allies", amount: 15 },
+    { op: "cleanse", target: "allies" },
+    { op: "stage", target: "allies", stat: "spd", delta: 1 },
+  ],
+  category: "heal",
+};
+
 // いでんしのくさび (DNA Splicers): the key item of
 // キュレム's fusion — a fixed item like the mega stones,
 // never a hashed catalog effect. Used on キュレム in
@@ -17870,6 +17886,7 @@ export function itemEffectFor(cardName: string): ItemEffectDef {
   if (normalized.includes("ヤドランナイト")) return MEGA_STONE_YD;
   if (normalized.includes("ヒウンシティ")) return HIUN_CITY; // nda-hiun-city-v1 ひらがな表記も normalized で一致
   if (normalized.includes("10番道路") || normalized.includes("十番道路") || normalized.includes("10バンドウロ") || normalized.includes("ジュウバンドウロ")) return ROUTE_10; // nda-route10-v1 ひらがな・漢数字表記も一致
+  if (normalized.includes("ハイリンク")) return HAILINK; // nda-hailink-v1 ひらがな表記も normalized で一致
   if (normalized.includes("ダイキノコ")) return DAI_KINOKO;
   if (normalized.includes("レジェンドプレート")) return LEGEND_PLATE;
   if (normalized.includes("いでんしのくさび")) return DNA_SPLICERS;

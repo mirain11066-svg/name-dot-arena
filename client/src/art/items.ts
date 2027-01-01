@@ -115,6 +115,7 @@ import kaifukuPotionArt from "../assets/kaifuku-potion-art-v1.webp"; // nda-rent
 import kizugusuriArt from "../assets/kizugusuri-art-v1.webp"; // nda-rental-item-art-20261220 きずぐすり
 import hiunCityArt from "../assets/hiun-city-art-v1.webp"; // nda-hiun-city-v1 ヒウンシティ（添付参考で生成・文字なし・横構図）
 import route10Art from "../assets/route10-art-v1.webp"; // nda-route10-v1 10番道路（添付参考で生成・文字なし・横構図）
+import hailinkArt from "../assets/hailink-art-v1.webp"; // nda-hailink-v1 ハイリンク（添付参考で生成・真ん中2人なし・文字なし・横構図）
 
 export const ART: Record<string, { src: string; objectPosition: string }> = {
   "いでんしのくさび": { src: dnasplicersArt, objectPosition: "50% 50%" },
@@ -234,4 +235,6 @@ export const ART: Record<string, { src: string; objectPosition: string }> = {
   "ヒウンシティ": { src: hiunCityArt, objectPosition: "50% 50%" }, // nda-hiun-city-v1
   "10番道路": { src: route10Art, objectPosition: "50% 50%" }, // nda-route10-v1
   "十番道路": { src: route10Art, objectPosition: "50% 50%" }, // nda-route10-v1
+  "ハイリンク": { src: hailinkArt, objectPosition: "50% 50%" }, // nda-hailink-v1
+  "はいりんく": { src: hailinkArt, objectPosition: "50% 50%" }, // nda-hailink-v1
 };
