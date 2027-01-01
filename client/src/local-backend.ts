@@ -998,7 +998,7 @@ export const localActions: Record<string, (args: any) => Promise<any>> = {
     if (args.firstGender && mode === "monster" && !gen.appearance.species) {
       gen = { ...gen, appearance: { ...gen.appearance, gender: args.firstGender } };
     }
-    if (args.customArtInstruction && mode === "monster" && !gen.appearance.species && !s.cards.some((c) => c.classId !== "item" && (!c.appearance?.species || c.appearance?.originalForced))) {
+    if (args.customArtInstruction && mode === "monster" && !gen.appearance.species) { // nda-orica-layer-v1 通常オリカも設定カスタム可
       gen = { ...gen, appearance: { ...gen.appearance, customArtInstruction: String(args.customArtInstruction).slice(0, 160) } }; // nda-orica-custom-art-v1
     }
     if (mode === "item") {

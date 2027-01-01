@@ -1685,8 +1685,12 @@ function SummonView({
   // オリカ判定で初めて出す。設定からの変更は残す。
   const [oricaPromptMode, setOricaPromptMode] = useState<OricaArtMode>("auto");
   const hasOriginalMonster = cards.some((c) => c.classId !== "item" && isContestEligible(c));
-  const showOricaArtMode = cardsReady && !hasOriginalMonster;
-  const customArtEligible = showOricaArtMode;
+  // nda-orica-layer-v1 (2027-01-02 未來指示): 初回オリカはダイヤル後の
+  // オリカ判定でオート／カスタムを選ぶ。設定のオート／カスタムは
+  // 通常時（2枚目以降）のオリカ用で、判定後に自動で効く。
+  const isFirstOriginal = cardsReady && !hasOriginalMonster;
+  const customArtEligible = isFirstOriginal;
+  const normalCustomInstruction = !isFirstOriginal && oricaArtMode === "custom" ? oricaArtSetting.instruction.trim().slice(0, 160) : "";
   // nda-ticket-note-remove-v1: 左の赤ポップアップは数秒で消す
   // （カスタム指示ダイアログ内のエラーは対象外）。
   useEffect(() => {
@@ -2855,14 +2859,14 @@ function SummonView({
     if (kind === "monster" && customArtEligible) {
       submitLockRef.current = false;
       setGachaBusy(false);
-      setOricaCustomArt(oricaArtSetting.instruction);
-      setOricaPromptMode(oricaArtMode);
+      setOricaCustomArt("");
+      setOricaPromptMode("auto");
       setPendingCustomArt({ name: n });
       setPhase("idle");
       return;
     }
     setPhase("charge");
-    summon.mutate({ n, kind });
+    summon.mutate({ n, kind, ...(kind === "monster" && normalCustomInstruction ? { customArtInstruction: normalCustomInstruction } : {}) });
   }
 
   function pickCandidate(candidateName: string, ownedByOther?: boolean) {
@@ -2888,8 +2892,8 @@ function SummonView({
     setChuriaOwnedMsg(false);
     // nda-orica-custom-after-v1: オリジナル生成を選んだ＝オリカ判定後。
     if (customArtEligible) {
-      setOricaCustomArt(oricaArtSetting.instruction);
-      setOricaPromptMode(oricaArtMode);
+      setOricaCustomArt("");
+      setOricaPromptMode("auto");
       setPendingCustomArt({ name: typed, forceOriginal: true });
       setPhase("idle");
       return;
@@ -2898,7 +2902,7 @@ function SummonView({
     setGachaBusy(true);
     playSummonChargeSe();
     setPhase("charge");
-    summon.mutate({ n: typed, kind: "monster", forceOriginal: true });
+    summon.mutate({ n: typed, kind: "monster", forceOriginal: true, ...(normalCustomInstruction ? { customArtInstruction: normalCustomInstruction } : {}) });
   }
   function confirmCustomArt() {
     if (!pendingCustomArt || submitLockRef.current) return;
@@ -2908,7 +2912,7 @@ function SummonView({
       document.getElementById("orica-custom-art")?.focus({ preventScroll: true });
       return;
     }
-    setOricaArtSetting(oricaPromptMode, instruction);
+    // nda-orica-layer-v1: 初回の選択で通常時用の設定は上書きしない。
     submitLockRef.current = true;
     setGachaBusy(true);
     playSummonChargeSe();
@@ -3941,11 +3945,14 @@ function SummonView({
           <div><p>{nameError}</p></div>
         </div>
       )}
-      {pendingCustomArt && (
-        <div className="fixed inset-0 z-[390] flex items-center justify-center px-5" style={{ background: "rgba(10,8,24,0.55)" }} role="dialog" aria-modal="true" aria-label="オリカのイラスト選択" data-nda-orica-custom-prompt="v2">
+      {pendingCustomArt && createPortal(
+        // nda-orica-layer-v1 (2027-01-02 未來指示「レイヤーで分けるべき」
+        // 「ガチャも小さくなっちゃってる」): ガチャ画面のレイアウト内に
+        // 入れず、body直下の最前面レイヤーに分ける。ガチャは縮まない。
+        <div className="nda-orica-layer" style={{ position: "fixed", inset: 0, zIndex: 9990, display: "flex", alignItems: "center", justifyContent: "center", padding: "20px", background: "rgba(10,8,24,0.55)" }} role="dialog" aria-modal="true" aria-label="オリカのイラスト選択" data-nda-orica-custom-prompt="v3">
           <div className="nda-orica-art-mode font-dot w-full max-w-[420px] px-4 py-4 text-center" style={{ background: "repeating-conic-gradient(rgba(138,106,36,.12) 0% 25%, transparent 0% 50%) 0 0 / 4px 4px, linear-gradient(180deg,#fff8dc 0 50%,#ffe9a8 50% 100%)", filter: "drop-shadow(3px 3px 0 rgba(58,36,0,.85))" }}>
             <p className="text-[17px] font-black text-[#4a3200]">オリカのイラスト</p>
-            <p className="mt-1 text-[12.5px] font-bold text-[#6b4d12]">最初のオリジナルだけ、イラストをオート／カスタムで選べるよ。設定でも変えられるよ。見た目だけ。仕様は自動だよ。</p>
+            <p className="mt-1 text-[12.5px] font-bold text-[#6b4d12]">最初のオリジナルだけ、イラストをオート／カスタムで選べるよ。見た目だけ。仕様は自動だよ。</p>
             <div className="nda-orica-art-mode-row mt-3" role="radiogroup" aria-label="オリカのイラストを選ぶ">
               {([["auto", "オート"], ["custom", "カスタム"]] as const).map(([v, label]) => (
                 <button key={v} type="button" role="radio" aria-checked={oricaPromptMode === v}
@@ -3966,8 +3973,7 @@ function SummonView({
               <button type="button" onClick={confirmCustomArt} className="nda-orica-art-mode-btn nda-orica-art-mode-btn--on font-dot">{oricaPromptMode === "custom" ? "この指示で生成" : "オートで生成"}</button>
             </div>
           </div>
-        </div>
-      )}
+        </div>, document.body)}
       {confirmErase && (
         <div className="fixed inset-0 z-[400] flex items-center justify-center px-5" style={{ background: "rgba(10,8,24,0.62)" }} role="dialog" aria-modal="true" aria-label="データ完全消去の確認" data-nda-aikotoba-monster="v1">
           <div className="w-full max-w-[420px] rounded-2xl p-5" style={{ background: "radial-gradient(rgba(138,106,36,0.10) 1px, transparent 1.4px) 0 0 / 9px 9px, linear-gradient(180deg, #fffaf0 0%, #f7ead0 58%, #ecd9a8 100%)", border: "2px solid #a87b14", boxShadow: "0 3px 0 #6e4f08, 0 12px 28px rgba(74,48,8,0.35), inset 0 1.5px 0 #fff" }}>

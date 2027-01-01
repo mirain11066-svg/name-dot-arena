@@ -5061,20 +5061,13 @@ export const Actions = {
       const mode = args.mode ?? "monster";
       if (args.tutorialGrant) await grantTutorialTickets(ctx);
       await requireEnergy(ctx);
-      // nda-orica-custom-art-v1: カスタムは初回オリカだけ。既に
-      // オリジナルを持っている・SP段では指示を無効化する。
-      // 仕様生成には渡さず、appearance経由でイラスト生成だけに使う。
+      // nda-orica-layer-v1 (2027-01-02 未來指示): 初回オリカはダイヤル後
+      // にその場で選び、通常時オリカは設定のオート／カスタムが効く。
+      // どちらも指示は受け付け、固定カード（speciesあり）とSP段では
+      // 付けない。仕様生成には渡さず、イラスト生成だけに使う。
       let customArtInstruction: string | undefined;
       if (mode === "monster" && args.customArtInstruction) {
-        const ownedRows = await db.select().from(schema.cards);
-        const hasOriginal = ownedRows.some((r) => {
-          if (r.classId === "item") return false;
-          try {
-            const a = JSON.parse(r.appearance) as { species?: string; originalForced?: boolean };
-            return !a.species || !!a.originalForced || a.species === "generic-awakened";
-          } catch { return false; }
-        });
-        if (!hasOriginal) customArtInstruction = args.customArtInstruction.trim().slice(0, 160);
+        customArtInstruction = args.customArtInstruction.trim().slice(0, 160) || undefined;
       }
       // Every summon answer passes through here so a
       // Pokémon-human card always leaves with its dedicated
@@ -5252,7 +5245,7 @@ export const Actions = {
           ? canonicalDesignFromJson(canonical.cardJson, name)
           : null;
         // nda-orica-custom-art-v1: 仕様は台帳の自動仕様のまま、
-        // イラスト指示だけをこの初回オリカへ付ける。
+        // イラスト指示だけをこのオリカへ付ける。
         if (canonicalGen && customArtInstruction && !canonicalGen.appearance.species) {
           canonicalGen = { ...canonicalGen, appearance: { ...canonicalGen.appearance, customArtInstruction } };
         }
@@ -5369,7 +5362,7 @@ export const Actions = {
         // 決定的フォールバックでも、最初の1枚を台帳に登録して
         // 以後全員同じカードにする。登録レースで負けた場合は
         // 勝ったデザインへ自分の行も寄せる。
-        if (mode === "monster" && !gen.appearance.species && !args.firstGender && !gen.appearance.customArtInstruction) { // nda-orica-custom-art-v1 カスタム初回オリカは台帳に入れない（他プレイヤーへ固定しない）
+        if (mode === "monster" && !gen.appearance.species && !args.firstGender && !gen.appearance.customArtInstruction) { // nda-orica-custom-art-v1 カスタムオリカは台帳に入れない（他プレイヤーへ固定しない）
           await registerCanonical(ctx, {
             name: gen.name,
             cardJson: JSON.stringify(gen),

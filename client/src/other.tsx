@@ -127,9 +127,9 @@ function SettingsView({ onTutorial }: { onTutorial: (kind: TutorialKind) => void
           })}
         </div>
       </section>
-      <section aria-label="初回オリカのイラスト設定" data-nda-orica-settings="v1" className="mt-3 rounded-2xl px-4 py-3" style={panelStyle}>
-        <h3 className="font-dot text-[16px] text-[#7a5200]">初回オリカのイラスト</h3>
-        <div className="nda-orica-art-mode nda-orica-art-mode--settings font-dot" role="radiogroup" aria-label="初回オリカのイラストを選ぶ">
+      <section aria-label="通常オリカのイラスト設定" data-nda-orica-settings="v2" className="mt-3 rounded-2xl px-4 py-3" style={panelStyle}>
+        <h3 className="font-dot text-[16px] text-[#7a5200]">通常オリカのイラスト</h3>
+        <div className="nda-orica-art-mode nda-orica-art-mode--settings font-dot" role="radiogroup" aria-label="通常オリカのイラストを選ぶ">
           <div className="nda-orica-art-mode-row">
             {([["auto", "オート"], ["custom", "カスタム"]] as const).map(([v, label]) => (
               <button key={v} type="button" role="radio" aria-checked={oricaArt.mode === v}
@@ -138,7 +138,14 @@ function SettingsView({ onTutorial }: { onTutorial: (kind: TutorialKind) => void
             ))}
           </div>
         </div>
-        <p className="mt-2 text-[12px] leading-relaxed text-[#6b4d12]">最初のオリジナルカードだけに使うよ。カスタムにすると、名前を書いてダイヤルを回した後、オリカ判定が決まったら見た目を指示できるよ。固定カードとSPでは出ないよ。仕様は自動のまま。この端末に保存されるよ。</p>
+        {oricaArt.mode === "custom" && (
+          <textarea value={oricaArt.instruction} maxLength={160} rows={3}
+            onChange={(e) => chooseOricaArt("custom", e.target.value)}
+            placeholder="見た目の指示（例：銀髪・青いマント・星空）"
+            aria-label="通常オリカのカスタムイラスト指示"
+            className="nda-orica-custom-art-input font-dot" />
+        )}
+        <p className="mt-2 text-[12px] leading-relaxed text-[#6b4d12]">2枚目以降のオリジナルカードに使うよ。カスタムの指示はダイヤル後のオリカ判定で自動で効くよ。最初のオリジナルはダイヤル後にその場で選ぶよ。固定カードとSPでは出ないよ。仕様は自動のまま。この端末に保存されるよ。</p>
       </section>
       <section
         aria-label="サウンド設定"
