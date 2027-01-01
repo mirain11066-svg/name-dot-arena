@@ -1676,21 +1676,21 @@ function SummonView({
     return () => { window.removeEventListener(ORICA_ART_SETTING_EVENT, sync); window.removeEventListener("focus", sync); };
   }, []);
   const oricaArtMode: OricaArtMode = oricaArtSetting.mode;
-  // nda-orica-custom-after-v1: 指示入力は名前→ダイヤル→オリカ判定後。
-  // 設定で保存済みの指示があれば判定後入力の初期値にする。
+  // nda-orica-fresh-prompt-v1: 指示入力は名前→ダイヤル→オリカ判定後、
+  // 毎回空欄から新規入力。保存して次回へ持ち越さない。
   const [oricaCustomArt, setOricaCustomArt] = useState("");
-  const [pendingCustomArt, setPendingCustomArt] = useState<{ name: string; forceOriginal?: boolean } | null>(null);
+  const [pendingCustomArt, setPendingCustomArt] = useState<{ name: string; forceOriginal?: boolean; first?: boolean } | null>(null);
   // nda-orica-prompt-after-dial-v1 (2027-01-02 未來指示): オート／
   // カスタムの説明・表示はダイヤル前には出さず、ダイヤル後の
   // オリカ判定で初めて出す。設定からの変更は残す。
   const [oricaPromptMode, setOricaPromptMode] = useState<OricaArtMode>("auto");
   const hasOriginalMonster = cards.some((c) => c.classId !== "item" && isContestEligible(c));
-  // nda-orica-layer-v1 (2027-01-02 未來指示): 初回オリカはダイヤル後の
-  // オリカ判定でオート／カスタムを選ぶ。設定のオート／カスタムは
-  // 通常時（2枚目以降）のオリカ用で、判定後に自動で効く。
+  // nda-orica-fresh-prompt-v1 (2027-01-02 未來指示): 初回オリカは
+  // ダイヤル後のオリカ判定でオート／カスタムを選ぶ。設定の
+  // オート／カスタムは通常時（2枚目以降）用で、カスタムの時は
+  // 判定後に毎回空欄から新規入力する。保存指示の自動適用はしない。
   const isFirstOriginal = cardsReady && !hasOriginalMonster;
-  const customArtEligible = isFirstOriginal;
-  const normalCustomInstruction = !isFirstOriginal && oricaArtMode === "custom" ? oricaArtSetting.instruction.trim().slice(0, 160) : "";
+  const customArtEligible = isFirstOriginal || oricaArtMode === "custom";
   // nda-ticket-note-remove-v1: 左の赤ポップアップは数秒で消す
   // （カスタム指示ダイアログ内のエラーは対象外）。
   useEffect(() => {
@@ -2854,19 +2854,20 @@ function SummonView({
         return;
       }
     }
-    // nda-orica-prompt-after-dial-v1: 候補なし＝オリカ判定後。
-    // 初回オリカだけ説明と選択を出す。SP（kind=item）では出さない。
+    // nda-orica-fresh-prompt-v1: 候補なし＝オリカ判定後。初回は
+    // オート／カスタム選択、通常カスタムは毎回新規入力を出す。
+    // 通常オートとSP（kind=item）では出さない。
     if (kind === "monster" && customArtEligible) {
       submitLockRef.current = false;
       setGachaBusy(false);
       setOricaCustomArt("");
-      setOricaPromptMode("auto");
-      setPendingCustomArt({ name: n });
+      setOricaPromptMode(isFirstOriginal ? "auto" : "custom");
+      setPendingCustomArt({ name: n, first: isFirstOriginal });
       setPhase("idle");
       return;
     }
     setPhase("charge");
-    summon.mutate({ n, kind, ...(kind === "monster" && normalCustomInstruction ? { customArtInstruction: normalCustomInstruction } : {}) });
+    summon.mutate({ n, kind });
   }
 
   function pickCandidate(candidateName: string, ownedByOther?: boolean) {
@@ -2890,11 +2891,11 @@ function SummonView({
     const typed = summonChoices.name;
     setSummonChoices(null);
     setChuriaOwnedMsg(false);
-    // nda-orica-custom-after-v1: オリジナル生成を選んだ＝オリカ判定後。
+    // nda-orica-fresh-prompt-v1: オリジナル生成を選んだ＝オリカ判定後。
     if (customArtEligible) {
       setOricaCustomArt("");
-      setOricaPromptMode("auto");
-      setPendingCustomArt({ name: typed, forceOriginal: true });
+      setOricaPromptMode(isFirstOriginal ? "auto" : "custom");
+      setPendingCustomArt({ name: typed, forceOriginal: true, first: isFirstOriginal });
       setPhase("idle");
       return;
     }
@@ -2902,7 +2903,7 @@ function SummonView({
     setGachaBusy(true);
     playSummonChargeSe();
     setPhase("charge");
-    summon.mutate({ n: typed, kind: "monster", forceOriginal: true, ...(normalCustomInstruction ? { customArtInstruction: normalCustomInstruction } : {}) });
+    summon.mutate({ n: typed, kind: "monster", forceOriginal: true });
   }
   function confirmCustomArt() {
     if (!pendingCustomArt || submitLockRef.current) return;
@@ -2919,11 +2920,13 @@ function SummonView({
     setNameError(null);
     const pending = pendingCustomArt;
     setPendingCustomArt(null);
+    setOricaCustomArt(""); // nda-orica-fresh-prompt-v1 入力は保存せず次回へ持ち越さない
     setPhase("charge");
     summon.mutate({ n: pending.name, kind: "monster", forceOriginal: pending.forceOriginal, ...(oricaPromptMode === "custom" ? { customArtInstruction: instruction } : {}) });
   }
   function cancelCustomArt() {
     setPendingCustomArt(null);
+    setOricaCustomArt(""); // nda-orica-fresh-prompt-v1
     setNameError(null);
     setInsertedKind(null);
     setTicketFeed(null);
@@ -3949,10 +3952,10 @@ function SummonView({
         // nda-orica-layer-v1 (2027-01-02 未來指示「レイヤーで分けるべき」
         // 「ガチャも小さくなっちゃってる」): ガチャ画面のレイアウト内に
         // 入れず、body直下の最前面レイヤーに分ける。ガチャは縮まない。
-        <div className="nda-orica-layer" style={{ position: "fixed", inset: 0, zIndex: 9990, display: "flex", alignItems: "center", justifyContent: "center", padding: "20px", background: "rgba(10,8,24,0.55)" }} role="dialog" aria-modal="true" aria-label="オリカのイラスト選択" data-nda-orica-custom-prompt="v3">
+        <div className="nda-orica-layer" style={{ position: "fixed", inset: 0, zIndex: 9990, display: "flex", alignItems: "center", justifyContent: "center", padding: "20px", background: "rgba(10,8,24,0.55)" }} role="dialog" aria-modal="true" aria-label="オリカのイラスト選択" data-nda-orica-custom-prompt="v4-fresh">
           <div className="nda-orica-art-mode font-dot w-full max-w-[420px] px-4 py-4 text-center" style={{ background: "repeating-conic-gradient(rgba(138,106,36,.12) 0% 25%, transparent 0% 50%) 0 0 / 4px 4px, linear-gradient(180deg,#fff8dc 0 50%,#ffe9a8 50% 100%)", filter: "drop-shadow(3px 3px 0 rgba(58,36,0,.85))" }}>
             <p className="text-[17px] font-black text-[#4a3200]">オリカのイラスト</p>
-            <p className="mt-1 text-[12.5px] font-bold text-[#6b4d12]">最初のオリジナルだけ、イラストをオート／カスタムで選べるよ。見た目だけ。仕様は自動だよ。</p>
+            <p className="mt-1 text-[12.5px] font-bold text-[#6b4d12]">{pendingCustomArt.first ? "最初のオリジナルだよ。イラストをオート／カスタムで選んでね。" : "カスタムの指示は毎回新規入力だよ。"}見た目だけ。仕様は自動だよ。</p>
             <div className="nda-orica-art-mode-row mt-3" role="radiogroup" aria-label="オリカのイラストを選ぶ">
               {([["auto", "オート"], ["custom", "カスタム"]] as const).map(([v, label]) => (
                 <button key={v} type="button" role="radio" aria-checked={oricaPromptMode === v}
