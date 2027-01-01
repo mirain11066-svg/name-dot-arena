@@ -228,15 +228,15 @@ import faceChuriaSilly from "./assets/story-face-churia-silly.webp";
 import faceChuriaSad from "./assets/story-face-churia-sad.webp";
 import faceChuriaLaugh from "./assets/story-face-churia-laugh.webp";
 import faceChuriaSerious from "./assets/story-face-churia-serious.webp";
-import faceKyleSerious from "./assets/story-face-kyle-serious.webp";
-import faceKyleShock from "./assets/story-face-kyle-shock.webp";
-import faceKyleSmile from "./assets/story-face-kyle-smile.webp";
-import faceKyleShout from "./assets/story-face-kyle-shout.webp";
-import faceKyleThink from "./assets/story-face-kyle-think.webp";
-import faceKyleSad from "./assets/story-face-kyle-sad.webp";
-import faceKyleLaugh from "./assets/story-face-kyle-laugh.webp";
-import faceKyleCards from "./assets/story-face-kyle-cards.webp";
-import faceKyleSummon from "./assets/story-face-kyle-summon.webp";
+import faceKyleSerious from "./assets/kyle3-serious.webp";
+import faceKyleShock from "./assets/kyle3-shock.webp";
+import faceKyleSmile from "./assets/kyle3-smile.webp";
+import faceKyleShout from "./assets/kyle3-shout.webp";
+import faceKyleThink from "./assets/kyle3-think.webp";
+import faceKyleSad from "./assets/kyle3-sad.webp";
+import faceKyleLaugh from "./assets/kyle3-laugh.webp";
+import faceKyleCards from "./assets/kyle3-cards.webp";
+import faceKyleSummon from "./assets/kyle3-summon.webp";
 import faceMeriaHappy from "./assets/story-face-meria-happy.webp";
 import faceMeriaWorry from "./assets/story-face-meria-worry.webp";
 import faceMeriaShock from "./assets/story-face-meria-shock.webp";
@@ -285,29 +285,29 @@ const REI_FACES: Record<ReiExpr, { closed: string; open: string }> = {
   shy: { closed: reiShy, open: reiShyOpen },
   resolve: { closed: reiResolve, open: reiResolveOpen },
 };
-// nda-kyle-mouth-v1 (2027-01-01 未來指示「カイルの元素材を使って
+// nda-kyle-new-v1 (2027-01-01 未來指示「カイルはこれに。大剣なし」白鎧デザイン9表情・口パク・揺れ維持) / nda-kyle-mouth-v1 (2027-01-01 未來指示「カイルの元素材を使って
 // 剣なしで、レイとまったく同じ要領で作って適用」): 既存カイル9差分
 // （剣なし・腰カードケース・手カード）を土台に、各差分へ口閉じ／
 // 口開きを用意し、会話時は向きを反転した絵を使う。透過は元素材の
 // まま（マゼンタ背景で確認）。バトル援護・敵表示は元素材のまま。
-import kyleSerious from "./assets/kyle2-serious.webp";
-import kyleSeriousOpen from "./assets/kyle2-serious-open.webp";
-import kyleShock from "./assets/kyle2-shock.webp";
-import kyleShockOpen from "./assets/kyle2-shock-open.webp";
-import kyleSmile from "./assets/kyle2-smile.webp";
-import kyleSmileOpen from "./assets/kyle2-smile-open.webp";
-import kyleShout from "./assets/kyle2-shout.webp";
-import kyleShoutOpen from "./assets/kyle2-shout-open.webp";
-import kyleThink from "./assets/kyle2-think.webp";
-import kyleThinkOpen from "./assets/kyle2-think-open.webp";
-import kyleSad from "./assets/kyle2-sad.webp";
-import kyleSadOpen from "./assets/kyle2-sad-open.webp";
-import kyleLaugh from "./assets/kyle2-laugh.webp";
-import kyleLaughOpen from "./assets/kyle2-laugh-open.webp";
-import kyleCards from "./assets/kyle2-cards.webp";
-import kyleCardsOpen from "./assets/kyle2-cards-open.webp";
-import kyleSummon from "./assets/kyle2-summon.webp";
-import kyleSummonOpen from "./assets/kyle2-summon-open.webp";
+import kyleSerious from "./assets/kyle3-serious.webp";
+import kyleSeriousOpen from "./assets/kyle3-serious-open.webp";
+import kyleShock from "./assets/kyle3-shock.webp";
+import kyleShockOpen from "./assets/kyle3-shock-open.webp";
+import kyleSmile from "./assets/kyle3-smile.webp";
+import kyleSmileOpen from "./assets/kyle3-smile-open.webp";
+import kyleShout from "./assets/kyle3-shout.webp";
+import kyleShoutOpen from "./assets/kyle3-shout-open.webp";
+import kyleThink from "./assets/kyle3-think.webp";
+import kyleThinkOpen from "./assets/kyle3-think-open.webp";
+import kyleSad from "./assets/kyle3-sad.webp";
+import kyleSadOpen from "./assets/kyle3-sad-open.webp";
+import kyleLaugh from "./assets/kyle3-laugh.webp";
+import kyleLaughOpen from "./assets/kyle3-laugh-open.webp";
+import kyleCards from "./assets/kyle3-cards.webp";
+import kyleCardsOpen from "./assets/kyle3-cards-open.webp";
+import kyleSummon from "./assets/kyle3-summon.webp";
+import kyleSummonOpen from "./assets/kyle3-summon-open.webp";
 type KyleExpr = "serious" | "shock" | "smile" | "shout" | "think" | "sad" | "laugh" | "cards" | "summon";
 const KYLE_FACES: Record<KyleExpr, { closed: string; open: string }> = {
   serious: { closed: kyleSerious, open: kyleSeriousOpen },
