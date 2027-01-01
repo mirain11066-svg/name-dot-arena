@@ -12,6 +12,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api, type ApiResponse } from "./api";
 import { CardTile } from "./card";
+import { playCoinFanfare } from "./audio"; // nda-trade-fx-v1
 import { ELEMENT_NAMES, RARITY_LABEL, type Card, type Fighter } from "./game";
 
 type Session = NonNullable<ApiResponse<typeof api, "tradeState">["session"]>;
@@ -63,18 +64,95 @@ function CardBox({ card, label }: { card: TradeCard | null; label: string }) {
   );
 }
 
+
+// nda-trade-fx-v1 (2027-01-01 未來指示「トレードは全て
+// トレード演出出るように、めちゃくちゃ凝ったやつクソドパに」):
+// 全トレード成立共通の演出。紫の？カード裏が飛び込んで
+// 交差スワップ→閃光・放射光→表返って公開、紙吹雪と
+// 金ドパ文字。ミステリーは相手カードが？から公開される。
+const FX_SEEN_KEY = "nda-trade-fx-seen-v1";
+const MYSTERY_POPUP_SEEN_KEY = "nda-mystery-trade-popup-seen-v1";
+function loadSeen(key: string): Set<string> {
+  try { return new Set(JSON.parse(window.localStorage.getItem(key) || "[]") as string[]); }
+  catch { return new Set(); }
+}
+function markSeen(key: string, id: string): void {
+  try {
+    const s = loadSeen(key); s.add(id);
+    window.localStorage.setItem(key, JSON.stringify([...s].slice(-200)));
+  } catch { /* ignore */ }
+}
+export type TradeFxData = {
+  key: string; given: TradeCard; received: TradeCard;
+  mystery: boolean; listingId?: number;
+};
+const FX_PARTICLES = Array.from({ length: 42 }, (_, i) => ({
+  left: (i * 37) % 100, delay: ((i * 13) % 10) / 10,
+  size: 6 + ((i * 7) % 8), hue: [46, 275, 200, 330, 120][i % 5],
+  drift: ((i * 29) % 81) - 40,
+}));
+function TradeFx({ fx, onClose }: { fx: TradeFxData; onClose: () => void }) {
+  useEffect(() => {
+    const t1 = window.setTimeout(() => playCoinFanfare(), 1500);
+    try { navigator.vibrate?.([40, 60, 40, 60, 120]); } catch { /* ignore */ }
+    return () => window.clearTimeout(t1);
+  }, []);
+  const slot = (card: TradeCard, side: "left" | "right", label: string) => (
+    <div className={`nda-tradefx-slot nda-tradefx-slot--${side}`}>
+      <div className="nda-tradefx-flip">
+        <div className="nda-tradefx-back" aria-hidden="true">
+          <span>?</span><span>?</span><span>?</span><span>?</span><span>?</span>
+        </div>
+        <div className="nda-tradefx-front"><CardTile fighter={asFighter(card)} /></div>
+      </div>
+      <p className="nda-tradefx-label">{label}</p>
+    </div>
+  );
+  return (
+    <div className="nda-tradefx font-dot" role="dialog" aria-label="トレード成立演出"
+      onClick={onClose}>
+      <div className="nda-tradefx-rays" aria-hidden="true" />
+      <div className="nda-tradefx-flash" aria-hidden="true" />
+      {FX_PARTICLES.map((pt, i) => (
+        <span key={i} className="nda-tradefx-confetti" aria-hidden="true"
+          style={{
+            left: `${pt.left}%`, width: pt.size, height: pt.size * 1.6,
+            background: `hsl(${pt.hue} 95% 62%)`,
+            animationDelay: `${1.45 + pt.delay}s`,
+            ["--drift" as string]: `${pt.drift}px`,
+          }} />
+      ))}
+      <p className="nda-tradefx-title">
+        {fx.mystery ? "ミステリートレード成立！" : "トレード成立！"}
+      </p>
+      <div className="nda-tradefx-stage">
+        {slot(fx.given, "left", "出したカード")}
+        <span className="nda-tradefx-swap" aria-hidden="true">⇄</span>
+        {slot(fx.received, "right", "もらったカード")}
+      </div>
+      <p className="nda-tradefx-get">「{fx.received.name}」ゲット！</p>
+      <p className="nda-tradefx-tap">タップで閉じる</p>
+    </div>
+  );
+}
+
 type PickPurpose =
   | { kind: "match" }
   | { kind: "offer"; sessionId: number }
   | { kind: "list" }
+  | { kind: "mystery" } // nda-mystery-trade-v1
   | { kind: "fulfill"; listing: Listing };
 
-export function TradeView({ cards }: { cards: Card[] }) {
+export function TradeView({ cards, initialResultListingId = null }:
+  { cards: Card[]; initialResultListingId?: number | null }) {
   const queryClient = useQueryClient();
   const tokenRef = useRef("");
   if (!tokenRef.current) tokenRef.current = tradeToken();
   const token = tokenRef.current;
-  const [screen, setScreen] = useState<"home" | "room" | "browse" | "session">("home");
+  const [screen, setScreen] = useState<"home" | "room" | "browse" | "session" | "mystery" | "result">(
+    initialResultListingId ? "result" : "home"); // nda-mystery-trade-v1
+  const [fx, setFx] = useState<TradeFxData | null>(null); // nda-trade-fx-v1
+  const [resultSnap, setResultSnap] = useState<Listing | null>(null);
   const [pick, setPick] = useState<PickPurpose | null>(null);
   const [pickQuery, setPickQuery] = useState("");
   const [roomCode, setRoomCode] = useState("");
@@ -100,6 +178,8 @@ export function TradeView({ cards }: { cards: Card[] }) {
   });
   const session = state.data?.session ?? null;
   const myListings = state.data?.listings ?? [];
+  const myGts = myListings.filter((l) => l.kind !== "mystery");
+  const myMystery = myListings.filter((l) => l.kind === "mystery");
 
   const browse = useQuery({
     queryKey: ["tradeBrowse", token, browseQuery, browseRarity],
@@ -144,6 +224,43 @@ export function TradeView({ cards }: { cards: Card[] }) {
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [session?.id, session?.status, session?.yourClaimed, myListings.map((l) => `${l.id}:${l.status}:${l.yourClaimed}`).join(",")]);
+
+
+  // nda-trade-fx-v1: 全トレード成立で演出を一度だけ出す。
+  // セッション成立・募集成立・ミステリー成立（待機中に相手が
+  // 登録して成立した分もポーリングで拾う）。
+  useEffect(() => {
+    if (fx) return;
+    const seen = loadSeen(FX_SEEN_KEY);
+    if (session?.status === "completed" && session.yourCard && session.opponentCard &&
+        !seen.has(`s${session.id}`)) {
+      markSeen(FX_SEEN_KEY, `s${session.id}`);
+      setFx({ key: `s${session.id}`, given: session.yourCard,
+        received: session.opponentCard, mystery: false });
+      return;
+    }
+    for (const l of myListings) {
+      if (l.status !== "completed" || !l.fulfillerCard || seen.has(`l${l.id}`)) continue;
+      markSeen(FX_SEEN_KEY, `l${l.id}`);
+      if (l.kind === "mystery") markSeen(MYSTERY_POPUP_SEEN_KEY, `l${l.id}`);
+      setResultSnap(l);
+      setFx({
+        key: `l${l.id}`, mystery: l.kind === "mystery", listingId: l.id,
+        given: l.mine ? l.card : l.fulfillerCard,
+        received: l.mine ? l.fulfillerCard : l.card,
+      });
+      break;
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [session?.id, session?.status, myListings.map((l) => `${l.id}:${l.status}`).join(","), !!fx]);
+
+  // 左ポップアップから来たら成立画面へ（nda-mystery-trade-v1）。
+  useEffect(() => {
+    if (!initialResultListingId) return;
+    const l = myListings.find((x) => x.id === initialResultListingId);
+    if (l) { setResultSnap(l); setScreen("result"); }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [initialResultListingId, myListings.map((l) => l.id).join(",")]);
 
   const matchMut = useMutation({
     mutationFn: (cardId: number) => api.tradeMatch({ token, name: myName, cardId }),
@@ -199,10 +316,34 @@ export function TradeView({ cards }: { cards: Card[] }) {
   const fulfillMut = useMutation({
     mutationFn: (v: { listingId: number; cardId: number }) =>
       api.tradeListFulfill({ token, name: myName, listingId: v.listingId, cardId: v.cardId }),
-    onSuccess: () => { setPick(null); setMsg("トレード成立！"); refresh(); },
+    onSuccess: (l) => {
+      setPick(null); refresh();
+      if (l.fulfillerCard) {
+        markSeen(FX_SEEN_KEY, `l${l.id}`); setResultSnap(l);
+        setFx({ key: `l${l.id}`, mystery: false, listingId: l.id,
+          given: l.fulfillerCard, received: l.card });
+      }
+    },
     onError: fail,
   });
-  const busy = matchMut.isPending || roomCreateMut.isPending || roomJoinMut.isPending ||
+  const mysteryMut = useMutation({
+    mutationFn: (cardId: number) => api.tradeMysteryRegister({ token, name: myName, cardId }),
+    onSuccess: (l) => {
+      setPick(null); refresh();
+      if (l.status === "completed" && l.fulfillerCard) {
+        markSeen(FX_SEEN_KEY, `l${l.id}`);
+        markSeen(MYSTERY_POPUP_SEEN_KEY, `l${l.id}`);
+        setResultSnap(l); setScreen("result");
+        setFx({ key: `l${l.id}`, mystery: true, listingId: l.id,
+          given: l.fulfillerCard, received: l.card });
+      } else {
+        setScreen("mystery");
+        setMsg("登録した！相手が登録したら勝手に成立するよ");
+      }
+    },
+    onError: fail,
+  });
+  const busy = mysteryMut.isPending || matchMut.isPending || roomCreateMut.isPending || roomJoinMut.isPending ||
     offerMut.isPending || confirmMut.isPending || cancelMut.isPending ||
     listCreateMut.isPending || fulfillMut.isPending;
 
@@ -235,9 +376,17 @@ export function TradeView({ cards }: { cards: Card[] }) {
     l.wantMinLevel > 1 ? `Lv${l.wantMinLevel}以上` : null,
   ].filter(Boolean).join("・") || "なんでもOK";
 
+  const fxEl = fx ? (
+    <TradeFx fx={fx} onClose={() => {
+      const done = fx; setFx(null);
+      if (done.listingId) setScreen("result");
+    }} />
+  ) : null;
+
   if (pick) {
     return (
       <div className="nda-trade font-dot">
+        {fxEl}
         <div className="nda-trade-head">
           <button type="button" className="nda-trade-back" onClick={() => setPick(null)}>← 戻る</button>
           <h2>出すカード</h2><span className="w-[76px]" />
@@ -255,6 +404,7 @@ export function TradeView({ cards }: { cards: Card[] }) {
                 if (pick.kind === "match") matchMut.mutate(c.id);
                 else if (pick.kind === "offer") offerMut.mutate({ sessionId: pick.sessionId, cardId: c.id });
                 else if (pick.kind === "list") { setListCardId(c.id); setPick(null); }
+                else if (pick.kind === "mystery") mysteryMut.mutate(c.id);
                 else fulfillMut.mutate({ listingId: pick.listing.id, cardId: c.id });
               }}>
               <CardTile fighter={c} />
@@ -270,6 +420,7 @@ export function TradeView({ cards }: { cards: Card[] }) {
     const ended = done || session.status === "cancelled" || session.status === "expired";
     return (
       <div className="nda-trade font-dot">
+        {fxEl}
         <div className="nda-trade-head">
           <button type="button" className="nda-trade-back" onClick={() => setScreen("home")}>← 戻る</button>
           <h2>トレード</h2><span className="w-[76px]" />
@@ -344,6 +495,7 @@ export function TradeView({ cards }: { cards: Card[] }) {
   if (screen === "room") {
     return (
       <div className="nda-trade font-dot">
+        {fxEl}
         <div className="nda-trade-head">
           <button type="button" className="nda-trade-back" onClick={() => setScreen("home")}>← 戻る</button>
           <h2>ルーム</h2><span className="w-[76px]" />
@@ -378,6 +530,7 @@ export function TradeView({ cards }: { cards: Card[] }) {
     const listCard = listCardId ? cards.find((c) => c.id === listCardId) : null;
     return (
       <div className="nda-trade font-dot">
+        {fxEl}
         <div className="nda-trade-head">
           <button type="button" className="nda-trade-back" onClick={() => setScreen("home")}>← 戻る</button>
           <h2>募集</h2><span className="w-[76px]" />
@@ -426,11 +579,11 @@ export function TradeView({ cards }: { cards: Card[] }) {
           </button>
         </section>
 
-        {myListings.length > 0 && (
+        {myGts.length > 0 && (
           <section aria-label="自分の募集">
             <h3 className="nda-trade-subhead">自分の募集</h3>
             <div className="nda-trade-list">
-              {myListings.map((l) => (
+              {myGts.map((l) => (
                 <article key={l.id} className="nda-trade-row">
                   <div className="w-[84px] shrink-0"><CardTile fighter={asFighter(l.card)} /></div>
                   <div className="min-w-0 flex-1">
@@ -489,8 +642,92 @@ export function TradeView({ cards }: { cards: Card[] }) {
     );
   }
 
+
+  if (screen === "result") {
+    const l = resultSnap;
+    const given = l ? (l.mine ? l.card : l.fulfillerCard) : null;
+    const received = l ? (l.mine ? l.fulfillerCard : l.card) : null;
+    const partner = l ? (l.mine ? l.fulfillerName : l.ownerName) : null;
+    return (
+      <div className="nda-trade font-dot">
+        {fxEl}
+        <div className="nda-trade-head">
+          <button type="button" className="nda-trade-back" onClick={() => setScreen("home")}>← 戻る</button>
+          <h2>{l?.kind === "mystery" ? "ミステリートレード成立！" : "トレード成立！"}</h2>
+          <span className="w-[76px]" />
+        </div>
+        {l && given && received ? (
+          <>
+            <p className="nda-trade-note" role="status">
+              {partner ? `${partner} と成立！` : "成立！"}
+            </p>
+            <div className="nda-trade-versus">
+              <CardBox card={given} label="出したカード" />
+              <span className="nda-trade-arrow" aria-hidden="true">⇄</span>
+              <CardBox card={received} label="もらったカード" />
+            </div>
+            <p className="nda-trade-msg">「{received.name}」を受け取った！</p>
+          </>
+        ) : (
+          <p className="nda-trade-note">成立したトレードは受け取り済みだよ</p>
+        )}
+        <button type="button" className="nda-trade-btn nda-trade-btn--gold"
+          onClick={() => setScreen("home")}>トレードへ戻る</button>
+      </div>
+    );
+  }
+
+  if (screen === "mystery") {
+    return (
+      <div className="nda-trade font-dot">
+        {fxEl}
+        <div className="nda-trade-head">
+          <button type="button" className="nda-trade-back" onClick={() => setScreen("home")}>← 戻る</button>
+          <h2>ミステリートレード</h2><span className="w-[76px]" />
+        </div>
+        <div className="nda-mystery-bar" aria-hidden="true">
+          <span>?</span><span>?</span><span>?</span><span>?</span><span>?</span><span>?</span><span>?</span>
+        </div>
+        {msg && <p className="nda-trade-msg" role="alert">{msg}</p>}
+        <button type="button" className="nda-trade-big nda-mystery-btn" disabled={busy}
+          onClick={() => { setMsg(null); setPick({ kind: "mystery" }); }}>
+          <span aria-hidden="true">? ? ?</span> カードを登録する <span aria-hidden="true">? ? ?</span>
+        </button>
+        <p className="nda-trade-note">登録同士で勝手に成立。相手のカードは成立まで？のまま。</p>
+        {myMystery.length === 0 && <p className="nda-trade-note">登録はまだない</p>}
+        <div className="nda-trade-list">
+          {myMystery.map((l) => (
+            <article key={l.id} className="nda-trade-row nda-mystery-row">
+              <div className="w-[84px] shrink-0"><CardTile fighter={asFighter(l.card)} /></div>
+              <div className="min-w-0 flex-1">
+                <p className="nda-trade-rowname">{l.card.name} Lv{l.card.level}</p>
+                <p className="nda-trade-note">
+                  {l.status === "open" ? "相手を待ってる… ？？？"
+                    : l.status === "completed" ? `${l.fulfillerName ?? "相手"} と成立！`
+                      : l.status === "expired" ? "期限切れ" : "取り消し済み"}
+                </p>
+                {l.status === "open" && (
+                  <button type="button" className="nda-trade-btn nda-trade-btn--plain" disabled={busy}
+                    onClick={() => listCancelMut.mutate(l.id)}>登録を取り消す</button>
+                )}
+                {l.status === "completed" && (
+                  <button type="button" className="nda-trade-btn nda-mystery-btn" disabled={busy}
+                    onClick={() => { setResultSnap(l); setScreen("result"); }}>成立画面を見る</button>
+                )}
+              </div>
+              <span className="nda-mystery-q" aria-hidden="true">?</span>
+            </article>
+          ))}
+        </div>
+      </div>
+    );
+  }
+
+  const mysteryOpen = myMystery.filter((l) => l.status === "open").length;
+  const mysteryDone = myMystery.some((l) => l.status === "completed" && !l.yourClaimed);
   return (
     <div className="nda-trade font-dot">
+      {fxEl}
       <div className="nda-trade-head"><span className="w-[76px]" /><h2>トレード</h2><span className="w-[76px]" /></div>
       {msg && <p className="nda-trade-msg" role="alert">{msg}</p>}
       {session && (session.status === "waiting" || session.status === "active") && (
@@ -509,6 +746,11 @@ export function TradeView({ cards }: { cards: Card[] }) {
       <button type="button" className="nda-trade-big nda-trade-btn--white" disabled={busy}
         onClick={() => { setMsg(null); setScreen("browse"); }}>
         カードを公開して募集
+      </button>
+      <button type="button" className="nda-trade-big nda-mystery-btn" disabled={busy}
+        onClick={() => { setMsg(null); setScreen("mystery"); }}>
+        <span aria-hidden="true">? ?</span> ミステリートレード <span aria-hidden="true">? ?</span>
+        {mysteryDone ? " 成立！" : mysteryOpen ? ` 登録${mysteryOpen}件` : ""}
       </button>
       <p className="nda-trade-note">出したカードは預かりになる。双方合意で成立。</p>
     </div>

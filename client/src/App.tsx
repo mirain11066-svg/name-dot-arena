@@ -4467,7 +4467,7 @@ function CollectionView({
   openMyColle?: { nonce: number } | null;
   // nda-trade-hub-v1: カード画面（ハブ）のマイコレとペイントの
   // 真ん中のトレード入口から来た合図。
-  openTrade?: { nonce: number } | null;
+  openTrade?: { nonce: number; listingId?: number } | null; // nda-mystery-trade-v1
   // A card picked on the カード hub (recent strip / showcase):
   // open its detail straight away. The nonce lets the same
   // card be opened again after closing.
@@ -4928,7 +4928,7 @@ function CollectionView({
             {albumTab === "paint" ? (
               <Suspense fallback={null}><PaintView cards={cards} /></Suspense>
             ) : albumTab === "trade" ? (
-              <Suspense fallback={null}><TradeView cards={cards} /></Suspense>
+              <Suspense fallback={null}><TradeView key={openTrade?.nonce ?? 0} cards={cards} initialResultListingId={openTrade?.listingId ?? null} /></Suspense>
             ) : (
               <Suspense fallback={null}><MyColleView cards={cards} /></Suspense>
             )}
@@ -5274,7 +5274,7 @@ function CollectionView({
         </div>
       ) : albumTab === "trade" ? (
         <div className="-mx-4 mt-2">
-          <Suspense fallback={null}><TradeView cards={cards} /></Suspense>
+          <Suspense fallback={null}><TradeView key={openTrade?.nonce ?? 0} cards={cards} initialResultListingId={openTrade?.listingId ?? null} /></Suspense>
         </div>
       ) : (<>
       {/* open book */}
@@ -8906,7 +8906,7 @@ export function App() {
   // nda-mycolle-entry-topright-v1
   const [collectionMyColle, setCollectionMyColle] = useState<{ nonce: number } | null>(null);
   const [collectionPaint, setCollectionPaint] = useState<{ nonce: number } | null>(null); // nda-paint-v1
-  const [collectionTrade, setCollectionTrade] = useState<{ nonce: number } | null>(null); // nda-trade-hub-v1
+  const [collectionTrade, setCollectionTrade] = useState<{ nonce: number; listingId?: number } | null>(null); // nda-trade-hub-v1
   const [battleEntry, setBattleEntry] = useState<{ mode: "cpu" | "score" | "cave" | null; nonce: number }>(() => ({ mode: peekChunkResume() === "score" ? "score" : null, nonce: 0 })); // nda-chunk-recover-v1 降臨へ戻す
   // nda-chunk-recover-v2: 読み込み失敗時に戻す入口を常に伝えておく
   // (全タブ。先読み失敗の読み直しでも元の画面へ戻る)。
@@ -9203,6 +9203,46 @@ export function App() {
     }, 3600);
     return () => window.clearTimeout(t);
   }, [obtainPopup]);
+
+
+  // ミステリートレード成立の左ポップアップ (nda-mystery-trade-v1,
+  // 2027-01-01 未來指示): 登録同士で勝手に成立したら左に
+  // ポップアップ、押すと成立画面へ飛ぶ。バトル中は溜める。
+  const [mysteryPopup, setMysteryPopup] = useState<{ listingId: number; cardName: string } | null>(null);
+  const mysteryTradeQuery = useQuery({
+    queryKey: ["mystery-trade-watch"],
+    queryFn: async () => {
+      let token = "";
+      try { token = window.localStorage.getItem("nda-online-token") || ""; } catch { /* ignore */ }
+      if (!token) return null;
+      return api.tradeState({ token, name: (profile.data?.playerName || "プレイヤー").slice(0, 16) });
+    },
+    refetchInterval: 15000,
+  });
+  useEffect(() => {
+    if (battleActive || mysteryPopup || tab === "collection") return;
+    const done = (mysteryTradeQuery.data?.listings ?? []).find(
+      (l) => l.kind === "mystery" && l.status === "completed" && !l.yourClaimed);
+    if (!done) return;
+    let seen = new Set<string>();
+    try {
+      seen = new Set(JSON.parse(
+        window.localStorage.getItem("nda-mystery-trade-popup-seen-v1") || "[]") as string[]);
+    } catch { /* ignore */ }
+    if (seen.has(`l${done.id}`)) return;
+    seen.add(`l${done.id}`);
+    try {
+      window.localStorage.setItem("nda-mystery-trade-popup-seen-v1",
+        JSON.stringify([...seen].slice(-200)));
+    } catch { /* ignore */ }
+    const received = done.mine ? done.fulfillerCard : done.card;
+    setMysteryPopup({ listingId: done.id, cardName: received?.name ?? "カード" });
+  }, [mysteryTradeQuery.data, battleActive, mysteryPopup, tab]);
+  useEffect(() => {
+    if (!mysteryPopup) return;
+    const timer = window.setTimeout(() => setMysteryPopup(null), 14000);
+    return () => window.clearTimeout(timer);
+  }, [mysteryPopup]);
 
   function goDeck() {
     // Deck building has its own dedicated screen now: decks
@@ -9876,6 +9916,29 @@ export function App() {
               <span>{OBTAIN_KIND_LABEL[obtainPopup.kind]}ゲットだ！<br />{obtainPopup.label.replace(/^(ホーム背景|バトルBGM|ホームBGM|ガチャスキン|レンタルカード)/, "")}</span>
             </p>
           </div>
+        </div>
+      )}
+
+      {mysteryPopup && !battleActive && (
+        <div className="nda-mystery-popup-v1 nda-popup-left fixed z-[92]">
+          <button type="button"
+            aria-label={`ミステリートレード成立。${mysteryPopup.cardName}をゲット。タップで成立画面へ`}
+            className="font-dot w-full max-w-md px-4 py-3 text-left"
+            style={{ background: "linear-gradient(180deg,#a855f7 0 48%,#6d28d9 49% 100%)", border: "3px solid #3b0764", boxShadow: "0 5px 0 #3b0764,0 16px 36px rgba(76,29,149,0.55)" }}
+            onClick={() => {
+              const id = mysteryPopup.listingId;
+              setMysteryPopup(null);
+              setCollectionMyColle(null);
+              setCollectionPaint(null);
+              setCollectionTrade({ nonce: Date.now(), listingId: id });
+              setTab("collection");
+            }}>
+            <span className="flex items-center gap-2.5 text-[16px] font-black leading-snug text-white" style={{ textShadow: "2px 2px 0 #3b0764" }}>
+              <span aria-hidden="true" className="text-[30px] leading-none text-[#fde68a]">?</span>
+              <span>ミステリートレード成立！<br />「{mysteryPopup.cardName}」ゲット！タップで成立画面へ</span>
+              <span aria-hidden="true" className="text-[30px] leading-none">?</span>
+            </span>
+          </button>
         </div>
       )}
       {challengePopup && (

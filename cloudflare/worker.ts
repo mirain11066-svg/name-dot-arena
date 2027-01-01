@@ -290,6 +290,7 @@ const SHARED_DDL = [
   `CREATE UNIQUE INDEX IF NOT EXISTS trade_sessions_code_unique ON trade_sessions (code)`,
   `CREATE TABLE IF NOT EXISTS trade_listings (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
+    kind TEXT NOT NULL DEFAULT 'gts',
     status TEXT NOT NULL,
     owner_key TEXT NOT NULL, owner_name TEXT NOT NULL,
     card_json TEXT NOT NULL,
@@ -407,6 +408,8 @@ async function ensureSchema(env: Env, prefix: string): Promise<void> {
         "ALTER TABLE friend_players ADD COLUMN in_battle INTEGER NOT NULL DEFAULT 0",
         "ALTER TABLE friend_players ADD COLUMN level INTEGER NOT NULL DEFAULT 1",
         "ALTER TABLE friend_players ADD COLUMN title_id TEXT",
+        // nda-mystery-trade-v1: 募集の種類 (gts / mystery)
+        "ALTER TABLE trade_listings ADD COLUMN kind TEXT NOT NULL DEFAULT 'gts'",
       ]) await env.DB.prepare(sql).run().catch(() => undefined);
     })());
   }

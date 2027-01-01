@@ -217,6 +217,7 @@ async function sessionView(ctx: Ctx, row: SessionRow, key: string): Promise<Sess
 
 const listingViewSchema = z.object({
   id: z.number(),
+  kind: z.enum(["gts", "mystery"]), // nda-mystery-trade-v1
   status: z.enum(["open", "completed", "cancelled", "expired"]),
   mine: z.boolean(), ownerName: z.string(),
   card: cardViewSchema,
@@ -232,7 +233,7 @@ async function listingView(ctx: Ctx, row: ListingRow, key: string): Promise<List
   const mine = row.ownerKey === key;
   const card = await cardView(ctx, parseSnapshot(row.cardJson));
   return {
-    id: row.id, status: row.status, mine, ownerName: row.ownerName,
+    id: row.id, kind: row.kind ?? "gts", status: row.status, mine, ownerName: row.ownerName,
     card: card!, wantName: row.wantName, wantRarity: row.wantRarity,
     wantElement: row.wantElement, wantMinLevel: row.wantMinLevel,
     fulfillerName: row.fulfillerName,
@@ -580,12 +581,13 @@ export const tradeActions = {
       await expireStale(ctx);
       const db = ctx.db<typeof schema>();
       const mine = await db.select().from(schema.tradeListings)
-        .where(and(eq(schema.tradeListings.ownerKey, key), eq(schema.tradeListings.status, "open")))
+        .where(and(eq(schema.tradeListings.ownerKey, key), eq(schema.tradeListings.status, "open"),
+          eq(schema.tradeListings.kind, "gts")))
         .limit(MAX_LISTINGS + 1);
       if (mine.length >= MAX_LISTINGS) throw new Error(`募集は${MAX_LISTINGS}件まで`);
       const snap = await depositCard(ctx, args.cardId);
       const inserted = await db.insert(schema.tradeListings).values({
-        status: "open", ownerKey: key, ownerName: args.name,
+        kind: "gts", status: "open", ownerKey: key, ownerName: args.name,
         cardJson: JSON.stringify(snap),
         wantName: args.wantName?.trim() || null,
         wantRarity: args.wantRarity ?? null,
@@ -609,7 +611,8 @@ export const tradeActions = {
       await expireStale(ctx);
       const db = ctx.db<typeof schema>();
       const rows = await db.select().from(schema.tradeListings)
-        .where(and(eq(schema.tradeListings.status, "open"), ne(schema.tradeListings.ownerKey, key)))
+        .where(and(eq(schema.tradeListings.status, "open"), eq(schema.tradeListings.kind, "gts"),
+          ne(schema.tradeListings.ownerKey, key)))
         .orderBy(desc(schema.tradeListings.id)).limit(200);
       const q = (args.query ?? "").trim();
       const picked: ListingView[] = [];
@@ -666,6 +669,7 @@ export const tradeActions = {
       const row = rows[0];
       if (!row) throw new Error("募集が見つからない");
       if (row.ownerKey === key) throw new Error("自分の募集には出せない");
+      if (row.kind === "mystery") throw new Error("ミステリートレードは登録同士で成立するよ");
       if (row.status !== "open") throw new Error("この募集はもう終わっている");
       const mine = (await db.select().from(schema.cards)
         .where(eq(schema.cards.id, args.cardId)).limit(1))[0];
@@ -689,6 +693,60 @@ export const tradeActions = {
         throw new Error("この募集はもう終わっている");
       }
       return listingView(ctx, done[0], key);
+    },
+  }),
+
+
+  // ④ ミステリートレード (nda-mystery-trade-v1, 2027-01-01
+  // 未來指示): トレードしたいカードを登録すると、他の
+  // プレイヤーの登録と勝手に成立する。先に待っている登録が
+  // あれば最古のものと即成立（条件付き更新で一度だけ）、
+  // なければ自分の登録が待機になる。相手のカードは成立
+  // するまで見えない。受け取りは tradeClaim 共通。
+  tradeMysteryRegister: defineAction({
+    description: "ミステリートレードにカードを登録する。待っている相手がいれば即成立。",
+    request: z.object({
+      token: tokenSchema, name: nameSchema, cardId: z.number().int().positive(),
+    }),
+    response: listingViewSchema,
+    async handler(ctx, args): Promise<ListingView> {
+      const key = await hashToken(args.token);
+      await expireStale(ctx);
+      const db = ctx.db<typeof schema>();
+      const myOpen = await db.select().from(schema.tradeListings)
+        .where(and(eq(schema.tradeListings.ownerKey, key),
+          eq(schema.tradeListings.status, "open"),
+          eq(schema.tradeListings.kind, "mystery")))
+        .limit(MAX_LISTINGS + 1);
+      const waiting = await db.select().from(schema.tradeListings)
+        .where(and(eq(schema.tradeListings.status, "open"),
+          eq(schema.tradeListings.kind, "mystery"),
+          ne(schema.tradeListings.ownerKey, key)))
+        .orderBy(asc(schema.tradeListings.id)).limit(20);
+      if (waiting.length === 0 && myOpen.length >= MAX_LISTINGS) {
+        throw new Error(`ミステリートレードの登録は${MAX_LISTINGS}件まで`);
+      }
+      const snap = await depositCard(ctx, args.cardId);
+      for (const room of waiting) {
+        const done = await db.update(schema.tradeListings).set({
+          status: "completed", fulfillerKey: key, fulfillerName: args.name,
+          fulfillerCardJson: JSON.stringify(snap), updatedAt: new Date(),
+        }).where(and(
+          eq(schema.tradeListings.id, room.id),
+          eq(schema.tradeListings.status, "open"),
+          eq(schema.tradeListings.kind, "mystery"),
+        )).returning();
+        if (done[0]) return listingView(ctx, done[0], key);
+      }
+      if (myOpen.length >= MAX_LISTINGS) {
+        await receiveCard(ctx, snap);
+        throw new Error(`ミステリートレードの登録は${MAX_LISTINGS}件まで`);
+      }
+      const inserted = await db.insert(schema.tradeListings).values({
+        kind: "mystery", status: "open", ownerKey: key, ownerName: args.name,
+        cardJson: JSON.stringify(snap), wantMinLevel: 1,
+      }).returning();
+      return listingView(ctx, inserted[0]!, key);
     },
   }),
 

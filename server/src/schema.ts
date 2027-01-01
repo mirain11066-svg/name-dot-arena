@@ -447,6 +447,9 @@ export const tradeSessions = sqliteTable("trade_sessions", {
 
 export const tradeListings = sqliteTable("trade_listings", {
   id: integer("id").primaryKey({ autoIncrement: true }),
+  // nda-mystery-trade-v1: "gts" 公開募集 / "mystery" 登録同士で
+  // 勝手に成立するミステリートレード。
+  kind: text("kind", { enum: ["gts", "mystery"] }).notNull().default("gts"),
   status: text("status", {
     enum: ["open", "completed", "cancelled", "expired"],
   }).notNull(),
