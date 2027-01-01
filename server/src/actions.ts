@@ -3859,7 +3859,7 @@ function missionView(def: (typeof MISSION_DEFS)[number], progress: Record<string
     value, target: def.target, rewardLabel: def.rewardLabel,
     // nda-mission-reward-icon-v1: 報酬を名前だけでなく小さな
     // アイコンでも確認できるよう種類・量・カード絵speciesを返す。
-    rewardKind: def.rewardCardName || def.limitedCard ? "card" : def.tickets > 0 ? "tickets" : "cp",
+    rewardKind: def.rewardGachaSkin ? "gachaSkin" : def.rewardCardName || def.limitedCard ? "card" : def.tickets > 0 ? "tickets" : "cp", // nda-gacha-skin-ozora-v1
     rewardAmount: def.tickets > 0 ? def.tickets : def.cp,
     rewardCardName: def.rewardCardName ?? (def.limitedCard ? LIMITED_CARD.name : null),
     rewardCardSpecies: def.rewardCardSpecies ?? null,
@@ -6637,6 +6637,7 @@ export const Actions = {
     response: z.object({
       rewardLabel: z.string(), ticketsGained: z.number(), cpGained: z.number(),
       card: cardSchema.nullable(), alreadyOwned: z.boolean(),
+      gachaSkin: z.string().nullable(), // nda-gacha-skin-ozora-v1
     }),
     async handler(ctx, args) {
       const def = allMissionDefs().find((d) => d.id === args.missionId);
@@ -6676,7 +6677,7 @@ export const Actions = {
         }
       }
       ctx.invalidateQueries();
-      return { rewardLabel: def.rewardLabel, ticketsGained: def.tickets, cpGained, card, alreadyOwned };
+      return { rewardLabel: def.rewardLabel, ticketsGained: def.tickets, cpGained, card, alreadyOwned, gachaSkin: def.rewardGachaSkin ?? null }; // nda-gacha-skin-ozora-v1
     },
   }),
 

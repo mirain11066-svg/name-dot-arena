@@ -325,6 +325,8 @@ export interface MissionDef {
   /** nda-sorcerer-mission-v1: 報酬カード名（固定カード）と絵のspecies */
   rewardCardName?: string;
   rewardCardSpecies?: string;
+  /** nda-gacha-skin-ozora-v1: 報酬ガチャスキンID */
+  rewardGachaSkin?: string;
   rewardLabel: string;
 }
 export const MISSION_DEFS: MissionDef[] = [
@@ -347,6 +349,7 @@ export const MISSION_DEFS: MissionDef[] = [
   { id: "m-score1", kind: "main", title: "降臨に挑戦する", metric: "scorePlays", target: 1, tickets: 0, cp: 500, rewardLabel: "500ジュエル" },
   { id: "m-premium1", kind: "main", title: "カードをプレミアム化する", metric: "premium", target: 1, tickets: 30, cp: 0, rewardLabel: "ガチャチケット30枚" },
   { id: "m-tutorial-nemurin", kind: "main", title: "チュートリアルを完了する", metric: "tutorial", target: 1, tickets: 0, cp: 0, rewardCardName: "ネムリン", rewardCardSpecies: "nemurin-mission", rewardLabel: "SSRカード「ネムリン」" }, // nda-nemurin-mission-v1 アイコンの子
+  { id: "m-tutorial-ozora", kind: "main", title: "チュートリアルを完了する", metric: "tutorial", target: 1, tickets: 0, cp: 0, rewardGachaSkin: "ozora", rewardLabel: "ガチャスキン「大空のガチャ」" }, // nda-gacha-skin-ozora-v1
   { id: "m-moves30-sorcerer", kind: "main", title: "わざを30回使ってみよう！", metric: "movesUsed", target: 30, tickets: 0, cp: 0, rewardCardName: "ソーサラー", rewardCardSpecies: "sorcerer-mission", rewardLabel: "SSRカード「ソーサラー」" }, // nda-sorcerer-mission-v1
 ];
 

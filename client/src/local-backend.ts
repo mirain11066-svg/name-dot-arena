@@ -418,7 +418,7 @@ function missionViewLocal(def: (typeof MISSION_DEFS)[number], s: Store) {
     value: Math.min(raw, def.target), target: def.target,
     rewardLabel: def.rewardLabel, done: raw >= def.target,
     // nda-mission-reward-icon-v1
-    rewardKind: def.rewardCardName || def.limitedCard ? "card" : def.tickets > 0 ? "tickets" : "cp",
+    rewardKind: def.rewardGachaSkin ? "gachaSkin" : def.rewardCardName || def.limitedCard ? "card" : def.tickets > 0 ? "tickets" : "cp", // nda-gacha-skin-ozora-v1
     rewardAmount: def.tickets > 0 ? def.tickets : def.cp,
     rewardCardName: def.rewardCardName ?? (def.limitedCard ? LIMITED_CARD.name : null),
     rewardCardSpecies: def.rewardCardSpecies ?? null,
@@ -1527,7 +1527,7 @@ export const localActions: Record<string, (args: any) => Promise<any>> = {
       else { card = ensureBoxArt(insertCard(rewardCard as never)); }
     }
     save();
-    return { rewardLabel: def.rewardLabel, ticketsGained: def.tickets, cpGained, card, alreadyOwned };
+    return { rewardLabel: def.rewardLabel, ticketsGained: def.tickets, cpGained, card, alreadyOwned, gachaSkin: def.rewardGachaSkin ?? null }; // nda-gacha-skin-ozora-v1
   },
 
   // nda-story-adv-v1: ストーリー初回クリア報酬（サーバーと同仕様）

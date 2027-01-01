@@ -82,6 +82,7 @@ import moonlightHillBg from "./assets/home-bg-moonlight-hill-v1.webp"; // nda-ho
 import hailinkBgArt from "./assets/hailink-art-v1.webp"; // nda-hailink-bgm-bg-v1 SPカード「ハイリンク」入手で解放されるホーム背景「ハイリンク」
 import magicGacha2Tier from "./assets/magic-gacha-2tier.webp";
 import gachaSkinYumehyou from "./assets/gacha-skin-yumehyou-v1.webp"; // nda-gacha-skin-yumehyou-v1 宝箱から排出されるガチャスキン「夢氷のガチャ」（排出口・チケット挿入口・ダイヤル位置は現行機と同一）
+import gachaSkinOzora from "./assets/gacha-skin-ozora-v1.webp"; // nda-gacha-skin-ozora-v1 チュートリアルクリアのミッションで入手するガチャスキン「大空のガチャ」（位置は現行機と同一・文字なし）
 // nda-gacha-tap-instant-v1: 候補1「重いガチャ機」の0.1〜0.5秒切り抜きMP3
 import gachaHeavyTapSe from "./assets/gacha-heavy-tap.mp3";
 // nda-stock-ui-se-v1: 株UI（上部リソースバー）押下音、候補5「ポップ＋キラッ」
@@ -95,8 +96,11 @@ import dialRatchetSe from "./assets/dial-ratchet-jijiji.mp3";
 import uiTapSe from "./assets/ui-tap-basic-20261227.mp3";
 import gachaDialArt from "./assets/gacha-dial.webp";
 import gachaDialYumehyouArt from "./assets/gacha-dial-yumehyou-v1.webp"; // nda-gacha-skin-dial-v1 スキンに合わせてダイヤルも夢氷色に
+import gachaDialOzoraArt from "./assets/gacha-dial-ozora-v1.webp"; // nda-gacha-skin-ozora-v1 スキンに合わせてダイヤルも大空色に
 // nda-gacha-skin-dial-v1: 夢氷スキン選択中か（機体・回す時のダイヤル共通判定）
 function gachaSkinYumehyouActive() { try { return localStorage.getItem("nda-gacha-skin-choice") === "yumehyou" && localStorage.getItem("nda-gacha-skin-yumehyou-unlocked") === "1"; } catch { return false; } }
+// nda-gacha-skin-ozora-v1: 大空スキン選択中か（機体・回す時のダイヤル共通判定）
+function gachaSkinOzoraActive() { try { return localStorage.getItem("nda-gacha-skin-choice") === "ozora" && localStorage.getItem("nda-gacha-skin-ozora-unlocked") === "1"; } catch { return false; } }
 import navCardIcon from "./assets/nav-card-icon.webp";
 import navBattleIcon from "./assets/nav-battle-icon.webp";
 import uiBtnPlate from "./assets/ui-btn-plate.webp";
@@ -3114,7 +3118,7 @@ function SummonView({
               ticket on a tier to pull that gacha. The QR
               reader is a switch on the machine itself. */}
           <div ref={machineArtRef} className={`gacha-2tier gacha-2tier--art gacha-2tier--tap-heavy${phase !== "idle" ? " gacha-2tier--busy" : ""}`} data-sfx="nda-gacha-tap-instant-v1" onPointerDown={tapGachaMachine}>
-            <img src={gachaSkinYumehyouActive() ? gachaSkinYumehyou : magicGacha2Tier} alt="魔法のカードガチャ" className="gacha-machine-art" draggable={false} data-nda-gacha-skin="yumehyou-v1" />
+            <img src={gachaSkinOzoraActive() ? gachaSkinOzora : gachaSkinYumehyouActive() ? gachaSkinYumehyou : magicGacha2Tier} alt="魔法のカードガチャ" className="gacha-machine-art" draggable={false} data-nda-gacha-skin="ozora-v1" />
             <div
               ref={tierMonsterRef}
               className={`gacha-dropzone gacha-dropzone--monster${ticketDrag.target === "monster" ? " gacha-dropzone--drop" : ""}`}
@@ -3543,7 +3547,7 @@ function SummonView({
         ) : insertedKind && phase === "idle" && !summonChoices ? (
           <>
           <div className="nda-ticket-spacer" aria-hidden="true" style={{ height: ticketSpacerH }} />
-          <div ref={dialCloseupRef} className={`gacha-dial-closeup${gachaSkinYumehyouActive() ? " gacha-dial-closeup--yumehyou" : ""}`} role="dialog" aria-label="ダイヤルを円を描いて時計回りに回す" data-nda-gacha-skin-dial="yumehyou-v1">
+          <div ref={dialCloseupRef} className={`gacha-dial-closeup${gachaSkinOzoraActive() ? " gacha-dial-closeup--ozora" : gachaSkinYumehyouActive() ? " gacha-dial-closeup--yumehyou" : ""}`} role="dialog" aria-label="ダイヤルを円を描いて時計回りに回す" data-nda-gacha-skin-dial="ozora-v1">
             <div
               ref={dialBigRef}
               className="gacha-dial-big"
@@ -3564,9 +3568,9 @@ function SummonView({
                 ref={dialWheelRef}
                 className="gacha-dial-big-wheel"
                 aria-hidden="true"
-                style={{ transition: "none", backgroundImage: `url(${gachaSkinYumehyouActive() ? gachaDialYumehyouArt : gachaDialArt})` }}
+                style={{ transition: "none", backgroundImage: `url(${gachaSkinOzoraActive() ? gachaDialOzoraArt : gachaSkinYumehyouActive() ? gachaDialYumehyouArt : gachaDialArt})` }}
               >
-                <img className="gacha-dial-big-art" src={gachaSkinYumehyouActive() ? gachaDialYumehyouArt : gachaDialArt} alt="" draggable={false} />
+                <img className="gacha-dial-big-art" src={gachaSkinOzoraActive() ? gachaDialOzoraArt : gachaSkinYumehyouActive() ? gachaDialYumehyouArt : gachaDialArt} alt="" draggable={false} />
               </span>
               <span className="gacha-dial-big-hub font-dot" aria-hidden="true">？</span>
               

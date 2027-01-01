@@ -74,6 +74,8 @@ export function MissionsView() {
           : `${res.rewardLabel}をゲット！`,
       );
       if (res.card && !res.alreadyOwned) setGotQueue((q) => [...q, res.card as Card]);
+      // nda-gacha-skin-ozora-v1: ミッションでガチャスキン入手したら解放してその場で切替
+      if ((res as { gachaSkin?: string | null }).gachaSkin) { try { localStorage.setItem(`nda-gacha-skin-${(res as { gachaSkin?: string }).gachaSkin}-unlocked`, "1"); localStorage.setItem("nda-gacha-skin-choice", (res as { gachaSkin?: string }).gachaSkin!); } catch { /* ignore */ } }
       void queryClient.invalidateQueries({ queryKey: ["missions"] });
       void queryClient.invalidateQueries({ queryKey: ["profile"] });
       void queryClient.invalidateQueries({ queryKey: ["cards"] });
@@ -114,6 +116,7 @@ export function MissionsView() {
         done += 1;
         cp += res.cpGained ?? 0;
         if (res.card && !res.alreadyOwned) gotCards.push(res.card as Card);
+        if ((res as { gachaSkin?: string | null }).gachaSkin) { try { localStorage.setItem(`nda-gacha-skin-${(res as { gachaSkin?: string }).gachaSkin}-unlocked`, "1"); localStorage.setItem("nda-gacha-skin-choice", (res as { gachaSkin?: string }).gachaSkin!); } catch { /* ignore */ } } // nda-gacha-skin-ozora-v1
       }
       if (gotCards.length) setGotQueue((q) => [...q, ...gotCards]);
       setNotice(

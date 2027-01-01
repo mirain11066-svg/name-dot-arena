@@ -238,6 +238,7 @@ function SettingsView({ onTutorial }: { onTutorial: (kind: TutorialKind) => void
           {[
             { v: "default", label: "いつものガチャ" },
             ...((() => { try { return localStorage.getItem("nda-gacha-skin-yumehyou-unlocked") === "1"; } catch { return false; } })() ? [{ v: "yumehyou", label: "夢氷のガチャ" }] : []),
+            ...((() => { try { return localStorage.getItem("nda-gacha-skin-ozora-unlocked") === "1"; } catch { return false; } })() ? [{ v: "ozora", label: "大空のガチャ" }] : []), // nda-gacha-skin-ozora-v1
           ].map((o) => {
             const selected = gachaSkin === o.v;
             return (
