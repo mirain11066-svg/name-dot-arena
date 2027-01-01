@@ -24,22 +24,9 @@ import heroA_card from "./assets/hero-a-card.webp";
 import heroA_thumb from "./assets/hero-a-thumb.webp";
 import heroA_sleepy from "./assets/hero-a-sleepy.webp";
 import heroA_jump from "./assets/hero-a-jump.webp";
-import heroB_normal from "./assets/hero-b-normal.webp";
-import heroB_smile from "./assets/hero-b-smile.webp";
-import heroB_surprise from "./assets/hero-b-surprise.webp";
-import heroB_troubled from "./assets/hero-b-troubled.webp";
-import heroB_angry from "./assets/hero-b-angry.webp";
-import heroB_sad from "./assets/hero-b-sad.webp";
-import heroB_resolve from "./assets/hero-b-resolve.webp";
-import heroB_shy from "./assets/hero-b-shy.webp";
-import heroB_think from "./assets/hero-b-think.webp";
-import heroB_laugh from "./assets/hero-b-laugh.webp";
-import heroB_run from "./assets/hero-b-run.webp";
-import heroB_battle from "./assets/hero-b-battle.webp";
-import heroB_card from "./assets/hero-b-card.webp";
-import heroB_thumb from "./assets/hero-b-thumb.webp";
-import heroB_sleepy from "./assets/hero-b-sleepy.webp";
-import heroB_jump from "./assets/hero-b-jump.webp";
+// nda-avatar-typeb-gif-v1 (2027-01-01): タイプBは未來参考絵から作り直した
+// ドット絵ゆらゆらgif1枚（表情差分なし・全表情共通）。
+import heroB_sway from "./assets/hero-b-sway.gif";
 
 export type HeroExpression = "normal" | "smile" | "surprise" | "troubled" | "angry" | "sad" | "resolve" | "shy" | "think" | "laugh" | "run" | "battle" | "card" | "thumb" | "sleepy" | "jump";
 export const HERO_EXPRESSIONS: { id: HeroExpression; label: string }[] = [
@@ -88,22 +75,22 @@ const heroA: Record<HeroExpression, string> = {
   jump: heroA_jump,
 };
 const heroB: Record<HeroExpression, string> = {
-  normal: heroB_normal,
-  smile: heroB_smile,
-  surprise: heroB_surprise,
-  troubled: heroB_troubled,
-  angry: heroB_angry,
-  sad: heroB_sad,
-  resolve: heroB_resolve,
-  shy: heroB_shy,
-  think: heroB_think,
-  laugh: heroB_laugh,
-  run: heroB_run,
-  battle: heroB_battle,
-  card: heroB_card,
-  thumb: heroB_thumb,
-  sleepy: heroB_sleepy,
-  jump: heroB_jump,
+  normal: heroB_sway,
+  smile: heroB_sway,
+  surprise: heroB_sway,
+  troubled: heroB_sway,
+  angry: heroB_sway,
+  sad: heroB_sway,
+  resolve: heroB_sway,
+  shy: heroB_sway,
+  think: heroB_sway,
+  laugh: heroB_sway,
+  run: heroB_sway,
+  battle: heroB_sway,
+  card: heroB_sway,
+  thumb: heroB_sway,
+  sleepy: heroB_sway,
+  jump: heroB_sway,
 };
 
 export const AVATARS: AvatarDef[] = [
