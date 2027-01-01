@@ -10,6 +10,7 @@ import { installI18nDom } from "./i18n"; // nda-i18n-major-v2 nda-lang-after-tit
 import "./theme.css";
 import "./kourin-dopa.css";
 import "./battle-start-3d.css"; // nda-battle-start-3d-dopa-v1 theme.cssの登場キーフレームを3D回転に差し替え
+import "./timing-bachiin.css"; // nda-timing-bachiin-v1 バトル常設タイミングバチィン
 import { installBattleStart3d } from "./battle-start-3d"; // nda-battle-start-3d-dopa-v1
 import "./kourin-ui-art";
 import { currentBuild, isChunkLoadError, recoverFromChunkFailure, reloadToLatest, withChunkRecovery } from "./lazy-recover"; // nda-chunk-recover-v2
