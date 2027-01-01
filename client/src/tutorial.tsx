@@ -360,7 +360,7 @@ const STEPS: Record<string, StepDef> = {
     "チケットに好きな名前を書いて、上の段へ入れて、ダイヤルを回すの。実際にやってみてちょうだい",
   ] },
   "monster-name": {
-    wait: "チケットに好きな名前を書いて「決定」を押してちょうだい。最初のオリジナルだけ、イラストは設定でオート／カスタムに変えられるわよ♡", // nda-first-gender-v1
+    wait: "チケットに好きな名前を書いて「決定」を押してちょうだい。最初のオリジナルだけ、イラストは設定でオート／カスタムに変えられるわよ♡ カスタムなら、ダイヤルを回してオリカ判定が決まった後に指示が出るわよ", // nda-first-gender-v1
     allow: "#platinum-ticket, [data-nda-orica-guide]",
     glow: "#summon-name, .platinum-ticket-confirm",
   },
@@ -844,7 +844,7 @@ export function TutorialOverlay({ kind, cards, onClose, onStart, onGoSummon, onG
     // 「データしょうきょ」の完全消去確認ダイアログは押せるようにする。
     // ダイアログは許可セレクタ（チケット等）の外にあるため、ここで
     // 常に許可へ足さないと capture のロックが「完全に消す／やめる」を止める。
-    const allowSel = `${def.allow}, [data-nda-aikotoba-monster]`;
+    const allowSel = `${def.allow}, [data-nda-aikotoba-monster], [data-nda-orica-custom-prompt]`; // nda-orica-custom-after-v1
     const glowSel = def.glow ?? def.allow;
     const allowed = (t: EventTarget | null) =>
       t instanceof Element && !!t.closest(allowSel);

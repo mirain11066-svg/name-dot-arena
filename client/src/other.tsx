@@ -130,15 +130,8 @@ function SettingsView({ onTutorial }: { onTutorial: (kind: TutorialKind) => void
                 onClick={() => chooseOricaArt(v)}>{label}</button>
             ))}
           </div>
-          {oricaArt.mode === "custom" && (
-            <textarea id="orica-custom-art" value={oricaArt.instruction} maxLength={160} rows={2}
-              onChange={(e) => chooseOricaArt("custom", e.target.value)}
-              placeholder="見た目の指示（例：銀髪・青いマント・星空）"
-              aria-label="カスタムイラストの指示"
-              className="nda-orica-custom-art-input font-dot" />
-          )}
         </div>
-        <p className="mt-2 text-[12px] leading-relaxed text-[#6b4d12]">最初のオリジナルカードだけに使うよ。カスタム指示はイラストだけに反映して、仕様は自動のまま。この端末に保存されるよ。</p>
+        <p className="mt-2 text-[12px] leading-relaxed text-[#6b4d12]">最初のオリジナルカードだけに使うよ。カスタムにすると、名前を書いてダイヤルを回した後、オリカ判定が決まったら見た目を指示できるよ。固定カードとSPでは出ないよ。仕様は自動のまま。この端末に保存されるよ。</p>
       </section>
       <section
         aria-label="サウンド設定"

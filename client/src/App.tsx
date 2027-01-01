@@ -41,7 +41,7 @@ tutorialSlotLock,
 type TutorialKind,
 } from "./tutorial";
 import { isAllSkipWord, isDataEraseWord, performDataErase } from "./password-words"; // nda-aikotoba-subete-skip-v1
-import { getOricaArtSetting, ORICA_ART_SETTING_EVENT, type OricaArtMode } from "./orica-art-setting"; // nda-orica-art-settings-v1
+import { getOricaArtSetting, setOricaArtSetting, ORICA_ART_SETTING_EVENT, type OricaArtMode } from "./orica-art-setting"; // nda-orica-art-settings-v1 nda-orica-custom-after-v1
 import takadaThemeUrl from "./assets/takada-theme.mp3";
 import inmuKingUrl from "./assets/inmu-king.mp3"; // nda-yaju-inmu-v1
 // nda-futonchan-theme-v1: 布団ちゃんが出たら流れるBGM（未來添付2026-12-27）
@@ -1676,17 +1676,13 @@ function SummonView({
     return () => { window.removeEventListener(ORICA_ART_SETTING_EVENT, sync); window.removeEventListener("focus", sync); };
   }, []);
   const oricaArtMode: OricaArtMode = oricaArtSetting.mode;
-  const oricaCustomArt = oricaArtSetting.instruction;
+  // nda-orica-custom-after-v1: 指示入力は名前→ダイヤル→オリカ判定後。
+  // 設定で保存済みの指示があれば判定後入力の初期値にする。
+  const [oricaCustomArt, setOricaCustomArt] = useState("");
+  const [pendingCustomArt, setPendingCustomArt] = useState<{ name: string; forceOriginal?: boolean } | null>(null);
   const hasOriginalMonster = cards.some((c) => c.classId !== "item" && isContestEligible(c));
   const showOricaArtMode = cardsReady && !hasOriginalMonster;
-  const customArtInstruction = showOricaArtMode && oricaArtMode === "custom" ? oricaCustomArt.trim().slice(0, 160) : "";
-  function validateOricaCustomArt(): boolean {
-    if (showOricaArtMode && oricaArtMode === "custom" && !oricaCustomArt.trim()) {
-      setNameError("設定でカスタムのイラスト指示を入れてね");
-      return false;
-    }
-    return true;
-  }
+  const customArtEligible = showOricaArtMode && oricaArtMode === "custom";
   // nda-aikotoba-tutorial-v1 (2027-01-01 未來指示): チュートリアル中でも
   // 「データしょうきょ」「すべてスキップ」の実行が効くようにする。
   // 決定・チケット投入・生成開始のどの経路でも、段固定（モンスター／
@@ -1728,7 +1724,6 @@ function SummonView({
     // nda-aikotoba-monster-v1 / nda-aikotoba-tutorial-v1:
     // あいことば2件はカード生成に進めない（チケット不消費）。
     if (handlePasswordWord()) return;
-    if (!validateOricaCustomArt()) return; // nda-orica-custom-art-v1
     setNameError(null);
     setNameConfirmed(true);
     (document.activeElement as HTMLElement | null)?.blur?.();
@@ -2294,7 +2289,6 @@ function SummonView({
     // nda-tutorial-act-v1: 名前入力ステップでは投入させない（決定が先）
     // nda-tutorial-cancel-ticket-v1: 確定済みなら旧保存の名前ステップでも投入可
     if (tutorialStepId()?.endsWith("-name") && !nameConfirmed) return;
-    if (target === "monster" && !validateOricaCustomArt()) return; // nda-orica-custom-art-v1
     if (!name.trim()) {
       // nda-polish-ticket-empty-shake-v1: an empty ticket
       // dropped on a tier shakes and puts the cursor back
@@ -2636,7 +2630,7 @@ function SummonView({
   }
 
   const summon = useMutation({
-    mutationFn: async (v: { n: string; kind: "monster" | "item"; forceOriginal?: boolean }) => await api.generateCard({ name: v.n, mode: v.kind, tutorialGrant: isTutorialSummonStep(), ...(v.forceOriginal ? { forceOriginal: true } : {}), ...(v.kind === "monster" && customArtInstruction ? { customArtInstruction } : {}) }), // nda-orica-custom-art-v1 nda-world-unique-owner-v1
+    mutationFn: async (v: { n: string; kind: "monster" | "item"; forceOriginal?: boolean; customArtInstruction?: string }) => await api.generateCard({ name: v.n, mode: v.kind, tutorialGrant: isTutorialSummonStep(), ...(v.forceOriginal ? { forceOriginal: true } : {}), ...(v.kind === "monster" && v.customArtInstruction ? { customArtInstruction: v.customArtInstruction } : {}) }), // nda-orica-custom-after-v1 nda-world-unique-owner-v1
     onSuccess: (data) => {
       submitLockRef.current = false;
       // 高田健志's theme is not started here anymore: it
@@ -2812,6 +2806,7 @@ function SummonView({
     setPreview(false);
     setSummoned(null);
     setSummonChoices(null);
+    setPendingCustomArt(null);
     setArtReady(false);
     setArtFailed(false);
     summonTokenRef.current += 1;
@@ -2844,6 +2839,16 @@ function SummonView({
         return;
       }
     }
+    // nda-orica-custom-after-v1: 候補なし＝オリカ判定後。カスタム設定の
+    // 初回オリカだけ指示を出す。SP（kind=item）では出さない。
+    if (kind === "monster" && customArtEligible) {
+      submitLockRef.current = false;
+      setGachaBusy(false);
+      setOricaCustomArt(oricaArtSetting.instruction);
+      setPendingCustomArt({ name: n });
+      setPhase("idle");
+      return;
+    }
     setPhase("charge");
     summon.mutate({ n, kind });
   }
@@ -2857,6 +2862,7 @@ function SummonView({
     setGachaBusy(true);
     playSummonChargeSe();
     setSummonChoices(null);
+    setPendingCustomArt(null); // nda-orica-custom-after-v1 固定カードでは出さない
     setChuriaOwnedMsg(false);
     setPhase("charge");
     summon.mutate({ n: candidateName, kind: kindRef.current });
@@ -2865,14 +2871,50 @@ function SummonView({
     if (!summonChoices) return;
     if (summonChoices.originalOwnedByOther) { setChuriaOwnedMsg(true); return; }
     if (submitLockRef.current) return;
-    submitLockRef.current = true;
-    setGachaBusy(true);
-    playSummonChargeSe();
     const typed = summonChoices.name;
     setSummonChoices(null);
     setChuriaOwnedMsg(false);
+    // nda-orica-custom-after-v1: オリジナル生成を選んだ＝オリカ判定後。
+    if (customArtEligible) {
+      setOricaCustomArt(oricaArtSetting.instruction);
+      setPendingCustomArt({ name: typed, forceOriginal: true });
+      setPhase("idle");
+      return;
+    }
+    submitLockRef.current = true;
+    setGachaBusy(true);
+    playSummonChargeSe();
     setPhase("charge");
     summon.mutate({ n: typed, kind: "monster", forceOriginal: true });
+  }
+  function confirmCustomArt() {
+    if (!pendingCustomArt || submitLockRef.current) return;
+    const instruction = oricaCustomArt.trim().slice(0, 160);
+    if (!instruction) {
+      setNameError("カスタムのイラスト指示を入れてね");
+      document.getElementById("orica-custom-art")?.focus({ preventScroll: true });
+      return;
+    }
+    setOricaArtSetting("custom", instruction);
+    submitLockRef.current = true;
+    setGachaBusy(true);
+    playSummonChargeSe();
+    setNameError(null);
+    const pending = pendingCustomArt;
+    setPendingCustomArt(null);
+    setPhase("charge");
+    summon.mutate({ n: pending.name, kind: "monster", forceOriginal: pending.forceOriginal, customArtInstruction: instruction });
+  }
+  function cancelCustomArt() {
+    setPendingCustomArt(null);
+    setNameError(null);
+    setInsertedKind(null);
+    setTicketFeed(null);
+    setTicketReturn(null);
+    setTicketPos({ x: 0, y: 0 });
+    ticketInsertPendingRef.current = false;
+    if (name.trim()) setNameConfirmed(true);
+    setPhase("idle");
   }
 
   function reset() {
@@ -3889,6 +3931,24 @@ function SummonView({
           )}
         </div>
         )
+      )}
+      {pendingCustomArt && (
+        <div className="fixed inset-0 z-[390] flex items-center justify-center px-5" style={{ background: "rgba(10,8,24,0.55)" }} role="dialog" aria-modal="true" aria-label="カスタムイラストの指示" data-nda-orica-custom-prompt="v1">
+          <div className="nda-orica-art-mode font-dot w-full max-w-[420px] px-4 py-4 text-center" style={{ background: "repeating-conic-gradient(rgba(138,106,36,.12) 0% 25%, transparent 0% 50%) 0 0 / 4px 4px, linear-gradient(180deg,#fff8dc 0 50%,#ffe9a8 50% 100%)", filter: "drop-shadow(3px 3px 0 rgba(58,36,0,.85))" }}>
+            <p className="text-[17px] font-black text-[#4a3200]">オリカのイラスト指示</p>
+            <p className="mt-1 text-[12.5px] font-bold text-[#6b4d12]">見た目だけ。仕様は自動だよ。</p>
+            <textarea id="orica-custom-art" value={oricaCustomArt} maxLength={160} rows={3} autoFocus
+              onChange={(e) => { setOricaCustomArt(e.target.value); if (nameError) setNameError(null); }}
+              placeholder="見た目の指示（例：銀髪・青いマント・星空）"
+              aria-label="カスタムイラストの指示"
+              className="nda-orica-custom-art-input font-dot" />
+            {nameError && <p role="alert" className="mt-2 text-[13px] font-bold text-[#b3261e]">{nameError}</p>}
+            <div className="mt-3 grid grid-cols-2 gap-2">
+              <button type="button" onClick={cancelCustomArt} className="nda-orica-art-mode-btn font-dot">やめる</button>
+              <button type="button" onClick={confirmCustomArt} className="nda-orica-art-mode-btn nda-orica-art-mode-btn--on font-dot">この指示で生成</button>
+            </div>
+          </div>
+        </div>
       )}
       {confirmErase && (
         <div className="fixed inset-0 z-[400] flex items-center justify-center px-5" style={{ background: "rgba(10,8,24,0.62)" }} role="dialog" aria-modal="true" aria-label="データ完全消去の確認" data-nda-aikotoba-monster="v1">
