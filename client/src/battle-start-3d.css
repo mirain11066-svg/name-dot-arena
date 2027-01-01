@@ -323,9 +323,9 @@ html[data-nda-arena-live="0"] .battle-arena.nda-battle-start-shake {
    0.85s を保証し(間隔・FPS・reduced-motionに潰されない)、
    開始姿勢を大きく近くして回転の全行程を見せる。
    クオリティ・厚み・裏面・バチィン音は不変、少し遅く迫力維持。 */
-.battle-arena .fighter-slot--entrance-waiting {
-  will-change: transform;
-}
+/* nda-fps60-120-entrance-v1: 待機6枚全部にwill-changeを
+   張るとiOSのレイヤー予算を食って回転が映らない。回転中の
+   1枚だけに限定する (下のspinクラス)。 */
 .battle-arena .fighter-slot.nda-entrance-spin-me,
 .battle-arena .fighter-slot.nda-entrance-spin-foe {
   will-change: transform;
@@ -367,5 +367,22 @@ html[data-nda-fps="30"] .battle-arena.nda-battle-start-shake {
   }
   .battle-arena.nda-battle-start-shake {
     animation: nda-battle-start-shake 0.22s ease-out both !important;
+  }
+}
+
+/* nda-fps60-120-entrance-v1 (2027-01-02 未來実機
+   「60fpsでもダメだった。120はそもそも重くて映らなかった」):
+   120は重いfilter/blurを復活させず、transformだけの待機
+   傾きをstepsなしで滑らかにする。60はsteps(18)のまま、
+   30は待機なし。登場回転は全FPSで0.85s保証のまま。 */
+@media (pointer: coarse), (max-width: 900px) {
+  html[data-nda-fps="120"] .battle-arena .battle-card-bob:not(.attack-lunge):not(.battle-card-bob--still) {
+    animation: nda-battle-card-3d-idle 3.6s ease-in-out infinite !important;
+    animation-delay: var(--bob-delay, 0s) !important;
+    animation-timing-function: ease-in-out !important;
+    will-change: auto !important;
+  }
+  .battle-arena.nda-entrance-live .fighter-slot:not(.fighter-slot--entrance-entering) .battle-card-bob {
+    animation-play-state: paused !important;
   }
 }

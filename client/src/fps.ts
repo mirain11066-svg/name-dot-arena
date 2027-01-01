@@ -36,11 +36,15 @@ export function setFpsMode(mode: FpsMode): FpsMode {
 }
 
 // HP数字カウントの更新間隔。30は100ms、60はスマホ50ms、
-// 120は毎フレーム。
+// 120はスマホ33ms/PC毎フレーム (nda-fps60-120-entrance-v1:
+// スマホ120で毎フレームReact再描画すると登場回転が映らない)。
 export function hpTickIntervalMs(): number {
   const mode = getEffectiveFpsMode();
   if (mode === 30) return 100;
-  if (mode === 120) return 0;
+  if (mode === 120) return typeof window !== "undefined" &&
+    window.matchMedia("(pointer: coarse)").matches
+    ? 33
+    : 0;
   return typeof window !== "undefined" &&
     window.matchMedia("(pointer: coarse)").matches
     ? 50

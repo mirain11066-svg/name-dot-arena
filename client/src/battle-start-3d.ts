@@ -101,7 +101,7 @@ export function installBattleStart3d(): void {
   document.documentElement.dataset.battleStartSound = "nda-battle-start-bachiin-v1";
   document.documentElement.dataset.nda3dPerf = "nda-3d-perf-v3";
   document.documentElement.dataset.battleStartBackfix = "nda-3d-backfix-v1";
-  document.documentElement.dataset.entranceVisible = "nda-entrance-visible-v1";
+  document.documentElement.dataset.entranceVisible = "nda-fps60-120-entrance-v1";
   void loadAudioBuffer(bachiinSe as string);
 
   const seenWaiting = new WeakSet<HTMLElement>();
@@ -114,6 +114,13 @@ export function installBattleStart3d(): void {
         watchSlot(slot);
         if (slot.classList.contains("fighter-slot--entrance-waiting")) {
           seenWaiting.add(slot);
+        } else if (
+          slot.classList.contains("fighter-slot--entrance-entering") &&
+          !slot.dataset.ndaSpin
+        ) {
+          // nda-fps60-120-entrance-v1: 待機を見逃して登場中から
+          // 発見した1枚目も回転・音を出す。
+          dopaHit(slot);
         }
       });
   };
@@ -142,6 +149,14 @@ export function installBattleStart3d(): void {
           slot.style.animationDelay = `-${Math.round(performance.now() - start)}ms`;
         }
         slot.classList.add(spin);
+      }
+      if (
+        slot.classList.contains("fighter-slot--entrance-entering") &&
+        !slot.dataset.ndaSpin &&
+        !seenWaiting.has(slot)
+      ) {
+        ensureBackFace(slot);
+        dopaHit(slot);
       }
       if (
         seenWaiting.has(slot) &&
