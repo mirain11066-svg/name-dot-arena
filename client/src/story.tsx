@@ -235,7 +235,6 @@ import faceKyleShout from "./assets/kyle3-shout.webp";
 import faceKyleThink from "./assets/kyle3-think.webp";
 import faceKyleSad from "./assets/kyle3-sad.webp";
 import faceKyleLaugh from "./assets/kyle3-laugh.webp";
-import faceKyleCards from "./assets/kyle3-cards.webp";
 import faceKyleSummon from "./assets/kyle3-summon.webp";
 import faceMeriaHappy from "./assets/story-face-meria-happy.webp";
 import faceMeriaWorry from "./assets/story-face-meria-worry.webp";
@@ -304,11 +303,9 @@ import kyleSad from "./assets/kyle3-sad.webp";
 import kyleSadOpen from "./assets/kyle3-sad-open.webp";
 import kyleLaugh from "./assets/kyle3-laugh.webp";
 import kyleLaughOpen from "./assets/kyle3-laugh-open.webp";
-import kyleCards from "./assets/kyle3-cards.webp";
-import kyleCardsOpen from "./assets/kyle3-cards-open.webp";
 import kyleSummon from "./assets/kyle3-summon.webp";
 import kyleSummonOpen from "./assets/kyle3-summon-open.webp";
-type KyleExpr = "serious" | "shock" | "smile" | "shout" | "think" | "sad" | "laugh" | "cards" | "summon";
+type KyleExpr = "serious" | "shock" | "smile" | "shout" | "think" | "sad" | "laugh" | "summon"; // nda-kyle-no-cards-v1 カード持ち差分は削除（8差分）
 const KYLE_FACES: Record<KyleExpr, { closed: string; open: string }> = {
   serious: { closed: kyleSerious, open: kyleSeriousOpen },
   shock: { closed: kyleShock, open: kyleShockOpen },
@@ -317,7 +314,6 @@ const KYLE_FACES: Record<KyleExpr, { closed: string; open: string }> = {
   think: { closed: kyleThink, open: kyleThinkOpen },
   sad: { closed: kyleSad, open: kyleSadOpen },
   laugh: { closed: kyleLaugh, open: kyleLaughOpen },
-  cards: { closed: kyleCards, open: kyleCardsOpen },
   summon: { closed: kyleSummon, open: kyleSummonOpen },
 };
 function reiExprFor(text: string): ReiExpr {
@@ -553,8 +549,8 @@ function churiaFaceFor(who: string, text: string, scene: string): string {
   if (scene === "escort" || scene === "talk") return faceChuriaThink;
   return faceChuriaHappy;
 }
-// カイル差分：助ける時はカード召喚ポーズ、カードの話では
-// 手に3枚、他は表情をシーン・台詞と他者への反応で切り替える。
+// カイル差分：助ける時はカード召喚ポーズ、他は表情をシーン・
+// 台詞と他者への反応で切り替える。カード持ち差分は使わない。
 function kyleExprFor(who: string, text: string, scene: string): KyleExpr {
   if (scene === "kyle-in" || /召喚/.test(text)) return "summon";
   if (/危ない|下がって|任せろ|城門はもうすぐ|船を出せ|掴まれ|引き受ける|避難させる|援護する|思いっきり戦って|城へ行け|街は俺が守る|足場は俺に/.test(text)) return "shout";
@@ -563,9 +559,9 @@ function kyleExprFor(who: string, text: string, scene: string): KyleExpr {
   if (/騒ぎの中心|命あっての|無理だと思ったら|強くなっていろ|また会うこともあるだろう|人影が|避難した/.test(text)) return "sad";
   if (/あはは|ははは|笑|嬉しい|褒められる|見事だ|よくやった|守れた|無事だし/.test(text)) return "laugh";
   if (/調べ|調査|報告|なるほど|見ての通り|欠片|邪霊化|原因|手紙|読んだ|聞く|らしい|かもしれない|中心は|足場も熱も|用意しておけ|霧が濃い/.test(text)) return "think";
-  if (/俺のカード|カードを戻す|元のカード|カードケース|デッキ|一緒に戦|戦いたい|カードで戦う|カードの子と一緒に/.test(text)) return "cards";
+  if (/俺のカード|カードを戻す|元のカード|カードケース|デッキ|一緒に戦|戦いたい|カードで戦う|カードの子と一緒に/.test(text)) return "smile";
   if (/ありがとう|礼はいらない|間に合った|ふう|また会おう|頼む|お願い|任せた|大丈夫|平気|気持ちは嬉しい/.test(text)) return "smile";
-  if (scene === "escort" && /カード/.test(text)) return "cards";
+  if (scene === "escort" && /カード/.test(text)) return "serious";
   return "serious";
 }
 function kyleFaceFor(who: string, text: string, scene: string): string {
@@ -2218,7 +2214,7 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
       const im = new Image(); im.decoding = "async"; im.src = ep.bg;
     }
     const idle2 = window.setTimeout(() => {
-      for (const src of [dopaBurst, dopaConfetti, dopaBossAura, dopaLaurel, dopaFrame, dopaUnlock, chestGold, cpCoin, gachaTicket, faceChuriaHappy, faceChuriaWorry, faceChuriaShock, faceChuriaSly, faceChuriaThink, faceChuriaSilly, faceChuriaSad, faceChuriaLaugh, faceChuriaSerious, faceKyleSerious, faceKyleShout, faceKyleSmile, faceKyleShock, faceKyleThink, faceKyleSad, faceKyleLaugh, faceKyleCards, faceKyleSummon, faceMeriaHappy, bgKyleFarewell, bgDemiraForest, bgForestShrine, bgNidiaPlains, bgEp2Forest]) {
+      for (const src of [dopaBurst, dopaConfetti, dopaBossAura, dopaLaurel, dopaFrame, dopaUnlock, chestGold, cpCoin, gachaTicket, faceChuriaHappy, faceChuriaWorry, faceChuriaShock, faceChuriaSly, faceChuriaThink, faceChuriaSilly, faceChuriaSad, faceChuriaLaugh, faceChuriaSerious, faceKyleSerious, faceKyleShout, faceKyleSmile, faceKyleShock, faceKyleThink, faceKyleSad, faceKyleLaugh, faceKyleSummon, faceMeriaHappy, bgKyleFarewell, bgDemiraForest, bgForestShrine, bgNidiaPlains, bgEp2Forest]) {
         const im = new Image(); im.decoding = "async"; im.src = src;
       }
     }, 1200);
@@ -2624,7 +2620,7 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
         foeCardNames: undefined as string[] | undefined,
         foeScale: undefined as number | undefined,
         foeName: (ep.n === 20 ? "予選のマスター" : ep.n === 21 ? "アミーナ" : ep.n === 23 ? "カイル" : undefined) as string | undefined,
-        foeArt: (ep.n === 21 ? aminaSerious : ep.n === 23 ? faceKyleCards : undefined) as string | undefined,
+        foeArt: (ep.n === 21 ? aminaSerious : ep.n === 23 ? faceKyleSerious : undefined) as string | undefined,
       };
     }
     // nda-story-hadi-oasis-v1 ピラミッド最終ウェーブは女王
