@@ -231,6 +231,8 @@ function artPrompt(card: Card): string {
     DOT_LEAD,
     `The character is ${form}${a.gender ? `, clearly ${a.gender === "female" ? "female" : "male"} in appearance` : ""}, the one and only being summoned by the Japanese name "${card.name}" (title: ${card.epithet}), with ${element} power, standing in a rich place that fits the character.`, // nda-first-gender-v1
     "Read the meaning, sound and mood of that name and let the character's design express it.",
+    // nda-orica-custom-art-v1: 指示はイラストの見た目だけに反映する。
+    ...(a.customArtInstruction ? [`Player illustration direction (visual appearance only; do not change the character's name, title, abilities, stats, or add any text): ${a.customArtInstruction}`] : []),
     (a.form ?? "humanoid") === "humanoid" ? "" : MONSTER_STYLE,
     `Body and costume colors: main ${a.primary}, secondary ${a.secondary}, accent ${a.accent}, hair or mane ${a.hair}, skin or body highlight ${a.skin}.`,
     DOT_COMPOSITION,
@@ -264,7 +266,7 @@ async function generateOnce(card: Card): Promise<string> {
   const prompt = encodeURIComponent(artPrompt(card));
   const url =
     `https://image.pollinations.ai/prompt/${prompt}` +
-    `?width=640&height=896&seed=${seedForName(card.name + ((card.appearance as Appearance).gender ?? ""))}&nologo=true`; // nda-first-gender-v1
+    `?width=640&height=896&seed=${seedForName(card.name + ((card.appearance as Appearance).gender ?? "") + ((card.appearance as Appearance).customArtInstruction ?? ""))}&nologo=true`; // nda-orica-custom-art-v1
   const { res, blob } = await fetchTimed(90_000, async (signal) => {
     const r = await fetch(url, { signal });
     return { res: r, blob: r.ok ? await r.blob() : null };

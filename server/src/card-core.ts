@@ -80,6 +80,8 @@ export interface Appearance {
   back: string; // none | cape | wings
   eye: string;
   gender?: "male" | "female"; // nda-first-gender-v1 最初の1体だけ
+  customArtInstruction?: string; // nda-orica-custom-art-v1 初回オリカだけ・イラスト指示（仕様には影響しない）
+  originalForced?: boolean;
 }
 
 // The card's stage design: background gradient + pattern and the floating
@@ -522,6 +524,8 @@ export function artPromptForCard(card: {
     "Ultra-detailed 16-bit retro JRPG pixel art with a very high dot density, visible square pixels, limited color palette, fine dithering shading, crisp dot art like a classic monster-collecting RPG illustration, not photorealistic, not a photograph, not painterly, not 3D render, not smooth vector art.",
     `The character is ${form}${a.gender ? `, clearly ${a.gender === "female" ? "female" : "male"} in appearance` : ""}, the one and only being summoned by the Japanese name "${card.name}" (title: ${card.epithet}).`, // nda-first-gender-v1
     "Read the meaning, sound and mood of that name and let the character's design express it.",
+    // nda-orica-custom-art-v1: プレイヤーの指示は見た目だけ。仕様・名前・二つ名は変えない。
+    ...(a.customArtInstruction ? [`Player illustration direction (visual appearance only; do not change the character's name, title, abilities, stats, or add any text): ${a.customArtInstruction}`] : []),
     monsterStyle,
     `The character stands in ${pattern.place}, a place that fits the character, and the background fills the entire picture edge to edge.`,
     `Body and costume colors: main ${a.primary}, secondary ${a.secondary}, accent ${a.accent}, hair or mane ${a.hair}, skin or body highlight ${a.skin}.`,

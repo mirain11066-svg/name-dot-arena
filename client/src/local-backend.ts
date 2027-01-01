@@ -327,13 +327,13 @@ function withBoxArt(card: StoredCard): StoredCard {
   // nda-ceruledge-art-v2: 固定絵 (speciesあり) のカードに
   // 箱絵をartUrlとして被せない。所持ソウブレイズの旧絵が
   // boxArtId経由で残るのを防ぎ、新絵を表示する。
-  if (card.appearance.species) return card;
+  if (card.appearance.species || card.appearance.customArtInstruction) return card; // nda-orica-custom-art-v1
   const src = card.boxArtId ? BOX_ART[card.boxArtId]?.src : undefined;
   return src ? { ...card, artUrl: src } : card;
 }
 
 function ensureBoxArt(card: StoredCard): StoredCard {
-  if (card.classId === "item" || card.appearance.species) return card;
+  if (card.classId === "item" || card.appearance.species || card.appearance.customArtInstruction) return card; // nda-orica-custom-art-v1
   if (card.boxArtId) return card;
   const s = db();
   s.boxClaims ??= {};
@@ -997,6 +997,9 @@ export const localActions: Record<string, (args: any) => Promise<any>> = {
     // nda-first-gender-v1: 最初の1体の性別を appearance に固定
     if (args.firstGender && mode === "monster" && !gen.appearance.species) {
       gen = { ...gen, appearance: { ...gen.appearance, gender: args.firstGender } };
+    }
+    if (args.customArtInstruction && mode === "monster" && !gen.appearance.species && !s.cards.some((c) => c.classId !== "item" && (!c.appearance?.species || c.appearance?.originalForced))) {
+      gen = { ...gen, appearance: { ...gen.appearance, customArtInstruction: String(args.customArtInstruction).slice(0, 160) } }; // nda-orica-custom-art-v1
     }
     if (mode === "item") {
       gen = {

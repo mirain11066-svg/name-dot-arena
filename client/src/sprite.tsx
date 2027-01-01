@@ -82,6 +82,8 @@ export interface Appearance {
   back: string;
   eye: string;
   gender?: "male" | "female"; // nda-first-gender-v1
+  customArtInstruction?: string; // nda-orica-custom-art-v1 初回オリカだけ・イラスト指示
+  originalForced?: boolean;
 }
 
 function shade(hex: string, f: number): string {

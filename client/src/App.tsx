@@ -1661,13 +1661,24 @@ function SummonView({
   // 完全消去確認と実行中フラグ。
   const [confirmErase, setConfirmErase] = useState(false);
   const [erasing, setErasing] = useState(false);
-  // nda-first-gender-v1: 最初の1体だけ性別を選べる（男／女／おまかせ）
-  // nda-first-gender-ready-v1 (2026-12-30 未來「ゲーム開いた時に
-  // チケットの初回性別選択のレイアウトが見えてしまう」):
-  // 所持カード読み込み前は cards が空で全員「最初の1体」に
-  // 見えていた。判定が確定するまで性別選択は描画しない。
-  const [firstGender, setFirstGender] = useState<"male" | "female" | null>(null);
-  const isFirstMonster = cardsReady && !cards.some((c) => c.classId !== "item");
+  // nda-orica-custom-art-v1 (2027-01-01 未來指示): 男性／女性／
+  // 特に気にしない選択はやめ、初回オリカ出しの時だけ
+  // オート／カスタムを選べる。カスタム指示はガチャを回す前に
+  // 入力し、イラストだけに反映する（仕様は今まで通り自動）。
+  // 所持カード読み込み前は判定が確定しないので描画しない。
+  const [oricaArtMode, setOricaArtMode] = useState<"auto" | "custom">("auto");
+  const [oricaCustomArt, setOricaCustomArt] = useState("");
+  const hasOriginalMonster = cards.some((c) => c.classId !== "item" && isContestEligible(c));
+  const showOricaArtMode = cardsReady && !hasOriginalMonster;
+  const customArtInstruction = showOricaArtMode && oricaArtMode === "custom" ? oricaCustomArt.trim().slice(0, 160) : "";
+  function validateOricaCustomArt(): boolean {
+    if (showOricaArtMode && oricaArtMode === "custom" && !oricaCustomArt.trim()) {
+      setNameError("カスタムのイラスト指示を入れてね");
+      document.getElementById("orica-custom-art")?.focus({ preventScroll: true });
+      return false;
+    }
+    return true;
+  }
   // nda-aikotoba-tutorial-v1 (2027-01-01 未來指示): チュートリアル中でも
   // 「データしょうきょ」「バトルスキップ」の実行が効くようにする。
   // 決定・チケット投入・生成開始のどの経路でも、段固定（モンスター／
@@ -1711,6 +1722,7 @@ function SummonView({
     // nda-aikotoba-monster-v1 / nda-aikotoba-tutorial-v1:
     // あいことば2件はカード生成に進めない（チケット不消費）。
     if (handlePasswordWord()) return;
+    if (!validateOricaCustomArt()) return; // nda-orica-custom-art-v1
     setNameError(null);
     setNameConfirmed(true);
     (document.activeElement as HTMLElement | null)?.blur?.();
@@ -2276,6 +2288,7 @@ function SummonView({
     // nda-tutorial-act-v1: 名前入力ステップでは投入させない（決定が先）
     // nda-tutorial-cancel-ticket-v1: 確定済みなら旧保存の名前ステップでも投入可
     if (tutorialStepId()?.endsWith("-name") && !nameConfirmed) return;
+    if (target === "monster" && !validateOricaCustomArt()) return; // nda-orica-custom-art-v1
     if (!name.trim()) {
       // nda-polish-ticket-empty-shake-v1: an empty ticket
       // dropped on a tier shakes and puts the cursor back
@@ -2617,7 +2630,7 @@ function SummonView({
   }
 
   const summon = useMutation({
-    mutationFn: async (v: { n: string; kind: "monster" | "item"; forceOriginal?: boolean }) => await api.generateCard({ name: v.n, mode: v.kind, tutorialGrant: isTutorialSummonStep(), ...(v.forceOriginal ? { forceOriginal: true } : {}), ...(v.kind === "monster" && isFirstMonster && firstGender ? { firstGender } : {}) }), // nda-first-gender-v1 nda-world-unique-owner-v1
+    mutationFn: async (v: { n: string; kind: "monster" | "item"; forceOriginal?: boolean }) => await api.generateCard({ name: v.n, mode: v.kind, tutorialGrant: isTutorialSummonStep(), ...(v.forceOriginal ? { forceOriginal: true } : {}), ...(v.kind === "monster" && customArtInstruction ? { customArtInstruction } : {}) }), // nda-orica-custom-art-v1 nda-world-unique-owner-v1
     onSuccess: (data) => {
       submitLockRef.current = false;
       // 高田健志's theme is not started here anymore: it
@@ -3855,14 +3868,23 @@ function SummonView({
               </button>
             )}
           </div>
-          {isFirstMonster && tutorialSlotLock() !== "item" && (
-            <div className="nda-first-gender font-dot" role="group" aria-label="最初の1体の性別">
-              <span className="nda-first-gender-label">性別</span>
-              {([["male", "男"], ["female", "女"], [null, "おまかせ"]] as const).map(([v, label]) => (
-                <button key={label} type="button" aria-pressed={firstGender === v}
-                  className={`nda-first-gender-btn${firstGender === v ? " nda-first-gender-btn--on" : ""}`}
-                  onClick={() => setFirstGender(v)}>{label}</button>
-              ))}
+          {showOricaArtMode && tutorialSlotLock() !== "item" && (
+            <div className="nda-orica-art-mode font-dot" role="group" aria-label="初回オリジナルカードのイラスト">
+              <div className="nda-orica-art-mode-row">
+                <span className="nda-orica-art-mode-label">イラスト</span>
+                {([["auto", "オート"], ["custom", "カスタム"]] as const).map(([v, label]) => (
+                  <button key={v} type="button" aria-pressed={oricaArtMode === v}
+                    className={`nda-orica-art-mode-btn${oricaArtMode === v ? " nda-orica-art-mode-btn--on" : ""}`}
+                    onClick={() => { setOricaArtMode(v); if (nameError) setNameError(null); }}>{label}</button>
+                ))}
+              </div>
+              {oricaArtMode === "custom" && (
+                <textarea id="orica-custom-art" value={oricaCustomArt} maxLength={160} rows={2}
+                  onChange={(e) => { setOricaCustomArt(e.target.value); if (nameError) setNameError(null); }}
+                  placeholder="見た目の指示（例：銀髪・青いマント・星空）"
+                  aria-label="カスタムイラストの指示"
+                  className="nda-orica-custom-art-input font-dot" />
+              )}
             </div>
           )}
           {nameError && (

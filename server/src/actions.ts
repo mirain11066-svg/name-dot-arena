@@ -2669,8 +2669,9 @@ function canonicalDesignFromJson(
 // 台帳に絵がある時だけ台帳の絵へ寄せる。
 async function upgradeToCanonical(ctx: Ctx, row: CardRow): Promise<CardRow> {
   if (row.classId === "item") return row;
-  // nda-first-gender-v1: 性別を選んだ最初の1体は台帳デザインへ寄せない
-  try { if ((JSON.parse(row.appearance) as { gender?: string }).gender) return row; } catch { /* ignore */ }
+  // nda-first-gender-v1 / nda-orica-custom-art-v1: 初回オリカの
+  // 個人指定（旧性別・カスタムイラスト）は台帳デザインへ寄せない。
+  try { const a = JSON.parse(row.appearance) as { gender?: string; customArtInstruction?: string }; if (a.gender || a.customArtInstruction) return row; } catch { /* ignore */ }
   if (generateFromName(row.name).appearance.species) return row;
   const canonical = await getCanonical(ctx, row.name).catch(() => null);
   if (!canonical) return row;
@@ -2938,6 +2939,8 @@ async function attachBoxArt(
 
 async function claimBoxArt(ctx: Ctx, row: CardRow): Promise<CardRow | null> {
   if (row.classId === "item") return null;
+  // nda-orica-custom-art-v1: カスタム指示がある初回オリカは箱絵で上書きしない。
+  try { if ((JSON.parse(row.appearance) as { customArtInstruction?: string }).customArtInstruction) return null; } catch { /* ignore */ }
   const db = ctx.db<typeof schema>();
   // Same name, same illustration: a name that already took a
   // picture out of the box re-attaches to that very picture
@@ -5044,7 +5047,7 @@ export const Actions = {
   generateCard: defineAction({
     description:
       "Summons the character determined by the given name and adds it to the collection (returns the existing card if that name was already summoned). Exact aliases resolve directly; any other input is read by the game's AI, which judges whether the player means a specific character from a work (summoning that fixed SP card, even from a typo, alternate writing, nickname or description) or wants an original character created from the name. With mode \"item\" (unlocked by claiming the collect-10 quest) the summoned card is stored as an item card instead of a monster card.",
-    request: z.object({ name: z.string().trim().min(1).max(96), mode: z.enum(["monster", "item"]).optional(), tutorialGrant: z.boolean().optional(), firstGender: z.enum(["male", "female"]).optional(), forceOriginal: z.boolean().optional() }), // nda-first-gender-v1 nda-world-unique-owner-v1
+    request: z.object({ name: z.string().trim().min(1).max(96), mode: z.enum(["monster", "item"]).optional(), tutorialGrant: z.boolean().optional(), firstGender: z.enum(["male", "female"]).optional(), forceOriginal: z.boolean().optional(), customArtInstruction: z.string().trim().min(1).max(160).optional() }), // nda-orica-custom-art-v1 nda-world-unique-owner-v1
     response: z.object({
       card: cardSchema,
       alreadyOwned: z.boolean(),
@@ -5058,6 +5061,21 @@ export const Actions = {
       const mode = args.mode ?? "monster";
       if (args.tutorialGrant) await grantTutorialTickets(ctx);
       await requireEnergy(ctx);
+      // nda-orica-custom-art-v1: カスタムは初回オリカだけ。既に
+      // オリジナルを持っている・SP段では指示を無効化する。
+      // 仕様生成には渡さず、appearance経由でイラスト生成だけに使う。
+      let customArtInstruction: string | undefined;
+      if (mode === "monster" && args.customArtInstruction) {
+        const ownedRows = await db.select().from(schema.cards);
+        const hasOriginal = ownedRows.some((r) => {
+          if (r.classId === "item") return false;
+          try {
+            const a = JSON.parse(r.appearance) as { species?: string; originalForced?: boolean };
+            return !a.species || !!a.originalForced || a.species === "generic-awakened";
+          } catch { return false; }
+        });
+        if (!hasOriginal) customArtInstruction = args.customArtInstruction.trim().slice(0, 160);
+      }
       // Every summon answer passes through here so a
       // Pokémon-human card always leaves with its dedicated
       // bundled illustration attached as artUrl.
@@ -5147,6 +5165,7 @@ export const Actions = {
             ...gen.appearance,
             originalForced: true,
             ...(args.firstGender ? { gender: args.firstGender } : {}),
+            ...(customArtInstruction ? { customArtInstruction } : {}), // nda-orica-custom-art-v1
           },
         } as GeneratedCard;
         const row = await insertGenerated(ctx, gen);
@@ -5229,9 +5248,14 @@ export const Actions = {
         !generateFromName(name).appearance.species
       ) {
         const canonical = await getCanonical(ctx, name).catch(() => null);
-        const canonicalGen = canonical
+        let canonicalGen = canonical
           ? canonicalDesignFromJson(canonical.cardJson, name)
           : null;
+        // nda-orica-custom-art-v1: 仕様は台帳の自動仕様のまま、
+        // イラスト指示だけをこの初回オリカへ付ける。
+        if (canonicalGen && customArtInstruction && !canonicalGen.appearance.species) {
+          canonicalGen = { ...canonicalGen, appearance: { ...canonicalGen.appearance, customArtInstruction } };
+        }
         if (canonical && canonicalGen) {
           try {
             const row = await insertGenerated(ctx, canonicalGen, true);
@@ -5311,6 +5335,10 @@ export const Actions = {
       if (args.firstGender && mode === "monster" && !gen.appearance.species && !gen.appearance.gender) {
         gen = { ...gen, appearance: { ...gen.appearance, gender: args.firstGender } };
       }
+      // nda-orica-custom-art-v1: 固定カードには付けない。オリカの絵だけ。
+      if (customArtInstruction && mode === "monster" && !gen.appearance.species) {
+        gen = { ...gen, appearance: { ...gen.appearance, customArtInstruction } };
+      }
       if (mode === "item") {
         // Item summoning: the card joins the collection's item
         // album, so it is stored with the item class and no fixed
@@ -5341,7 +5369,7 @@ export const Actions = {
         // 決定的フォールバックでも、最初の1枚を台帳に登録して
         // 以後全員同じカードにする。登録レースで負けた場合は
         // 勝ったデザインへ自分の行も寄せる。
-        if (mode === "monster" && !gen.appearance.species && !args.firstGender) { // nda-first-gender-v1 性別指定の最初の1体は台帳に入れない（他プレイヤーへ固定しない）
+        if (mode === "monster" && !gen.appearance.species && !args.firstGender && !gen.appearance.customArtInstruction) { // nda-orica-custom-art-v1 カスタム初回オリカは台帳に入れない（他プレイヤーへ固定しない）
           await registerCanonical(ctx, {
             name: gen.name,
             cardJson: JSON.stringify(gen),
@@ -5564,11 +5592,15 @@ export const Actions = {
           clientGenerate: false,
         };
       }
+      // nda-orica-custom-art-v1: カスタム初回オリカは台帳絵・箱絵を
+      // 使わず、指示入りの絵を生成する。
+      let hasCustomArt = false;
+      try { hasCustomArt = !!(JSON.parse(row.appearance) as { customArtInstruction?: string }).customArtInstruction; } catch { /* ignore */ }
       // 正規カード台帳 first: if this name was already
       // registered (device-generated card integrated via QR /
       // online / upload), its canonical illustration is the
       // shared one for everyone — duplicates are discarded.
-      const canonical = await getCanonical(ctx, row.name);
+      const canonical = hasCustomArt ? null : await getCanonical(ctx, row.name);
       if (canonical?.artBlobKey) {
         const db2 = ctx.db<typeof schema>();
         await db2
@@ -5586,7 +5618,7 @@ export const Actions = {
       // illustration is claimed for this name instead of
       // generating a new picture. Generation below is only
       // for names the box cannot cover.
-      const boxed = await claimBoxArt(ctx, row);
+      const boxed = hasCustomArt ? null : await claimBoxArt(ctx, row); // nda-orica-custom-art-v1
       if (boxed?.artBlobKey) {
         // nda-original-same-name-v1: 箱絵も台帳へ。先に登録
         // された絵があればそちらが正で、自分の行も寄せる。
@@ -5623,7 +5655,7 @@ export const Actions = {
       // によらず台帳へ（最初の絵が正）。レースで負けたら
       // 勝った絵へ自分の行も寄せて返す。
       let finalArtKey = withArt.artBlobKey;
-      if (row.classId !== "item") {
+      if (row.classId !== "item" && !hasCustomArt) { // nda-orica-custom-art-v1
         const canonicalArt = await registerCanonical(ctx, {
           name: row.name,
           cardJson: JSON.stringify(await toCard(ctx, withArt)),
@@ -5670,10 +5702,14 @@ export const Actions = {
       const validated = validateArtBytes(bytes);
       if (!validated) throw new Error("イラストのサイズ・形式が基準を満たしていません");
       const hash = await sha256Hex(bytes);
+      // nda-orica-custom-art-v1: カスタム絵は個人の初回オリカ用。
+      // 台帳の既存絵で捨てず、台帳へも登録しない。
+      let hasCustomArt = false;
+      try { hasCustomArt = !!(JSON.parse(row.appearance) as { customArtInstruction?: string }).customArtInstruction; } catch { /* ignore */ }
       // Canonical first-wins: a different picture already
       // registered for this name stands; this upload is a
       // duplicate and is discarded.
-      const existing = await getCanonical(ctx, row.name);
+      const existing = hasCustomArt ? null : await getCanonical(ctx, row.name); // nda-orica-custom-art-v1
       if (existing?.artBlobKey && existing.artHash !== hash) {
         await db
           .update(schema.cards)
@@ -5705,7 +5741,7 @@ export const Actions = {
       }
       // nda-original-same-name-v1: アップロード絵も台帳へ。
       const canonical =
-        row.classId !== "item"
+        row.classId !== "item" && !hasCustomArt
           ? await registerCanonical(ctx, {
               name: row.name,
               cardJson: JSON.stringify(await toCard(ctx, row)),
