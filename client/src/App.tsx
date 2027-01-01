@@ -900,7 +900,8 @@ function playEjectBoom(tier: number, variant: number) {
   const notes = 2 + tier;
   const gap = 0.052 + variant * 0.009;
   for (let i = 0; i < notes; i++) {
-    const freq = scale[(variant + i) % scale.length] * (i >= 6 ? 1.5 : 1);
+    const idx = variant % 2 ? (variant + notes - 1 - i) : (variant + i); // nda-dopa-v3: 上り/下りが毎回変わる
+    const freq = scale[((idx % scale.length) + scale.length) % scale.length] * (i >= 6 ? 1.5 : 1);
     seTone(ctx, out, freq, t + 0.03 + i * gap, 0.42, "triangle", 0.045 + tier * 0.006);
     if (tier >= 3) seTone(ctx, out, freq * 2, t + 0.03 + i * gap, 0.3, "sine", 0.02);
   }
@@ -2896,7 +2897,7 @@ function SummonView({
   const preColor = rarityUp ? (RARITY_COLOR[fakeRarity] ?? "#38bdf8") : ejectColor;
   const ejectDelay = ejectFxRef.current?.delay ?? 0;
   const ejectSeed = ejectFxRef.current?.seed ?? clunkSeedRef.current;
-  const ejectVariant = ejectSeed % 4;
+  const ejectVariant = ejectSeed % 8; // nda-dopa-v3: 4種→8種
   // seed固定の疑似乱数: 再描画しても粒子の配置が跳ねない。
   const ejectRand = (i: number, salt = 0) => {
     let x = (ejectSeed ^ Math.imul(i + 1, 0x9e3779b1) ^ Math.imul(salt + 7, 0x85ebca6b)) >>> 0;
@@ -3317,9 +3318,9 @@ function SummonView({
                       } as CSSProperties} />
                   )}
                   {/* 光柱: variantで一本/二本が変わる */}
-                  {preTier >= 2 && (ejectVariant % 2 === 1 ? [36, 64] : [50]).map((x, i) => (
+                  {preTier >= 2 && (ejectVariant % 4 === 3 ? [28, 50, 72] : ejectVariant % 2 === 1 ? [36, 64] : [50]).map((x, i) => (
                     <span key={`pillar-${i}`} className="nda-eject-pillar" aria-hidden="true"
-                      style={{ left: `${x}%`, background: `linear-gradient(180deg, transparent 0%, ${preColor}66 30%, #ffffffd9 72%, #ffffff 100%)`, width: `${(ejectVariant % 2 === 1 ? 15 : 30) + preTier * 8}%`, animationDelay: `${Math.max(0, ejectDelay - 700) + i * 90}ms` }} />
+                      style={{ left: `${x}%`, background: `linear-gradient(180deg, transparent 0%, ${preColor}66 30%, #ffffffd9 72%, #ffffff 100%)`, width: `${(ejectVariant % 4 === 3 ? 11 : ejectVariant % 2 === 1 ? 15 : 30) + preTier * 8}%`, animationDelay: `${Math.max(0, ejectDelay - 700) + i * 90}ms` }} />
                   ))}
                   {preTier >= 2 && Array.from({ length: preTier * 6 }, (_, i) => {
                     const size = 3 + ejectRand(i, 11) * 8;
@@ -3357,6 +3358,26 @@ function SummonView({
                       const side = i % 2 ? 1 : -1;
                       dx = side * (85 + preTier * 20 + ejectRand(i, 32) * 200);
                       dy = -ejectRand(i, 33) * 210 + 45;
+                    } else if (ejectVariant === 4) {
+                      // 渦巻き外向き: 螺旋に広がる
+                      const angle = (i / count) * Math.PI * 4.2 + jitter * 0.4;
+                      const dist = 60 + (i / count) * (150 + preTier * 34);
+                      dx = Math.cos(angle) * dist; dy = Math.sin(angle) * dist * 0.9;
+                    } else if (ejectVariant === 5) {
+                      // クロス: X字の2本線に沿って飛ぶ
+                      const t = (i / count - 0.5) * 2;
+                      const diag = i % 2 ? 1 : -1;
+                      dx = t * (170 + preTier * 30); dy = diag * t * (130 + preTier * 22) + (jitter - 0.5) * 36;
+                    } else if (ejectVariant === 6) {
+                      // 流星雨: 上から斜めに降り注ぐ
+                      dx = (jitter - 0.5) * 340 - 70;
+                      dy = 120 + ejectRand(i, 32) * 190;
+                    } else if (ejectVariant === 7) {
+                      // 双螺旋: 2本の螺旋が絡んで広がる
+                      const side = i % 2 ? 1 : -1;
+                      const angle = (i / count) * Math.PI * 3 + side * Math.PI;
+                      const dist = 80 + preTier * 24 + ejectRand(i, 32) * 120;
+                      dx = Math.cos(angle) * dist; dy = Math.sin(angle) * dist * 1.05 - 30;
                     } else {
                       const angle = (i / count) * Math.PI * 2 + (jitter - 0.5) * 0.55 + (ejectVariant === 1 ? 0.65 : 0);
                       const dist = 95 + preTier * 26 + ejectRand(i, 32) * 130;
@@ -3378,6 +3399,25 @@ function SummonView({
                     <span className="nda-eject-flash2 nda-eject-flash3" aria-hidden="true"
                       style={{ background: "radial-gradient(circle at 50% 42%, #ffffff 0%, rgba(255,95,162,.55) 30%, rgba(94,234,212,.45) 52%, transparent 74%)", animationDelay: `${ejectDelay + 360}ms` }} />
                   )}
+                  {/* nda-dopa-v3: 斜め斬撃ストリーク（SR以上・向きは毎回変わる） */}
+                  {preTier >= 2 && Array.from({ length: 3 + preTier * 2 }, (_, i) => (
+                    <span key={`slash-${i}`} className="nda-eject-slash" aria-hidden="true"
+                      style={{ top: `${8 + ejectRand(i, 91) * 70}%`, background: `linear-gradient(90deg, transparent, ${i % 3 === 0 ? "#ffffff" : preColor}, transparent)`, animationDelay: `${ejectDelay + ejectRand(i, 92) * 320}ms`, ["--slash-dir" as string]: ejectVariant % 2 ? "-1" : "1", ["--slash-rot" as string]: `${Math.round(-24 + ejectRand(i, 93) * 20)}deg` } as CSSProperties} />
+                  ))}
+                  {/* nda-dopa-v3: 両上隅からの星シャワー（SSR以上） */}
+                  {preTier >= 3 && Array.from({ length: 10 + preTier * 5 }, (_, i) => {
+                    const side = i % 2 ? 1 : -1;
+                    const size = 7 + ejectRand(i, 94) * 13;
+                    return (
+                      <span key={`starshower-${i}`} className="nda-eject-starshower" aria-hidden="true"
+                        style={{ left: side < 0 ? "2%" : "98%", width: size, height: size, background: preTier >= 4 ? `hsl(${Math.floor(ejectRand(i, 95) * 360)} 95% 72%)` : [preColor, "#ffd76a", "#ffffff"][i % 3], filter: `drop-shadow(0 0 8px ${preColor})`, animationDelay: `${ejectDelay + 60 + ejectRand(i, 96) * 420}ms`, ["--dx" as string]: `${Math.round(side * -(90 + ejectRand(i, 97) * 240))}px`, ["--dy" as string]: `${Math.round(190 + ejectRand(i, 98) * 280)}px`, ["--rot" as string]: `${Math.round(220 + ejectRand(i, 99) * 460)}deg` } as CSSProperties} />
+                    );
+                  })}
+                  {/* nda-dopa-v3: UR/LRだけ虹色ハローが二重に広がる */}
+                  {preTier >= 4 && [0, 1].map((i) => (
+                    <span key={`halo-${i}`} className="nda-eject-halo" aria-hidden="true"
+                      style={{ animationDelay: `${ejectDelay + 90 + i * 240}ms` }} />
+                  ))}
                   {/* UR/LRは紙吹雪が降ってくる */}
                   {preTier >= 4 && Array.from({ length: 20 + (preTier - 4) * 16 }, (_, i) => (
                     <span key={`confetti-${i}`} className="nda-eject-confetti" aria-hidden="true"
@@ -8347,7 +8387,6 @@ function ProfileSetup({
             </button>
           );
         })}
-        <span className="nda-avatar-v3__vs font-dot" aria-hidden="true">VS</span>
       </div>
 
       <section className="nda-avatar-v3__sheet">
