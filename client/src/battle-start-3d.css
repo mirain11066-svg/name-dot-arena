@@ -36,10 +36,10 @@
 /* 味方: 下から迫りながら縦回転2回転してバツンと着地 */
 @keyframes entrance-in-me {
   0% {
-    transform: translateY(150px) translateZ(-340px) rotateY(-720deg) rotateX(46deg) scale(0.52);
+    transform: translateY(110px) translateZ(-150px) rotateY(-720deg) rotateX(38deg) scale(0.8);
   }
   62% {
-    transform: translateY(-20px) translateZ(150px) rotateY(0deg) rotateX(-9deg) scale(1.3);
+    transform: translateY(-16px) translateZ(110px) rotateY(0deg) rotateX(-8deg) scale(1.22);
   }
   78% {
     transform: translateY(5px) translateZ(0) rotateY(0deg) rotateX(2.5deg) scale(0.94);
@@ -54,10 +54,10 @@
 /* 相手: 上から迫りながら逆回転2回転してバツンと着地 */
 @keyframes entrance-in-foe {
   0% {
-    transform: translateY(-150px) translateZ(-340px) rotateY(720deg) rotateX(-46deg) scale(0.52);
+    transform: translateY(-110px) translateZ(-150px) rotateY(720deg) rotateX(-38deg) scale(0.8);
   }
   62% {
-    transform: translateY(20px) translateZ(150px) rotateY(0deg) rotateX(9deg) scale(1.3);
+    transform: translateY(16px) translateZ(110px) rotateY(0deg) rotateX(8deg) scale(1.22);
   }
   78% {
     transform: translateY(-5px) translateZ(0) rotateY(0deg) rotateX(-2.5deg) scale(0.94);
@@ -309,4 +309,63 @@ html[data-nda-arena-live="0"] .battle-arena.nda-battle-start-shake {
   filter: none;
   border-radius: 18px;
   box-shadow: 0 14px 16px rgba(0, 0, 0, 0.55);
+}
+
+/* nda-entrance-visible-v1 (2027-01-02 未來「回転演出が見えない」):
+   実戦闘で確認した原因は3つ。
+   (1) FPS30設定の .battle-arena * {animation-duration:0.01s} が
+       登場回転まで潰していた。
+   (2) prefers-reduced-motion の全体 0.01s 化も同じく潰し、
+       さらに登場間隔が130msに縮んで回転途中で外れていた。
+   (3) 開始直後は小さい遠景(scale .52 / translateZ -340)で
+       フレーム落ちすると着地姿勢へ跳んで回転が見えなかった。
+   対策: 回転は battle-start-3d.ts が付ける専用クラスで
+   0.85s を保証し(間隔・FPS・reduced-motionに潰されない)、
+   開始姿勢を大きく近くして回転の全行程を見せる。
+   クオリティ・厚み・裏面・バチィン音は不変、少し遅く迫力維持。 */
+.battle-arena .fighter-slot--entrance-waiting {
+  will-change: transform;
+}
+.battle-arena .fighter-slot.nda-entrance-spin-me,
+.battle-arena .fighter-slot.nda-entrance-spin-foe {
+  will-change: transform;
+  animation-duration: 0.85s !important;
+  animation-timing-function: cubic-bezier(0.22, 0.9, 0.32, 1) !important;
+  animation-iteration-count: 1 !important;
+  animation-fill-mode: both !important;
+}
+.battle-arena .fighter-slot.nda-entrance-spin-me {
+  animation-name: entrance-in-me !important;
+}
+.battle-arena .fighter-slot.nda-entrance-spin-foe {
+  animation-name: entrance-in-foe !important;
+}
+/* FPS30 / reduced-motion の全体潰しから登場まわりだけ除外 */
+html[data-nda-fps="30"] .battle-arena .fighter-slot.nda-entrance-spin-me,
+html[data-nda-fps="30"] .battle-arena .fighter-slot.nda-entrance-spin-foe {
+  animation-duration: 0.85s !important;
+}
+html[data-nda-fps="30"] .battle-arena .fighter-slot.nda-battle-start-hit::before {
+  animation-duration: 0.5s !important;
+}
+html[data-nda-fps="30"] .battle-arena .fighter-slot.nda-battle-start-hit::after {
+  animation-duration: 0.62s !important;
+}
+html[data-nda-fps="30"] .battle-arena.nda-battle-start-shake {
+  animation-duration: 0.22s !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .battle-arena .fighter-slot.nda-entrance-spin-me,
+  .battle-arena .fighter-slot.nda-entrance-spin-foe {
+    animation-duration: 0.85s !important;
+  }
+  .battle-arena .fighter-slot.nda-battle-start-hit::before {
+    animation: nda-battle-start-shock 0.5s cubic-bezier(0.16, 0.9, 0.3, 1) both !important;
+  }
+  .battle-arena .fighter-slot.nda-battle-start-hit::after {
+    animation: nda-battle-start-shock 0.62s cubic-bezier(0.16, 0.9, 0.3, 1) 0.08s both !important;
+  }
+  .battle-arena.nda-battle-start-shake {
+    animation: nda-battle-start-shake 0.22s ease-out both !important;
+  }
 }

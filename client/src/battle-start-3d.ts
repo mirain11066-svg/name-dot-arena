@@ -43,8 +43,28 @@ function dopaHit(slot: HTMLElement): void {
     window.clearTimeout(entranceLiveTimer);
     entranceLiveTimer = window.setTimeout(() => {
       liveArena.classList.remove("nda-entrance-live");
-    }, 700);
+    }, 980);
   }
+  // nda-entrance-visible-v1: 回転を専用クラスで0.85s保証する。
+  // FPS30/reduced-motionの全体アニメ潰しと、reduced時の短い
+  // 登場間隔(130ms)で回転が途中で外れる問題への対策。
+  // 方向は行で判定し、終わったら外す。
+  const spinClass = slot.closest(".foe-row")
+    ? "nda-entrance-spin-foe"
+    : "nda-entrance-spin-me";
+  slot.classList.remove("nda-entrance-spin-me", "nda-entrance-spin-foe");
+  slot.classList.add(spinClass);
+  // React の再描画で className が書き戻されても回転を守る印。
+  // watchSlot 側が消えたら付け直す (reduced-motion の短い
+  // 登場間隔でも最後まで回る)。
+  slot.dataset.ndaSpin = spinClass;
+  slot.dataset.ndaSpinStart = String(performance.now());
+  window.setTimeout(() => {
+    delete slot.dataset.ndaSpin;
+    delete slot.dataset.ndaSpinStart;
+    slot.style.animationDelay = "";
+    slot.classList.remove(spinClass);
+  }, 920);
   const now = performance.now();
   // 同じ登場の二重検知を避ける。1枚ごとの間隔は空く前提。
   if (now - lastHitAt < 90) return;
@@ -81,6 +101,7 @@ export function installBattleStart3d(): void {
   document.documentElement.dataset.battleStartSound = "nda-battle-start-bachiin-v1";
   document.documentElement.dataset.nda3dPerf = "nda-3d-perf-v3";
   document.documentElement.dataset.battleStartBackfix = "nda-3d-backfix-v1";
+  document.documentElement.dataset.entranceVisible = "nda-entrance-visible-v1";
   void loadAudioBuffer(bachiinSe as string);
 
   const seenWaiting = new WeakSet<HTMLElement>();
@@ -112,6 +133,16 @@ export function installBattleStart3d(): void {
   const watchSlot = (slot: HTMLElement) => {
     if (slotObservers.has(slot)) return;
     const obs = new MutationObserver(() => {
+      const spin = slot.dataset.ndaSpin;
+      if (spin && !slot.classList.contains(spin)) {
+        // 付け直しで回転が最初からにならないよう経過分だけ
+        // 負の delay で途中から再開する。
+        const start = Number(slot.dataset.ndaSpinStart || 0);
+        if (start) {
+          slot.style.animationDelay = `-${Math.round(performance.now() - start)}ms`;
+        }
+        slot.classList.add(spin);
+      }
       if (
         seenWaiting.has(slot) &&
         !slot.classList.contains("fighter-slot--entrance-waiting")
