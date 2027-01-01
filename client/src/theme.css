@@ -21758,3 +21758,19 @@ html[data-nda-fps="30"] .nda-dopa-rays,html[data-nda-fps="30"] .nda-rarityup-con
 .dqw-skill-icon{border-radius:0 !important;border:2px solid #000 !important;
   clip-path:polygon(25% 0,75% 0,100% 25%,100% 75%,75% 100%,25% 100%,0 75%,0 25%);
   box-shadow:2px 2px 0 rgba(0,0,0,.55) !important}
+
+/* nda-waza-cutin-gold-v1 (2027-01-01 未來指示「バトル時のわざ
+   カットイン文字が茶色なので、もっと金でガチドパに」):
+   明るい金グラデ＋白い芯＋強い発光、帯は黒地に金縁で文字を立てる。 */
+.nda-cutin-skill-name{
+  background:linear-gradient(180deg,#ffffff 0%,#fff6c8 18%,#ffe45c 38%,#ffc400 52%,#fff9d6 60%,#ffcf2e 78%,#ffe98a 100%) !important;
+  -webkit-background-clip:text !important;background-clip:text !important;color:transparent !important;
+  -webkit-text-stroke:1px rgba(122,72,0,.85) !important;
+  filter:drop-shadow(0 2px 0 rgba(122,72,0,.95)) drop-shadow(0 0 10px rgba(255,214,64,1)) drop-shadow(0 0 26px rgba(255,180,0,.95)) !important;
+  animation:nda-waza-gold-pulse .5s ease-in-out infinite alternate}
+@keyframes nda-waza-gold-pulse{from{filter:drop-shadow(0 2px 0 rgba(122,72,0,.95)) drop-shadow(0 0 8px rgba(255,214,64,.9)) drop-shadow(0 0 20px rgba(255,180,0,.8))}to{filter:drop-shadow(0 2px 0 rgba(122,72,0,.95)) drop-shadow(0 0 14px rgba(255,230,120,1)) drop-shadow(0 0 34px rgba(255,190,0,1)) brightness(1.12)}}
+.attack-zoom-band>div{
+  background:linear-gradient(90deg,transparent 0%,rgba(12,8,0,.92) 12%,rgba(38,24,0,.96) 50%,rgba(12,8,0,.92) 88%,transparent 100%) !important;
+  border-top:3px solid #ffd94a;border-bottom:3px solid #ffd94a;
+  box-shadow:0 0 34px rgba(255,190,0,.75),0 10px 28px rgba(0,0,0,.6) !important}
+@media (prefers-reduced-motion: reduce){.nda-cutin-skill-name{animation:none !important}}

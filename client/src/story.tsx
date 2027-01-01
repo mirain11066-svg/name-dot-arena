@@ -2103,6 +2103,7 @@ const ADV_CSS = `
 @keyframes ndaAdvIn { from { opacity:0; transform:translateY(14px);} to { opacity:1; transform:none;} }
 @keyframes ndaAdvPop { 0% { opacity:0; transform:translateY(46%) scale(.7);} 60% { opacity:1; transform:translateY(-4%) scale(1.04);} 100% { opacity:1; transform:none;} }
 @keyframes ndaAdvFloat { 0%,100% { transform:translateY(0);} 50% { transform:translateY(-8px);} }
+@keyframes ndaReiSway { 0%,100% { transform:translateY(0) rotate(-.7deg);} 25% { transform:translateY(-4px) rotate(.2deg);} 50% { transform:translateY(-7px) rotate(.8deg);} 75% { transform:translateY(-3px) rotate(-.1deg);} } /* nda-rei-sway-v1 */
 @keyframes ndaAdvBob { 0%,100% { transform:translateY(0);} 50% { transform:translateY(-5px);} }
 @keyframes ndaAdvScroll { from { background-position:50% 100%; transform:scale(1.12);} to { background-position:50% 0%; transform:scale(1.12);} }
 @keyframes ndaAdvWave { 0% { opacity:0; transform:scale(1.6); letter-spacing:.4em;} 30% { opacity:1; transform:scale(1);} 80% { opacity:1;} 100% { opacity:0; transform:scale(.96);} }
@@ -3149,8 +3150,10 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
                       // transform/filterを上書きさせない
                       animation: !onStage ? undefined
                         : scene === "pop" && c.who === "チュリア" && line.who === "チュリア" ? "ndaAdvPop .55s cubic-bezier(.2,1.6,.4,1)"
+                        : c.who === "レイ" ? "ndaReiSway 2.6s ease-in-out infinite" // nda-rei-sway-v1 会話時gif風揺れ
                         : c.small ? `ndaAdvFloat 2.2s ease-in-out ${i * 0.35}s infinite`
                         : side === "left" ? "ndaAdvEnterLeft .5s ease" : "ndaAdvEnterRight .5s ease",
+                      transformOrigin: c.who === "レイ" ? "50% 100%" : undefined,
                     }} />
                 </div>
               );
