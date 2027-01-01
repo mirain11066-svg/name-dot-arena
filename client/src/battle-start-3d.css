@@ -1,4 +1,4 @@
-/* nda-battle-start-3d-dopa-v1 (2027-01-02 未來指示):
+/* nda-battle-start-3d-dopa-v2 (2027-01-02 未來指示):
    バトル開始時、カードが1枚ずつ回転してバツン！と勢いよく
    迫力満点に3Dでドパッと出る。既存の登場キーフレーム
    (theme.css の entrance-in-me / entrance-in-foe) を
@@ -37,15 +37,15 @@
 @keyframes entrance-in-me {
   0% {
     opacity: 0;
-    transform: translateY(120px) translateZ(-260px) rotateY(-720deg) rotateX(38deg) scale(0.6);
+    transform: translateY(150px) translateZ(-340px) rotateY(-720deg) rotateX(46deg) scale(0.52);
   }
   18% { opacity: 1; }
   62% {
     opacity: 1;
-    transform: translateY(-14px) translateZ(90px) rotateY(0deg) rotateX(-7deg) scale(1.14);
+    transform: translateY(-20px) translateZ(150px) rotateY(0deg) rotateX(-9deg) scale(1.3);
   }
   78% {
-    transform: translateY(5px) translateZ(0) rotateY(0deg) rotateX(2.5deg) scale(0.97);
+    transform: translateY(5px) translateZ(0) rotateY(0deg) rotateX(2.5deg) scale(0.94);
   }
   90% {
     transform: translateY(-2px) rotateX(-1deg) scale(1.015);
@@ -59,15 +59,15 @@
 @keyframes entrance-in-foe {
   0% {
     opacity: 0;
-    transform: translateY(-120px) translateZ(-260px) rotateY(720deg) rotateX(-38deg) scale(0.6);
+    transform: translateY(-150px) translateZ(-340px) rotateY(720deg) rotateX(-46deg) scale(0.52);
   }
   18% { opacity: 1; }
   62% {
     opacity: 1;
-    transform: translateY(14px) translateZ(90px) rotateY(0deg) rotateX(7deg) scale(1.14);
+    transform: translateY(20px) translateZ(150px) rotateY(0deg) rotateX(9deg) scale(1.3);
   }
   78% {
-    transform: translateY(-5px) translateZ(0) rotateY(0deg) rotateX(-2.5deg) scale(0.97);
+    transform: translateY(-5px) translateZ(0) rotateY(0deg) rotateX(-2.5deg) scale(0.94);
   }
   90% {
     transform: translateY(2px) rotateX(1deg) scale(1.015);
@@ -87,8 +87,8 @@
   width: 96%;
   aspect-ratio: 2.4;
   border-radius: 50%;
-  border: 4px solid rgba(255, 214, 64, 0.95);
-  box-shadow: 0 0 22px rgba(255, 170, 0, 0.75);
+  border: 6px solid rgba(255, 230, 0, 0.98);
+  box-shadow: 0 0 0 3px rgba(0,0,0,.55), 0 0 30px rgba(255, 200, 0, 0.9);
   transform: translateX(-50%) scale(0.35);
   opacity: 1;
   pointer-events: none;
@@ -97,7 +97,7 @@
 }
 @keyframes nda-battle-start-shock {
   0% { transform: translateX(-50%) scale(0.35); opacity: 1; }
-  100% { transform: translateX(-50%) scale(1.9); opacity: 0; }
+  100% { transform: translateX(-50%) scale(2.6); opacity: 0; }
 }
 /* 着地ごとの小さな画面揺れ */
 .battle-arena.nda-battle-start-shake {
@@ -105,8 +105,8 @@
 }
 @keyframes nda-battle-start-shake {
   0% { transform: translateY(0); }
-  30% { transform: translateY(3px); }
-  60% { transform: translateY(-2px); }
+  30% { transform: translateY(6px); }
+  60% { transform: translateY(-4px); }
   100% { transform: translateY(0); }
 }
 
@@ -115,4 +115,17 @@
   .battle-arena.nda-battle-start-shake {
     animation: none;
   }
+}
+
+/* nda-battle-start-3d-dopa-v2: 着地の二重衝撃波と白フラッシュ */
+.battle-arena .fighter-slot.nda-battle-start-hit::after {
+  content: ""; position: absolute; left: 50%; bottom: 4%;
+  width: 96%; aspect-ratio: 2.4; border-radius: 50%;
+  border: 4px solid rgba(255,255,255,.95);
+  transform: translateX(-50%) scale(0.3); opacity: 1;
+  pointer-events: none; z-index: 5;
+  animation: nda-battle-start-shock 0.62s cubic-bezier(0.16,0.9,0.3,1) 0.08s both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .battle-arena .fighter-slot.nda-battle-start-hit::after { animation: none; }
 }

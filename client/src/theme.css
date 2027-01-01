@@ -22206,3 +22206,22 @@ html[data-nda-fps="30"] .nda-eject-slash,html[data-nda-fps="30"] .nda-eject-star
 }
 .nda-tradefx-back span{color:#fff;text-shadow:2px 2px 0 #7c2d5e,0 0 14px rgba(255,170,220,.9)}
 .nda-tradefx-back span:nth-child(2n){color:#fde68a}
+
+/* nda-waza-cutin-flat-v2 (2027-01-02 未來指示「わざカットインの
+   技名の色、雰囲気があまりにも良くない。AI味消して、茶色に
+   なってる」): 金グラデ文字＋茶色の縁・影・発光パルスが重なって
+   濁った茶色に見えていた。グラデーション文字とぼかし発光を
+   全廃し、ゲーム風ドットの平たい色にする。技名は平たい
+   明るい黄色、白い芯なし、黒の段差影だけ。帯は平たい紺黒に
+   黄色の段差縁。 */
+.nda-cutin-skill-name{
+  background:none !important;
+  -webkit-background-clip:border-box !important;background-clip:border-box !important;
+  color:#ffe600 !important;-webkit-text-fill-color:#ffe600 !important;
+  -webkit-text-stroke:0 !important;
+  text-shadow:2px 0 0 #000,-2px 0 0 #000,0 2px 0 #000,0 -2px 0 #000,2px 2px 0 #000,-2px 2px 0 #000,2px -2px 0 #000,-2px -2px 0 #000,4px 4px 0 rgba(0,0,0,.85) !important;
+  filter:none !important;animation:none !important}
+.attack-zoom-band>div{
+  background:#10142e !important;
+  border-top:4px solid #ffe600;border-bottom:4px solid #ffe600;
+  box-shadow:0 6px 0 rgba(0,0,0,.8) !important}
