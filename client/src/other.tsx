@@ -27,6 +27,7 @@ import { ensureIllustration } from "./real-art";
 import { unlockWithObtainPopup } from "./obtain-popup"; // nda-gacha-skin-kaihou-v1
 import { skipBattleTutorial, type TutorialKind } from "./tutorial"; // nda-aikotoba-monster-v1
 import { isBattleSkipWord, isDataEraseWord, performDataErase } from "./password-words"; // nda-aikotoba-monster-v1
+import { getOricaArtSetting, setOricaArtSetting, type OricaArtMode } from "./orica-art-setting"; // nda-orica-art-settings-v1
 
 const FIELDS = actionFields<typeof Actions>();
 type MailHub = ApiResponse<typeof api, "listMail">;
@@ -87,6 +88,8 @@ function SettingsView({ onTutorial }: { onTutorial: (kind: TutorialKind) => void
   const [homeBgm, setHomeBgm] = useState(() => { try { return localStorage.getItem("nda-home-bgm-choice") ?? "10"; } catch { return "random"; } });
   const [battleBgm, setBattleBgm] = useState(() => { try { return localStorage.getItem("nda-battle-bgm-choice") ?? "random"; } catch { return "random"; } }); // nda-battle-bgm-choice-v1
   const [gachaSkin, setGachaSkin] = useState(() => { try { return localStorage.getItem("nda-gacha-skin-choice") ?? "default"; } catch { return "default"; } }); // nda-gacha-skin-yumehyou-v1
+  const [oricaArt, setOricaArt] = useState(getOricaArtSetting); // nda-orica-art-settings-v1
+  const chooseOricaArt = (mode: OricaArtMode, instruction = oricaArt.instruction) => setOricaArt(setOricaArtSetting(mode, instruction));
   const chooseHome = (key: string, value: string, set: (v: string) => void) => {
     set(value);
     try { localStorage.setItem(key, value); } catch { /* ignore */ }
@@ -116,6 +119,26 @@ function SettingsView({ onTutorial }: { onTutorial: (kind: TutorialKind) => void
             );
           })}
         </div>
+      </section>
+      <section aria-label="初回オリカのイラスト設定" data-nda-orica-settings="v1" className="mt-3 rounded-2xl px-4 py-3" style={panelStyle}>
+        <h3 className="font-dot text-[16px] text-[#7a5200]">初回オリカのイラスト</h3>
+        <div className="nda-orica-art-mode nda-orica-art-mode--settings font-dot" role="radiogroup" aria-label="初回オリカのイラストを選ぶ">
+          <div className="nda-orica-art-mode-row">
+            {([["auto", "オート"], ["custom", "カスタム"]] as const).map(([v, label]) => (
+              <button key={v} type="button" role="radio" aria-checked={oricaArt.mode === v}
+                className={`nda-orica-art-mode-btn${oricaArt.mode === v ? " nda-orica-art-mode-btn--on" : ""}`}
+                onClick={() => chooseOricaArt(v)}>{label}</button>
+            ))}
+          </div>
+          {oricaArt.mode === "custom" && (
+            <textarea id="orica-custom-art" value={oricaArt.instruction} maxLength={160} rows={2}
+              onChange={(e) => chooseOricaArt("custom", e.target.value)}
+              placeholder="見た目の指示（例：銀髪・青いマント・星空）"
+              aria-label="カスタムイラストの指示"
+              className="nda-orica-custom-art-input font-dot" />
+          )}
+        </div>
+        <p className="mt-2 text-[12px] leading-relaxed text-[#6b4d12]">最初のオリジナルカードだけに使うよ。カスタム指示はイラストだけに反映して、仕様は自動のまま。この端末に保存されるよ。</p>
       </section>
       <section
         aria-label="サウンド設定"

@@ -41,6 +41,7 @@ tutorialSlotLock,
 type TutorialKind,
 } from "./tutorial";
 import { isBattleSkipWord, isDataEraseWord, performDataErase } from "./password-words"; // nda-aikotoba-monster-v1
+import { getOricaArtSetting, ORICA_ART_SETTING_EVENT, type OricaArtMode } from "./orica-art-setting"; // nda-orica-art-settings-v1
 import takadaThemeUrl from "./assets/takada-theme.mp3";
 import inmuKingUrl from "./assets/inmu-king.mp3"; // nda-yaju-inmu-v1
 // nda-futonchan-theme-v1: 布団ちゃんが出たら流れるBGM（未來添付2026-12-27）
@@ -1571,12 +1572,14 @@ function useSummonEnergy() {
 function SummonView({
   onDeck,
   onBattle,
+  onSettings,
   cards,
   cardsReady,
   topIcons,
 }: {
   onDeck: () => void;
   onBattle: () => void;
+  onSettings: () => void; // nda-orica-art-settings-v1 初期案内から設定へ
   cards: Card[];
   cardsReady: boolean; // nda-first-gender-ready-v1
   // nda-gacha-top-icons-v1: バトル画面と同じ上部アイコン列
@@ -1661,20 +1664,25 @@ function SummonView({
   // 完全消去確認と実行中フラグ。
   const [confirmErase, setConfirmErase] = useState(false);
   const [erasing, setErasing] = useState(false);
-  // nda-orica-custom-art-v1 (2027-01-01 未來指示): 男性／女性／
-  // 特に気にしない選択はやめ、初回オリカ出しの時だけ
-  // オート／カスタムを選べる。カスタム指示はガチャを回す前に
-  // 入力し、イラストだけに反映する（仕様は今まで通り自動）。
-  // 所持カード読み込み前は判定が確定しないので描画しない。
-  const [oricaArtMode, setOricaArtMode] = useState<"auto" | "custom">("auto");
-  const [oricaCustomArt, setOricaCustomArt] = useState("");
+  // nda-orica-art-settings-v1 (2027-01-01 未來指示): 初回オリカの
+  // オート／カスタムはチケット下ではなく設定で変更する。
+  // ガチャ側の初期表示は案内だけ。カスタム指示はイラストだけに
+  // 反映し、仕様は今まで通り自動。設定変更は即時反映する。
+  const [oricaArtSetting, setOricaArtSettingState] = useState(getOricaArtSetting);
+  useEffect(() => {
+    const sync = () => setOricaArtSettingState(getOricaArtSetting());
+    window.addEventListener(ORICA_ART_SETTING_EVENT, sync);
+    window.addEventListener("focus", sync);
+    return () => { window.removeEventListener(ORICA_ART_SETTING_EVENT, sync); window.removeEventListener("focus", sync); };
+  }, []);
+  const oricaArtMode: OricaArtMode = oricaArtSetting.mode;
+  const oricaCustomArt = oricaArtSetting.instruction;
   const hasOriginalMonster = cards.some((c) => c.classId !== "item" && isContestEligible(c));
   const showOricaArtMode = cardsReady && !hasOriginalMonster;
   const customArtInstruction = showOricaArtMode && oricaArtMode === "custom" ? oricaCustomArt.trim().slice(0, 160) : "";
   function validateOricaCustomArt(): boolean {
     if (showOricaArtMode && oricaArtMode === "custom" && !oricaCustomArt.trim()) {
-      setNameError("カスタムのイラスト指示を入れてね");
-      document.getElementById("orica-custom-art")?.focus({ preventScroll: true });
+      setNameError("設定でカスタムのイラスト指示を入れてね");
       return false;
     }
     return true;
@@ -3869,23 +3877,12 @@ function SummonView({
             )}
           </div>
           {showOricaArtMode && tutorialSlotLock() !== "item" && (
-            <div className="nda-orica-art-mode font-dot" role="group" aria-label="初回オリジナルカードのイラスト">
-              <div className="nda-orica-art-mode-row">
-                <span className="nda-orica-art-mode-label">イラスト</span>
-                {([["auto", "オート"], ["custom", "カスタム"]] as const).map(([v, label]) => (
-                  <button key={v} type="button" aria-pressed={oricaArtMode === v}
-                    className={`nda-orica-art-mode-btn${oricaArtMode === v ? " nda-orica-art-mode-btn--on" : ""}`}
-                    onClick={() => { setOricaArtMode(v); if (nameError) setNameError(null); }}>{label}</button>
-                ))}
-              </div>
-              {oricaArtMode === "custom" && (
-                <textarea id="orica-custom-art" value={oricaCustomArt} maxLength={160} rows={2}
-                  onChange={(e) => { setOricaCustomArt(e.target.value); if (nameError) setNameError(null); }}
-                  placeholder="見た目の指示（例：銀髪・青いマント・星空）"
-                  aria-label="カスタムイラストの指示"
-                  className="nda-orica-custom-art-input font-dot" />
-              )}
-            </div>
+            <button type="button" data-nda-orica-guide="v1"
+              className="nda-orica-art-guide font-dot"
+              aria-label={`初回オリカのイラストは設定でオート／カスタムを変更できる。現在は${oricaArtMode === "custom" ? "カスタム" : "オート"}`}
+              onClick={() => { if (!isTutorialSummonStep()) onSettings(); }}>
+              初回オリカのイラスト：設定でオート／カスタム（今は{oricaArtMode === "custom" ? "カスタム" : "オート"}）
+            </button>
           )}
           {nameError && (
             <p id="summon-name-error" role="alert" className="summon-name-error font-dot">
@@ -9824,7 +9821,7 @@ export function App() {
       )}
       <main className={tab === "story" ? "relative z-10 mx-auto w-full max-w-3xl lg:max-w-5xl" : tab === "summon" ? "relative z-10 mx-auto w-full max-w-3xl min-h-0 flex-1 lg:max-w-[1440px]" : tab === "battle" ? "relative z-10 mx-auto w-full max-w-3xl shell-main-pb lg:max-w-[1600px]" : "relative z-10 mx-auto max-w-3xl shell-main-pb lg:max-w-5xl"}>
         {tab === "summon" && (
-          <SummonView onDeck={() => setTab("deck")} onBattle={() => { setBattleEntry({ mode: "cpu", nonce: Date.now() }); setTab("battle"); }} cards={cards} cardsReady={cardsQuery.isSuccess}
+          <SummonView onDeck={() => setTab("deck")} onSettings={() => goOther("settings")} onBattle={() => { setBattleEntry({ mode: "cpu", nonce: Date.now() }); setTab("battle"); }} cards={cards} cardsReady={cardsQuery.isSuccess}
             topIcons={[
               { label: t(lang, "mail"), badge: mailBadge, art: iconMail, go: () => goOther("mail") },
               { label: t(lang, "password"), badge: 0, art: iconGift, go: () => goOther("password") },

@@ -20577,6 +20577,20 @@ body[data-nda-editing="1"] .rivals-nav{display:none!important}
 @media (prefers-reduced-motion: reduce) {
   .nda-first-gender { animation: none; }
 }
+/* nda-orica-art-settings-v1: 設定で変更、ガチャ初期は案内だけ（ゲーム風ドット） */
+.nda-orica-art-guide {
+  display: block; width: min(100%, 380px); margin: 7px auto 0; padding: 7px 10px;
+  border: 0; cursor: pointer; position: relative; z-index: 2;
+  font-size: 12.5px; font-weight: 700; line-height: 1.35; color: #3a2400;
+  background:
+    repeating-conic-gradient(rgba(138,106,36,.14) 0% 25%, transparent 0% 50%) 0 0 / 4px 4px,
+    linear-gradient(180deg, #fff8dc 0 50%, #ffe9a8 50% 100%);
+  clip-path: polygon(5px 0, calc(100% - 5px) 0, calc(100% - 5px) 3px, calc(100% - 2px) 3px, calc(100% - 2px) 5px, 100% 5px, 100% calc(100% - 5px), calc(100% - 2px) calc(100% - 5px), calc(100% - 2px) calc(100% - 3px), calc(100% - 5px) calc(100% - 3px), calc(100% - 5px) 100%, 5px 100%, 5px calc(100% - 3px), 2px calc(100% - 3px), 2px calc(100% - 5px), 0 calc(100% - 5px), 0 5px, 2px 5px, 2px 3px, 5px 3px);
+  filter: drop-shadow(2px 2px 0 rgba(58,36,0,.75));
+  animation: nda-first-gender-in .25s ease-out both;
+}
+.nda-orica-art-mode--settings { margin-top: 8px; }
+@media (prefers-reduced-motion: reduce) { .nda-orica-art-guide { animation: none; } }
 /* nda-orica-custom-art-v1: 初回オリカのオート／カスタム（ゲーム風ドット） */
 .nda-orica-art-mode {
   margin-top: 7px; position: relative; z-index: 2;
