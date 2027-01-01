@@ -28,6 +28,7 @@ import { unlockWithObtainPopup } from "./obtain-popup"; // nda-gacha-skin-kaihou
 import { skipAllTutorial, type TutorialKind } from "./tutorial"; // nda-aikotoba-subete-skip-v1
 import { isAllSkipWord, isDataEraseWord, performDataErase } from "./password-words"; // nda-aikotoba-subete-skip-v1
 import { getOricaArtSetting, setOricaArtSetting, type OricaArtMode } from "./orica-art-setting"; // nda-orica-art-settings-v1
+import { getRankingOptIn, setRankingOptIn, storageAvailable, isEmbedded } from "./ranking-optin"; // nda-surume-server-v1
 
 const FIELDS = actionFields<typeof Actions>();
 type MailHub = ApiResponse<typeof api, "listMail">;
@@ -90,6 +91,9 @@ function SettingsView({ onTutorial }: { onTutorial: (kind: TutorialKind) => void
   const [gachaSkin, setGachaSkin] = useState(() => { try { return localStorage.getItem("nda-gacha-skin-choice") ?? "default"; } catch { return "default"; } }); // nda-gacha-skin-yumehyou-v1
   const [oricaArt, setOricaArt] = useState(getOricaArtSetting); // nda-orica-art-settings-v1
   const chooseOricaArt = (mode: OricaArtMode) => setOricaArt(setOricaArtSetting(mode)); // nda-orica-fresh-prompt-v1 設定は切替だけ
+  const [rankingOptIn, setRankingOptInState] = useState(getRankingOptIn); // nda-surume-server-v1
+  const [saveOk] = useState(storageAvailable); // nda-surume-server-v1
+  const [embedded] = useState(isEmbedded); // nda-surume-server-v1
   const chooseHome = (key: string, value: string, set: (v: string) => void) => {
     set(value);
     try { localStorage.setItem(key, value); } catch { /* ignore */ }
@@ -132,6 +136,37 @@ function SettingsView({ onTutorial }: { onTutorial: (kind: TutorialKind) => void
           </div>
         </div>
         <p className="mt-2 text-[12px] leading-relaxed text-[#6b4d12]">2枚目以降のオリジナルカード用だよ。カスタムの指示は保存されず、ダイヤル後のオリカ判定で毎回新規入力するよ。最初のオリジナルはダイヤル後にその場で選ぶよ。固定カードとSPでは出ないよ。仕様は自動のまま。</p>
+      </section>
+      <section aria-label="外部通信とランキング登録" data-nda-external-comms="v1" className="mt-3 rounded-2xl px-4 py-3" style={panelStyle}>
+        <h3 className="font-dot text-[16px] text-[#7a5200]">外部通信について</h3>
+        <p className="mt-1 text-[12px] leading-relaxed text-[#6b4d12]">
+          このゲームは、セーブ・オンライン対戦・トレード・フレンド・カード生成のためにゲーム用サーバーと通信するよ。送るのは端末ごとのID、プレイヤー名、所持カードやデッキ、入力した名前など、遊ぶために必要な分だけだよ。アクセス解析や広告のための送信はしていないよ。
+        </p>
+        <div className="mt-2 flex items-center justify-between gap-2">
+          <span className="font-dot text-[14px] font-black text-[#6b4d12]">降臨ランキング登録（任意）</span>
+          <button type="button" role="switch" aria-checked={rankingOptIn}
+            aria-label="降臨ランキング登録のオンオフ"
+            onClick={() => setRankingOptInState(setRankingOptIn(!rankingOptIn))}
+            className="font-dot min-h-[40px] min-w-[92px] rounded-xl text-[14px] font-black active:scale-95"
+            style={rankingOptIn
+              ? { background: "linear-gradient(180deg,#9fe8b0,#3ecf5a)", color: "#123d1a", border: "2px solid #1e7d32" }
+              : { background: "#fffdf4", color: "#7a6a45", border: "2px solid #c9b078" }}>
+            {rankingOptIn ? "ON 登録する" : "OFF 登録しない"}
+          </button>
+        </div>
+        <p className="mt-1 text-[12px] leading-relaxed text-[#6b4d12]">
+          ONの時だけ、プレイヤー名・スコア・使ったカード名3枚を送ってランキングに公開するよ。OFFの間は送らないよ（報酬ジュエルはもらえるよ）。
+        </p>
+        {embedded && (
+          <p className="mt-1 text-[12px] leading-relaxed text-[#6b4d12]">
+            埋め込み表示で遊んでいるよ。セーブはこの表示場所用に分かれるので、直接開いた時とは別になるよ。
+          </p>
+        )}
+        {!saveOk && (
+          <p className="mt-1 text-[12px] font-bold leading-relaxed text-[#b3261e]" role="alert">
+            この環境では端末保存が使えないみたい。再読み込みでセーブが続かない場合があるよ。ブラウザのプライベートモードを切るか、ゲームを直接開いて遊んでね。
+          </p>
+        )}
       </section>
       <section
         aria-label="サウンド設定"

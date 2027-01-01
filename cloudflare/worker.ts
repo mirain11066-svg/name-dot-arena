@@ -89,7 +89,7 @@ export interface Env {
 }
 
 const DEFAULT_ORIGINS =
-  "https://mirain11066-svg.github.io";
+  "https://mirain11066-svg.github.io,https://game16.net"; // nda-surume-server-v1: 無料ゲームnet掲載（iframe/ファイル置き両対応）
 const DEFAULT_ART_REPO = "mirain11066-svg/name-dot-arena";
 // Same design spec as the Muse space needs a model that
 // can actually read a Japanese name and answer the full

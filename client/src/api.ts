@@ -9,6 +9,7 @@ import type { Actions } from "../../server/src/actions";
 import { ndaConfig } from "./nda-config";
 import { stripCardTextFields } from "../../server/src/card-core";
 import { clearRentalDeckOverlay, isRentalId, loadRentalDeckOverlay, saveRentalDeckOverlay } from "./rental-cards"; // nda-rental-200-v1
+import { getRankingOptIn } from "./ranking-optin"; // nda-surume-server-v1
 
 type Api = {
   [K in keyof Actions]: Actions[K] extends {
@@ -122,6 +123,11 @@ export const api = new Proxy(
         // nda-rental-200-v1: レンタル（負ID）はサーバーへ送らない。
         // デッキ保存時は所持分だけ送り、レンタル枠は端末内に残して
         // 一覧取得時に合流させる（所持・唯一所有・トレード対象外）。
+        // nda-surume-server-v1: ランキング任意登録。同意ONの時だけ
+        // 名前・スコア・デッキをサーバーへ登録する（OFFでも報酬は出る）。
+        if (prop === "submitScoreAttack" && args && typeof args === "object") {
+          args = { ...(args as Record<string, unknown>), rankingOptIn: getRankingOptIn() };
+        }
         let rentalDeckIds: number[] | null = null;
         if (prop === "saveDeck" && args && typeof args === "object" && "cardIds" in args) {
           const a = args as { cardIds: number[] };

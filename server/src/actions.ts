@@ -7384,6 +7384,9 @@ export const Actions = {
       score: z.number().int().min(0).max(100_000_000),
       deck: z.array(z.string().max(40)).max(3).optional(),
       movesUsed: z.number().int().min(0).max(999).optional(), // nda-sorcerer-mission-v1
+      // nda-surume-server-v1: ランキング任意登録。false の時は
+      // 名前・スコア・デッキを登録/公開せず、報酬とミッションだけ進める。
+      rankingOptIn: z.boolean().optional(),
     }),
     response: z.object({
       weekKey: z.string(),
@@ -7408,15 +7411,16 @@ export const Actions = {
       if (cpGained > 0) await awardCpAmount(ctx, cpGained);
       await db.insert(schema.questClaims).values({ questKey: `mission-count:scorePlays:all:${Date.now()}-${Math.random().toString(36).slice(2, 8)}` }).onConflictDoNothing();
       if ((args.movesUsed ?? 0) > 0) await db.insert(schema.questClaims).values({ questKey: `mission-count:movesUsed:all:${Date.now()}-${Math.random().toString(36).slice(2, 8)}:${Math.min(999, args.movesUsed!)}` }).onConflictDoNothing(); // nda-sorcerer-mission-v1
-      if (args.deck?.length) {
+      const rankingOptIn = args.rankingOptIn !== false;
+      if (rankingOptIn && args.deck?.length) {
         await db.insert(schema.questClaims).values({ questKey: `score-deck:${weekKey}:${args.playerKey}:${args.score}:${args.deck.join("・")}` }).onConflictDoNothing();
       }
-      if (!mine) {
+      if (rankingOptIn && !mine) {
         await db.insert(schema.scoreAttack).values({
           weekKey, playerKey: args.playerKey,
           playerName: args.playerName, score: args.score,
         });
-      } else if (args.score > mine.score) {
+      } else if (rankingOptIn && args.score > mine!.score) {
         await db.update(schema.scoreAttack)
           .set({ score: args.score, playerName: args.playerName, updatedAt: new Date() })
           .where(eq(schema.scoreAttack.id, mine.id));
@@ -7429,10 +7433,10 @@ export const Actions = {
       ctx.invalidateQueries();
       return {
         weekKey,
-        best: myIdx >= 0 ? all[myIdx]!.score : args.score,
+        best: rankingOptIn && myIdx >= 0 ? all[myIdx]!.score : Math.max(prevBest ?? 0, args.score),
         prevBest,
         cpGained,
-        rank: myIdx + 1,
+        rank: rankingOptIn ? myIdx + 1 : 0,
         total: all.length,
         top: all.slice(0, 100).map((r, i) => ({ rank: i + 1, name: r.playerName, score: r.score, deck: deckMap.get(`${r.playerKey}:${r.score}`) ?? [] })),
       };

@@ -1093,7 +1093,8 @@ export const localActions: Record<string, (args: any) => Promise<any>> = {
     s.scoreAttack = s.scoreAttack ?? {};
     const prev = s.scoreAttack[weekKey];
     const prevBest = prev ? prev.score : null;
-    if (!prev || args.score > prev.score) {
+    // nda-surume-server-v1: 未同意ではランキングへ登録しない
+    if (args.rankingOptIn !== false && (!prev || args.score > prev.score)) {
       s.scoreAttack[weekKey] = { name: args.playerName, score: args.score, deck: args.deck ?? [] };
     }
     // 降臨リザルト報酬ジュエル: スコア100につき1ジュエル、上限300ジュエル。
@@ -1102,8 +1103,9 @@ export const localActions: Record<string, (args: any) => Promise<any>> = {
     s.claimedQuests.push(`mission-count:scorePlays:all:${Date.now()}-${Math.random().toString(36).slice(2, 8)}`);
     if ((args.movesUsed ?? 0) > 0) s.claimedQuests.push(`mission-count:movesUsed:all:${Date.now()}-${Math.random().toString(36).slice(2, 8)}:${Math.min(999, args.movesUsed)}`); // nda-sorcerer-mission-v1
     save();
-    const best = s.scoreAttack[weekKey].score;
-    return { weekKey, best, prevBest, cpGained, rank: 1, total: 1, top: [{ rank: 1, name: args.playerName, score: best, deck: s.scoreAttack[weekKey].deck ?? [] }] };
+    const row = s.scoreAttack[weekKey];
+    const best = Math.max(row?.score ?? 0, args.score);
+    return { weekKey, best, prevBest, cpGained, rank: row ? 1 : 0, total: row ? 1 : 0, top: row ? [{ rank: 1, name: row.name, score: row.score, deck: row.deck ?? [] }] : [] };
   },
   async scoreAttackRanking() {
     const weekKey = scoreWeekKeyLocal(new Date());

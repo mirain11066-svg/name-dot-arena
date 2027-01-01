@@ -14,6 +14,7 @@ import { shareRanking } from "./share-rank";
 import { CardTile, SkillRubyName, StatusText } from "./card";
 import ajurozakArt from "./assets/ajurozak-art.webp";
 import { getCardLevel, leveledHp, scaledStats } from "./card-level"; // nda-card-level-unify-v1
+import { getRankingOptIn, setRankingOptIn } from "./ranking-optin"; // nda-surume-server-v1
 
 // nda-kourin-boss-fixed-v1 (2026-12-20): 降臨ボスは週替わりで
 // 変えない。来週も邪神アジュロザークがそのまま出る。
@@ -118,6 +119,7 @@ export function ScoreAttackView({
   const [bossMovesOpen, setBossMovesOpen] = useState(false);
   const [openDeckRank, setOpenDeckRank] = useState<number | null>(null); // nda-kourin-ranking-deck-v1
   const [now, setNow] = useState(() => new Date());
+  const [rankingOptIn, setRankingOptInState] = useState(getRankingOptIn); // nda-surume-server-v1
   const [reduceMotion] = useState(
     () =>
       typeof window !== "undefined" &&
@@ -427,6 +429,27 @@ export function ScoreAttackView({
           </button>
         ))}
       </div>}
+
+      {screen === "lobby" && (
+        <div className="mx-auto mt-2 w-full max-w-[720px] shrink-0 rounded-2xl px-3 py-2" data-nda-ranking-optin="v1"
+          style={{ background: "linear-gradient(180deg,#fffaf0,#f3e5bd)", border: "2px solid #b98d2f" }}>
+          <div className="flex items-center justify-between gap-2">
+            <span className="font-dot text-[14px] font-black text-[#6b4d12]">ランキング登録（任意）</span>
+            <button type="button" role="switch" aria-checked={rankingOptIn}
+              aria-label="ランキング登録のオンオフ"
+              onClick={() => setRankingOptInState(setRankingOptIn(!rankingOptIn))}
+              className="font-dot min-h-[40px] min-w-[92px] rounded-xl text-[14px] font-black active:scale-95"
+              style={rankingOptIn
+                ? { background: "linear-gradient(180deg,#9fe8b0,#3ecf5a)", color: "#123d1a", border: "2px solid #1e7d32" }
+                : { background: "#fffdf4", color: "#7a6a45", border: "2px solid #c9b078" }}>
+              {rankingOptIn ? "ON 登録する" : "OFF 登録しない"}
+            </button>
+          </div>
+          <p className="mt-1 text-[12px] leading-relaxed text-[#6b4d12]">
+            ONの時だけ、プレイヤー名・スコア・使ったカード名3枚をサーバーへ送ってランキングに公開するよ。OFFでも降臨の報酬ジュエルはもらえるよ。
+          </p>
+        </div>
+      )}
 
       {(screen === "lobby" || screen === "deck") && <div className="kourin-items-wrap mx-auto mt-2 w-full max-w-[720px] shrink-0">{itemBonus}</div>}
 
