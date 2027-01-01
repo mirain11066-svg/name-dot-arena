@@ -22023,3 +22023,15 @@ html[data-nda-fps="30"] .nda-eject-slash,html[data-nda-fps="30"] .nda-eject-star
 .nda-trade-badge{position:absolute;top:5px;right:10px;z-index:3;min-width:26px;height:26px;padding:0 5px;display:inline-flex;align-items:center;justify-content:center;border-radius:999px;background:radial-gradient(circle at 35% 30%,#fca5a5,#dc2626 60%,#991b1b);border:3px solid #fff;box-shadow:0 3px 0 rgba(69,10,10,.85),0 0 12px rgba(220,38,38,.85);color:#fff;font-family:"DotGothic16",sans-serif;font-size:16px;font-weight:900;line-height:1;text-shadow:1px 1px 0 #7f1d1d;animation:nda-trade-badge-pop 1s steps(2,end) infinite}
 @keyframes nda-trade-badge-pop{0%,100%{transform:scale(1)}50%{transform:scale(1.18)}}
 @media (prefers-reduced-motion:reduce){.nda-trade-badge{animation:none}}
+
+/* nda-vs-foe-cards-v3 (2027-01-01 未來指摘): VS相手カードが低く小さく
+   横長で形が違う。右上に大きく、カード本来の縦型5/7で出す。
+   ストーリーのモンスター3匹・相手キャラ絵も同じく右上へ上げる。 */
+.nda-vs-foe-cards{right:1%;top:11%;bottom:auto;align-items:flex-start}
+.nda-vs-side--foe span{z-index:3}
+.nda-vs-foe-cards img{width:36vw;max-width:220px;aspect-ratio:5/7;object-fit:cover;object-position:center 18%;border:4px solid #000;border-radius:10px;box-shadow:8px 8px 0 rgba(0,0,0,.55)}
+.nda-vs-foe-cards img:nth-child(1){transform:rotate(-6deg) translateY(18px)}
+.nda-vs-foe-cards img:nth-child(2){transform:rotate(1deg);margin-left:-9vw}
+.nda-vs-foe-cards img:nth-child(3){transform:rotate(7deg) translateY(18px);margin-left:-9vw}
+.nda-vs-side--foe>img{right:4%;top:4%;bottom:auto;height:min(calc(var(--app-h,100dvh)*.46),500px)}
+.nda-vs-monsters{right:2%;top:6%;bottom:auto;width:78%;height:min(calc(var(--app-h,100dvh)*.40),440px)}
