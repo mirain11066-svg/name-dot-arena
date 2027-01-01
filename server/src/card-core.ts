@@ -512,10 +512,17 @@ export function artPromptForCard(card: {
   const pattern = pool[Math.abs(h) % pool.length] ?? ART_SCENE_PATTERNS[0];
   const a = card.appearance;
   const form = ART_FORM_WORDS[a.form ?? "humanoid"] ?? "a humanoid character";
+  // nda-monster-art-style-v1: monster forms (never humanoids) follow the
+  // reference evolution-sprite direction: readable creature silhouette,
+  // bold dark pixel outline, chunky clusters, two-to-three-tone cel
+  // shading and one oversized elemental feature (fin, tail, crest, wing).
+  const monsterStyle = (a.form ?? "humanoid") === "humanoid" ? "" :
+    "Monster design direction: a true non-human creature, never a person in costume and never an anime human; compact readable silhouette like an evolution-stage monster sprite, bold dark pixel outline, chunky pixel clusters instead of smooth gradients, limited palette with two-to-three-tone cel shading and small bright highlights, simple expressive creature face, and one oversized signature elemental feature such as a sweeping fin, crescent tail, crest, wing, horn or shell that makes the species readable at a glance; dynamic creature pose suited to its body plan.";
   return [
     "Ultra-detailed 16-bit retro JRPG pixel art with a very high dot density, visible square pixels, limited color palette, fine dithering shading, crisp dot art like a classic monster-collecting RPG illustration, not photorealistic, not a photograph, not painterly, not 3D render, not smooth vector art.",
     `The character is ${form}${a.gender ? `, clearly ${a.gender === "female" ? "female" : "male"} in appearance` : ""}, the one and only being summoned by the Japanese name "${card.name}" (title: ${card.epithet}).`, // nda-first-gender-v1
     "Read the meaning, sound and mood of that name and let the character's design express it.",
+    monsterStyle,
     `The character stands in ${pattern.place}, a place that fits the character, and the background fills the entire picture edge to edge.`,
     `Body and costume colors: main ${a.primary}, secondary ${a.secondary}, accent ${a.accent}, hair or mane ${a.hair}, skin or body highlight ${a.skin}.`,
     "Composition: one single character, large and centered in a vertical portrait scene, whole body visible, the entire head and face fully inside the picture with clear margin above the head, face clearly visible and looking toward the viewer, nothing cropped by any edge.",

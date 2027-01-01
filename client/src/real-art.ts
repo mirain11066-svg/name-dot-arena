@@ -188,6 +188,9 @@ const DOT_COMPOSITION =
   "Composition: one single character, large and centered in a vertical portrait scene, whole body visible, the entire head and face fully inside the picture with clear margin above the head, face clearly visible and looking toward the viewer, nothing cropped by any edge.";
 const DOT_TAIL =
   "One single full-bleed vertical scene filling the whole picture edge to edge, fully opaque, vibrant colors, no text, no letters, no numbers, no logos, no watermark, no border, no frame, no empty margins.";
+// nda-monster-art-style-v1: monster forms only, never humanoids.
+const MONSTER_STYLE =
+  "Monster design direction: a true non-human creature, never a person in costume and never an anime human; compact readable silhouette like an evolution-stage monster sprite, bold dark pixel outline, chunky pixel clusters instead of smooth gradients, limited palette with two-to-three-tone cel shading and small bright highlights, simple expressive creature face, and one oversized signature elemental feature such as a sweeping fin, crescent tail, crest, wing, horn or shell that makes the species readable at a glance; dynamic creature pose suited to its body plan.";
 
 function artPrompt(card: Card): string {
   const a = card.appearance as Appearance;
@@ -205,6 +208,7 @@ function artPrompt(card: Card): string {
     DOT_LEAD,
     `The character is ${form}${a.gender ? `, clearly ${a.gender === "female" ? "female" : "male"} in appearance` : ""}, the one and only being summoned by the Japanese name "${card.name}" (title: ${card.epithet}), with ${element} power, standing in a rich place that fits the character.`, // nda-first-gender-v1
     "Read the meaning, sound and mood of that name and let the character's design express it.",
+    (a.form ?? "humanoid") === "humanoid" ? "" : MONSTER_STYLE,
     `Body and costume colors: main ${a.primary}, secondary ${a.secondary}, accent ${a.accent}, hair or mane ${a.hair}, skin or body highlight ${a.skin}.`,
     DOT_COMPOSITION,
     "Draw exactly one character, appearing once only: no mirrored copies, no tiled or repeated patterns, no stacked panels, no split screens, and no reflection of the character above or below.",
