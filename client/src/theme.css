@@ -13523,7 +13523,7 @@ html[data-nda-fps="30"] .nda-eject-rarity { animation-iteration-count: 1 !import
   text-shadow:0 1px 0 rgba(19,78,74,.7) !important;
 }
 
-/* 分類タブ: モンスター青／アイテム橙／UR・LR紫 */
+/* 分類タブ: モンスター青／アイテム橙（nda-urlr-tab-remove-v1 UR・LRタブ廃止） */
 .nda-collection-pop div[role="tablist"][aria-label="アルバムの分類"] {
   gap: 6px !important;
   padding-inline: 0 !important;
@@ -13541,10 +13541,8 @@ html[data-nda-fps="30"] .nda-eject-rarity { animation-iteration-count: 1 !import
 }
 .nda-collection-pop div[role="tablist"][aria-label="アルバムの分類"] button[data-tab="monster"] { background: linear-gradient(180deg,#bae6fd,#7dd3fc) !important; color:#07304d !important; }
 .nda-collection-pop div[role="tablist"][aria-label="アルバムの分類"] button[data-tab="item"] { background: linear-gradient(180deg,#fed7aa,#fdba74) !important; color:#7c2d12 !important; }
-.nda-collection-pop div[role="tablist"][aria-label="アルバムの分類"] button[data-tab="urlr"] { background: linear-gradient(180deg,#ddd6fe,#c4b5fd) !important; color:#4c1d95 !important; }
 .nda-collection-pop div[role="tablist"][aria-label="アルバムの分類"] button[data-tab="monster"][aria-selected="true"] { background: linear-gradient(180deg,#38bdf8,#0284c7) !important; color:#fff !important; }
 .nda-collection-pop div[role="tablist"][aria-label="アルバムの分類"] button[data-tab="item"][aria-selected="true"] { background: linear-gradient(180deg,#fb923c,#ea580c) !important; color:#fff !important; }
-.nda-collection-pop div[role="tablist"][aria-label="アルバムの分類"] button[data-tab="urlr"][aria-selected="true"] { background: linear-gradient(180deg,#a78bfa,#7c3aed) !important; color:#fff !important; }
 .nda-collection-pop div[role="tablist"][aria-label="アルバムの分類"] button[role="tab"][aria-selected="true"] {
   filter: none !important;
   text-shadow: 0 1px 0 rgba(0,0,0,.35) !important;
@@ -21552,7 +21550,7 @@ html[data-nda-fps="30"] .nda-eject-confetti { display: none !important; }
 @keyframes nda-rarityup-reveal{0%{opacity:0}10%{opacity:1}78%{opacity:1}100%{opacity:0;transform:translateX(-50%) translateY(-14px) scale(.96)}}
 /* レンタルタブ統合: 従来レンタルだけ色指定が無く金茶の別物に
    なっていた。他タブと同じ色分け（モンスター青／SP橙／
-   UR・LR紫／レンタル緑）・同じ形・ドット柄・選択時の濃色化に
+   レンタル緑）・同じ形・ドット柄・選択時の濃色化に
    統合する。デッキ側も同じ色分けにする。 */
 .nda-collection-pop div[role="tablist"][aria-label="アルバムの分類"] button[role="tab"],
 .nda-deck-pick-tabs .nda-deck-pick-tab{
@@ -21565,17 +21563,11 @@ html[data-nda-fps="30"] .nda-eject-confetti { display: none !important; }
 .nda-deck-pick-tabs .nda-deck-pick-tab[data-nda-tut="deck-tab-monster"]{background:radial-gradient(rgba(255,255,255,.45) 1.2px,transparent 1.7px) 0 0/9px 9px,linear-gradient(180deg,#bae6fd,#7dd3fc) !important;color:#07304d !important}
 .nda-collection-pop div[role="tablist"][aria-label="アルバムの分類"] button[data-tab="item"],
 .nda-deck-pick-tabs .nda-deck-pick-tab[data-nda-tut="deck-tab-item"]{background:radial-gradient(rgba(255,255,255,.45) 1.2px,transparent 1.7px) 0 0/9px 9px,linear-gradient(180deg,#fed7aa,#fdba74) !important;color:#7c2d12 !important}
-.nda-collection-pop div[role="tablist"][aria-label="アルバムの分類"] button[data-tab="urlr"],
-.nda-deck-pick-tabs .nda-deck-pick-tab[data-nda-tut="deck-tab-urlr"]{background:radial-gradient(rgba(255,255,255,.45) 1.2px,transparent 1.7px) 0 0/9px 9px,linear-gradient(180deg,#ddd6fe,#c4b5fd) !important;color:#4c1d95 !important}
-.nda-collection-pop div[role="tablist"][aria-label="アルバムの分類"] button[data-tab="rental"],
 .nda-deck-pick-tabs .nda-deck-pick-tab[data-nda-tut="deck-tab-rental"]{background:radial-gradient(rgba(255,255,255,.45) 1.2px,transparent 1.7px) 0 0/9px 9px,linear-gradient(180deg,#bbf7d0,#6ee7a0) !important;color:#064e2b !important}
 .nda-collection-pop div[role="tablist"][aria-label="アルバムの分類"] button[data-tab="monster"][aria-selected="true"],
 .nda-deck-pick-tabs .nda-deck-pick-tab[data-nda-tut="deck-tab-monster"][aria-selected="true"]{background:radial-gradient(rgba(255,255,255,.35) 1.2px,transparent 1.7px) 0 0/9px 9px,linear-gradient(180deg,#38bdf8,#0284c7) !important;color:#fff !important}
 .nda-collection-pop div[role="tablist"][aria-label="アルバムの分類"] button[data-tab="item"][aria-selected="true"],
 .nda-deck-pick-tabs .nda-deck-pick-tab[data-nda-tut="deck-tab-item"][aria-selected="true"]{background:radial-gradient(rgba(255,255,255,.35) 1.2px,transparent 1.7px) 0 0/9px 9px,linear-gradient(180deg,#fb923c,#ea580c) !important;color:#fff !important}
-.nda-collection-pop div[role="tablist"][aria-label="アルバムの分類"] button[data-tab="urlr"][aria-selected="true"],
-.nda-deck-pick-tabs .nda-deck-pick-tab[data-nda-tut="deck-tab-urlr"][aria-selected="true"]{background:radial-gradient(rgba(255,255,255,.35) 1.2px,transparent 1.7px) 0 0/9px 9px,linear-gradient(180deg,#a78bfa,#7c3aed) !important;color:#fff !important}
-.nda-collection-pop div[role="tablist"][aria-label="アルバムの分類"] button[data-tab="rental"][aria-selected="true"],
 .nda-deck-pick-tabs .nda-deck-pick-tab[data-nda-tut="deck-tab-rental"][aria-selected="true"]{background:radial-gradient(rgba(255,255,255,.35) 1.2px,transparent 1.7px) 0 0/9px 9px,linear-gradient(180deg,#34d399,#059669) !important;color:#fff !important}
 .nda-collection-pop div[role="tablist"][aria-label="アルバムの分類"] button[role="tab"][aria-selected="true"],
 .nda-deck-pick-tabs .nda-deck-pick-tab[aria-selected="true"]{transform:translateY(-2px);text-shadow:0 1px 0 rgba(0,0,0,.4)}

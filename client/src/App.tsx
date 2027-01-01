@@ -4085,7 +4085,7 @@ function CardFilterBar({
   );
 }
 
-type AlbumTab = "monster" | "item" | "urlr" | "rental" | "mycolle" | "paint" | "trade"; // nda-rental-200-v1 レンタルはUR・LRの右 // nda-mycolle-v1 nda-paint-v1 nda-trade-v1
+type AlbumTab = "monster" | "item" | "rental" | "mycolle" | "paint" | "trade"; // nda-urlr-tab-remove-v1 UR・LRタブ廃止・中身はモンスターへ // nda-mycolle-v1 nda-paint-v1 nda-trade-v1
 
 // ---- Collection joy helpers ----------------------------------
 // Favourites live on this device only (localStorage): a ★ the
@@ -4437,11 +4437,7 @@ function CollectionView({
   const [detailId, setDetailId] = useState<number | null>(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [albumTab, setAlbumTab] = useState<AlbumTab>(() =>
-    cards.some((c) => c.rarity !== "legend" && c.rarity !== "lr" && c.classId !== "item")
-      ? "monster"
-      : cards.some((c) => c.rarity === "legend" || c.rarity === "lr")
-        ? "urlr"
-        : "item",
+    cards.some((c) => c.classId !== "item") ? "monster" : "item", // nda-urlr-tab-remove-v1 UR・LRもモンスター
   );
   const [filter, setFilter] = useState<CardFilterState>(EMPTY_FILTER);
   const [page, setPage] = useState(0);
@@ -4563,11 +4559,9 @@ function CollectionView({
     const tabFiltered =
       albumTab === "rental"
         ? rentals
-        : albumTab === "urlr"
-          ? cards.filter((c) => c.rarity === "legend" || c.rarity === "lr")
-          : albumTab === "item"
-            ? cards.filter((c) => c.classId === "item")
-            : cards.filter((c) => c.rarity !== "legend" && c.rarity !== "lr" && c.classId !== "item");
+        : albumTab === "item"
+          ? cards.filter((c) => c.classId === "item")
+          : cards.filter((c) => c.classId !== "item"); // nda-urlr-tab-remove-v1 UR・LRもモンスター
     const list = applyCardFilter(filterActiveCount(filter) > 0 && albumTab !== "rental" ? cards : tabFiltered, filter, favorites);
     const pages = Math.max(1, Math.ceil(list.length / pageSize));
     const cur = Math.min(page, pages - 1);
@@ -4936,18 +4930,15 @@ function CollectionView({
   const tabFiltered =
     albumTab === "rental"
       ? rentals
-      : albumTab === "urlr"
-        ? cards.filter((c) => c.rarity === "legend" || c.rarity === "lr")
-        : albumTab === "item"
-          ? cards.filter((c) => c.classId === "item")
-          : cards.filter((c) => c.rarity !== "legend" && c.rarity !== "lr" && c.classId !== "item");
+      : albumTab === "item"
+        ? cards.filter((c) => c.classId === "item")
+        : cards.filter((c) => c.classId !== "item"); // nda-urlr-tab-remove-v1 UR・LRもモンスター
   const tabCounts: Record<AlbumTab, number> = {
     mycolle: 0,
     paint: 0, // nda-paint-v1
     trade: 0, // nda-trade-v1
-    monster: cards.filter((c) => c.rarity !== "legend" && c.rarity !== "lr" && c.classId !== "item").length,
+    monster: cards.filter((c) => c.classId !== "item").length, // nda-urlr-tab-remove-v1
     item: cards.filter((c) => c.classId === "item").length,
-    urlr: cards.filter((c) => c.rarity === "legend" || c.rarity === "lr").length,
     rental: rentals.length,
   };
   // Every rarity tier the player holds, rarest first: each
@@ -4977,8 +4968,7 @@ function CollectionView({
   const albumTabs: { id: AlbumTab; label: string }[] = [
     { id: "monster", label: "モンスター" },
     { id: "item", label: "SP" },
-    { id: "urlr", label: "UR・LR" },
-    { id: "rental", label: "レンタル" }, // nda-rental-tab-unify-v1 他タブと同じく常設（UR・LRの右）
+    { id: "rental", label: "レンタル" }, // nda-rental-tab-unify-v1 他タブと同じく常設
     // マイコレはタブではなく右上入口が正
     // (nda-mycolle-entry-topright-v1)。
   ];
@@ -5193,7 +5183,7 @@ function CollectionView({
       </>)}
       {/* album category tabs
           nda-mycolle-clean-top-v1: マイコレ中はモンスター/
-          SP/UR・LRタブを残さない（透明UIの残り対策）。 */}
+          SPタブを残さない（透明UIの残り対策）。 */}
       {albumTab !== "mycolle" && albumTab !== "paint" && albumTab !== "trade" && (
       <div className="nda-album-tabs flex items-end gap-1 px-1" role="tablist" aria-label="アルバムの分類">
         {albumTabs.map((t) => (
@@ -5921,7 +5911,7 @@ function DeckView({
     document.body.dataset.ndaEditing = "1";
     return () => { delete document.body.dataset.ndaEditing; };
   }, [editing]);
-  const [pickTab, setPickTab] = useState<"monster" | "item" | "urlr" | "rental">("monster"); // nda-rental-200-v1 UR・LRの右にレンタル
+  const [pickTab, setPickTab] = useState<"monster" | "item" | "rental">("monster"); // nda-urlr-tab-remove-v1 UR・LRはモンスターへ
   const [filter, setFilter] = useState<CardFilterState>(EMPTY_FILTER);
   const [notice, setNotice] = useState<string | null>(null);
   const [confirmDeleteId, setConfirmDeleteId] = useState<number | null>(null);
@@ -6387,8 +6377,7 @@ function DeckView({
 
   const pool =
     pickTab === "rental" ? rentals
-    : pickTab === "urlr" ? cards.filter((c) => c.rarity === "legend" || c.rarity === "lr")
-    : cards.filter((c) => (pickTab === "item" ? c.classId === "item" : c.classId !== "item")); // nda-rental-200-v1
+    : cards.filter((c) => (pickTab === "item" ? c.classId === "item" : c.classId !== "item")); // nda-urlr-tab-remove-v1 UR・LRもモンスター
   const shown = applyCardFilter(pool, filter);
   const canSave = editing.name.trim().length > 0 && editing.cardIds.length > 0 && !save.isPending;
   return (
@@ -6464,7 +6453,6 @@ function DeckView({
           [
             { id: "monster", label: `モンスター（${editing.cardIds.length}/3）` },
             { id: "item", label: `SP（${editing.itemIds.length}/3）` },
-            { id: "urlr", label: "UR・LR" },
             { id: "rental", label: "レンタル" }, // nda-rental-tab-unify-v1 他タブと同じく常設・枚数はバッジ
           ] as const
         ).map((t) => (
@@ -6473,7 +6461,7 @@ function DeckView({
             type="button"
             role="tab"
             aria-selected={pickTab === t.id}
-            data-nda-tut={t.id === "item" ? "deck-tab-item" : t.id === "rental" ? "deck-tab-rental" : t.id === "urlr" ? "deck-tab-urlr" : "deck-tab-monster"}
+            data-nda-tut={t.id === "item" ? "deck-tab-item" : t.id === "rental" ? "deck-tab-rental" : "deck-tab-monster"}
             onClick={() => { setPickTab(t.id); emitTut("deck-tab", { kind: t.id }); }}
             className={`nda-deck-pick-tab min-h-[44px] flex-1 font-dot text-[14px] font-bold${pickTab === t.id ? " nda-deck-pick-tab--on" : ""}`}
             style={{
@@ -6499,9 +6487,7 @@ function DeckView({
               ? "SPカードはSPガチャで手に入るよ。3枚まで持ち込めて、バトル中のSPチャンスで使えるよ。"
               : pickTab === "rental"
                 ? "レンタルカードはチュートリアル終了後にもらえるよ。"
-                : pickTab === "urlr"
-                  ? "UR・LRカードはまだない。ガチャで集めよう。"
-                  : "まだカードがない。ガチャで集めよう。"
+                : "まだカードがない。ガチャで集めよう。"
             : "条件に合うカードがない"}
         </p>
       ) : (
