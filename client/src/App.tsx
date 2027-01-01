@@ -37,8 +37,10 @@ tutorialSlotLock,
   tutorialResumeKind,
   isTutorialSummonStep,
   HOME_ARRIVAL_KEY,
+  skipBattleTutorial, // nda-aikotoba-monster-v1
 type TutorialKind,
 } from "./tutorial";
+import { isBattleSkipWord, isDataEraseWord, performDataErase } from "./password-words"; // nda-aikotoba-monster-v1
 import takadaThemeUrl from "./assets/takada-theme.mp3";
 import inmuKingUrl from "./assets/inmu-king.mp3"; // nda-yaju-inmu-v1
 // nda-futonchan-theme-v1: 布団ちゃんが出たら流れるBGM（未來添付2026-12-27）
@@ -1655,6 +1657,10 @@ function SummonView({
   // nda-surume-usability-v1: 名前確定（右下ボタン/Enter）。
   // 確定後はボタンが投入ボタンに変わる。
   const [nameConfirmed, setNameConfirmed] = useState(false);
+  // nda-aikotoba-monster-v1: モンスター名前入力の「データしょうきょ」
+  // 完全消去確認と実行中フラグ。
+  const [confirmErase, setConfirmErase] = useState(false);
+  const [erasing, setErasing] = useState(false);
   // nda-first-gender-v1: 最初の1体だけ性別を選べる（男／女／おまかせ）
   // nda-first-gender-ready-v1 (2026-12-30 未來「ゲーム開いた時に
   // チケットの初回性別選択のレイアウトが見えてしまう」):
@@ -1678,6 +1684,24 @@ function SummonView({
     if (name.trim().length > 30) {
       setNameError("名前は30文字までにしてね（長いとカードで読めなくなるよ）");
       document.getElementById("summon-name")?.focus({ preventScroll: true });
+      return;
+    }
+    // nda-aikotoba-monster-v1 (2027-01-01 未來指示): モンスター
+    // カードの名前入力に「データしょうきょ」を入れてもリセット
+    // （完全消去の確認）になる。チケットは消費しない。
+    if (isDataEraseWord(name)) {
+      setNameError(null);
+      setNameConfirmed(false);
+      setConfirmErase(true);
+      return;
+    }
+    // nda-aikotoba-monster-v1: 「バトルスキップ」でバトル
+    // チュートリアルをスキップする。チケットは消費しない。
+    if (isBattleSkipWord(name)) {
+      skipBattleTutorial();
+      setName("");
+      setNameConfirmed(false);
+      setNameError("バトルチュートリアルをスキップしたよ");
       return;
     }
     setNameError(null);
@@ -2735,6 +2759,20 @@ function SummonView({
     const n = name.trim();
     if (!n) {
       setNameError("名前を入力してください");
+      return;
+    }
+    // nda-aikotoba-monster-v1: 確定を経ず投入されても
+    // あいことば2件はカード生成に進めない（チケット不消費）。
+    if (kind === "monster" && isDataEraseWord(n)) {
+      setNameConfirmed(false);
+      setConfirmErase(true);
+      return;
+    }
+    if (kind === "monster" && isBattleSkipWord(n)) {
+      skipBattleTutorial();
+      setName("");
+      setNameConfirmed(false);
+      setNameError("バトルチュートリアルをスキップしたよ");
       return;
     }
     if (energyEmpty && !isTutorialSummonStep()) {
@@ -3835,6 +3873,22 @@ function SummonView({
           )}
         </div>
         )
+      )}
+      {confirmErase && (
+        <div className="fixed inset-0 z-[400] flex items-center justify-center px-5" style={{ background: "rgba(10,8,24,0.62)" }} role="dialog" aria-modal="true" aria-label="データ完全消去の確認" data-nda-aikotoba-monster="v1">
+          <div className="w-full max-w-[420px] rounded-2xl p-5" style={{ background: "radial-gradient(rgba(138,106,36,0.10) 1px, transparent 1.4px) 0 0 / 9px 9px, linear-gradient(180deg, #fffaf0 0%, #f7ead0 58%, #ecd9a8 100%)", border: "2px solid #a87b14", boxShadow: "0 3px 0 #6e4f08, 0 12px 28px rgba(74,48,8,0.35), inset 0 1.5px 0 #fff" }}>
+            <p className="font-dot text-center text-[19px] font-black text-[#b3261e]">データを完全に消す？</p>
+            <p className="mt-2 text-center text-[13.5px] leading-relaxed text-[#6b4d12]">
+              カード・ジュエル・チケット・デッキ・Lv・ストーリー進行・名前・アバターが全部消えて、最初からやり直しになるよ。戻せないよ。
+            </p>
+            <div className="mt-4 grid grid-cols-2 gap-2">
+              <button type="button" disabled={erasing} onClick={() => setConfirmErase(false)} className="font-dot min-h-[48px] rounded-xl text-[15px] font-black text-[#5a3d05]" style={{ background: "linear-gradient(180deg,#fffdf2,#ffe9a8)", border: "1.5px solid #b98d2f" }}>やめる</button>
+              <button type="button" disabled={erasing} onClick={() => { setErasing(true); void performDataErase().catch((e) => { setErasing(false); setConfirmErase(false); setNameError(e instanceof Error ? e.message : "消去に失敗しました"); }); }} className="font-dot min-h-[48px] rounded-xl text-[15px] font-black text-white disabled:opacity-50" style={{ background: "linear-gradient(180deg,#e05545,#b3261e)", border: "1.5px solid #7c1d10" }}>
+                {erasing ? "消してる…" : "完全に消す"}
+              </button>
+            </div>
+          </div>
+        </div>
       )}
     </div>
   );

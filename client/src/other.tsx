@@ -25,7 +25,8 @@ import { LANGUAGES, t, useLanguage } from "./i18n"; // nda-i18n-18-v1
 import type { Card } from "./game";
 import { ensureIllustration } from "./real-art";
 import { unlockWithObtainPopup } from "./obtain-popup"; // nda-gacha-skin-kaihou-v1
-import type { TutorialKind } from "./tutorial";
+import { skipBattleTutorial, type TutorialKind } from "./tutorial"; // nda-aikotoba-monster-v1
+import { isBattleSkipWord, isDataEraseWord, performDataErase } from "./password-words"; // nda-aikotoba-monster-v1
 
 const FIELDS = actionFields<typeof Actions>();
 type MailHub = ApiResponse<typeof api, "listMail">;
@@ -563,27 +564,9 @@ function PasswordView() {
   // 完全消去。確認ダイアログを挟み、サーバー＋端末内を消して
   // 初回オープニングから再開する。ランキングスコアだけ残る。
   const eraseAll = useMutation({
-    mutationFn: async () => {
-      let onlineToken: string | undefined;
-      try { onlineToken = window.localStorage.getItem("nda-online-token") ?? undefined; } catch { /* ignore */ }
-      await api.resetAllData({ ...(onlineToken ? { onlineToken } : {}), erasePassword: "データしょうきょ" });
-      const keep = new Map<string, string>();
-      try {
-        for (const key of ["nda-device-id-v1", "nda-score-best-alltime"]) {
-          const v = window.localStorage.getItem(key);
-          if (v != null) keep.set(key, v);
-        }
-        window.localStorage.clear();
-        for (const [k, v] of keep) window.localStorage.setItem(k, v);
-      } catch { /* ignore */ }
-      try { window.sessionStorage.clear(); } catch { /* ignore */ }
-      try { window.indexedDB.deleteDatabase("nda-paint-v1"); } catch { /* ignore */ } // nda-paint-v1
-      const url = new URL(window.location.href);
-      url.search = ""; url.hash = "";
-      url.searchParams.set("reset", String(Date.now()));
-      window.location.replace(url.toString());
-      return { ok: true as const };
-    },
+    // nda-aikotoba-monster-v1: 消去本体は password-words.ts 共用
+    // （モンスター名前入力の「データしょうきょ」と同じ処理）。
+    mutationFn: async () => { await performDataErase(); return { ok: true as const }; },
     onError: (e) => {
       setConfirmErase(false);
       setError(e instanceof Error ? e.message : "消去に失敗しました");
@@ -621,8 +604,17 @@ function PasswordView() {
       setWord("");
       return;
     }
-    if (["データしょうきょ", "でーたしょうきょ", "データ消去"].includes(norm)) {
+    if (isDataEraseWord(w)) {
       setError(null); setMessage(null); setConfirmErase(true); return;
+    }
+    // nda-aikotoba-monster-v1 (2027-01-01 未來指示): あいことば
+    // 「バトルスキップ」でバトルチュートリアルをスキップする。
+    if (isBattleSkipWord(w)) {
+      skipBattleTutorial();
+      setError(null);
+      setMessage("バトルチュートリアルをスキップしたよ");
+      setWord("");
+      return;
     }
     redeem.mutate(w);
   };

@@ -55,6 +55,26 @@ function saveTutorialState(patch: Partial<TutorialState>): TutorialState {
 }
 export function markTutorialWelcomed() { saveTutorialState({ welcomed: true, step: undefined }); }
 export function skipTutorial() { saveTutorialState({ welcomed: true, summon: "skipped", deck: "skipped", battle: "skipped", step: undefined }); }
+// nda-aikotoba-monster-v1 (2027-01-01 未來指示): あいことば
+// 「バトルスキップ」でバトルチュートリアルだけスキップする。
+// ガチャ・デッキ編成の途中ならそのまま続け、デッキ編成が
+// 終わった所でバトルに入らずストーリーへ進む（finishTalk）。
+// 既にバトル手順に入っている場合はチュートリアル自体を終えて
+// レンタル200枚を付与し、再読み込みで通常画面へ戻る。
+export function skipBattleTutorial(): "battle" | "later" {
+  const s = loadTutorialState();
+  if (s.step?.startsWith("battle-")) {
+    saveTutorialState({ battle: "skipped", welcomed: true, step: undefined });
+    grantRental200();
+    window.setTimeout(() => window.location.reload(), 600);
+    return "battle";
+  }
+  saveTutorialState({ battle: "skipped" });
+  return "later";
+}
+export function battleTutorialSkipped(): boolean {
+  return loadTutorialState().battle === "skipped";
+}
 function markTutorial(kind: TutorialKind, mark: TutorialMark) {
   const current = loadTutorialState();
   if (current[kind] === "done" && mark === "skipped") return;
@@ -889,6 +909,15 @@ export function TutorialOverlay({ kind, cards, onClose, onStart, onGoSummon, onG
     if (step === "deck-done-talk") {
       markTutorial("summon", "done");
       markTutorial("deck", "done");
+      // nda-aikotoba-monster-v1: 「バトルスキップ」済みなら
+      // バトルチュートリアルに入らず、終了扱いでストーリーへ。
+      if (battleTutorialSkipped()) {
+        markTutorialWelcomed();
+        grantRental200();
+        if (onGoStory) onGoStory();
+        else onGoSummon();
+        return;
+      }
       setStep("battle-enemy-talk");
       onStart("battle");
       return;
