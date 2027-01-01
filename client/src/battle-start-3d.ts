@@ -46,15 +46,16 @@ function dopaHit(slot: HTMLElement): void {
   playFileSe(bachiinSe as string, 0.98, 0, 1);
   window.setTimeout(() => {
     try { navigator.vibrate?.(28); } catch { /* ignore */ }
-    slot.classList.remove("nda-battle-start-hit");
-    void slot.offsetWidth;
-    slot.classList.add("nda-battle-start-hit");
+    // nda-3d-perf-v3: offsetWidth 読みによる強制同期レイアウトを
+    // やめ、次フレームでクラスを付け直す。登場回転の最中に
+    // メインスレッドを止めない。見た目・タイミングは同じ。
     const arena = slot.closest<HTMLElement>(".battle-arena");
-    if (arena) {
-      arena.classList.remove("nda-battle-start-shake");
-      void arena.offsetWidth;
-      arena.classList.add("nda-battle-start-shake");
-    }
+    slot.classList.remove("nda-battle-start-hit");
+    arena?.classList.remove("nda-battle-start-shake");
+    requestAnimationFrame(() => {
+      slot.classList.add("nda-battle-start-hit");
+      arena?.classList.add("nda-battle-start-shake");
+    });
     window.setTimeout(() => {
       slot.classList.remove("nda-battle-start-hit");
       arena?.classList.remove("nda-battle-start-shake");
@@ -67,7 +68,7 @@ export function installBattleStart3d(): void {
   installed = true;
   document.documentElement.dataset.battleStart3d = MARKER;
   document.documentElement.dataset.battleStartSound = "nda-battle-start-bachiin-v1";
-  document.documentElement.dataset.nda3dPerf = "nda-3d-perf-v2";
+  document.documentElement.dataset.nda3dPerf = "nda-3d-perf-v3";
   void loadAudioBuffer(bachiinSe as string);
 
   const seenWaiting = new WeakSet<HTMLElement>();
@@ -77,6 +78,7 @@ export function installBattleStart3d(): void {
       .forEach((slot) => {
         if (!slot.closest(".battle-arena")) return;
         ensureBackFace(slot);
+        watchSlot(slot);
         if (slot.classList.contains("fighter-slot--entrance-waiting")) {
           seenWaiting.add(slot);
         }
@@ -91,37 +93,71 @@ export function installBattleStart3d(): void {
   // タイミングは不変。
   let arenaObserver: MutationObserver | null = null;
   let watchedArena: HTMLElement | null = null;
+  // nda-3d-perf-v3: class 監視はアリーナ全体の subtree では
+  // なく、スロット1枚ずつに閉じる。HP表示や演出クラスの
+  // 変更のたびに全子孫分のレコードが飛ぶのを止める。
+  const slotObservers = new Map<HTMLElement, MutationObserver>();
+  const watchSlot = (slot: HTMLElement) => {
+    if (slotObservers.has(slot)) return;
+    const obs = new MutationObserver(() => {
+      if (
+        seenWaiting.has(slot) &&
+        !slot.classList.contains("fighter-slot--entrance-waiting")
+      ) {
+        seenWaiting.delete(slot);
+        ensureBackFace(slot);
+        dopaHit(slot);
+      }
+    });
+    obs.observe(slot, { attributes: true, attributeFilter: ["class"] });
+    slotObservers.set(slot, obs);
+  };
+  const unwatchAllSlots = () => {
+    slotObservers.forEach((obs) => obs.disconnect());
+    slotObservers.clear();
+  };
+  // nda-3d-perf-v3: アリーナが画面外/タブ非表示の間は
+  // 待機傾き等の合成を止める印を html に付ける。
+  let arenaVisible = true;
+  const syncArenaLive = () => {
+    document.documentElement.dataset.ndaArenaLive =
+      arenaVisible && !document.hidden ? "1" : "0";
+  };
+  document.addEventListener("visibilitychange", syncArenaLive);
+  const arenaIo = typeof IntersectionObserver !== "undefined"
+    ? new IntersectionObserver((entries) => {
+        arenaVisible = entries.some((e) => e.isIntersecting);
+        syncArenaLive();
+      })
+    : null;
   const watchArena = (arena: HTMLElement) => {
     if (watchedArena === arena) return;
     arenaObserver?.disconnect();
     watchedArena = arena;
     scanRoot(arena);
+    arenaIo?.disconnect();
+    arenaIo?.observe(arena);
+    arenaVisible = true;
+    syncArenaLive();
+    // nda-3d-perf-v3: アリーナ側は新規スロット発見のための
+    // childList だけを見る。class はスロット個別監視。
     arenaObserver = new MutationObserver((records) => {
       for (const record of records) {
-        if (record.type === "attributes") {
-          const slot = record.target as HTMLElement;
-          if (
-            slot.classList?.contains("fighter-slot") &&
-            seenWaiting.has(slot) &&
-            !slot.classList.contains("fighter-slot--entrance-waiting")
-          ) {
-            seenWaiting.delete(slot);
-            ensureBackFace(slot);
-            dopaHit(slot);
-          }
-        } else {
-          record.addedNodes.forEach((node) => {
-            if (node instanceof HTMLElement) scanRoot(node);
+        record.addedNodes.forEach((node) => {
+          if (node instanceof HTMLElement) scanRoot(node);
+        });
+        record.removedNodes.forEach((node) => {
+          if (!(node instanceof HTMLElement)) return;
+          slotObservers.forEach((obs, slot) => {
+            if (node === slot || node.contains(slot)) {
+              obs.disconnect();
+              slotObservers.delete(slot);
+            }
           });
-        }
+        });
       }
     });
-    arenaObserver.observe(arena, {
-      subtree: true,
-      childList: true,
-      attributes: true,
-      attributeFilter: ["class"],
-    });
+    arenaObserver.observe(arena, { subtree: true, childList: true });
   };
   const findArena = (root: ParentNode): HTMLElement | null =>
     root instanceof HTMLElement && root.classList.contains("battle-arena")
@@ -142,6 +178,10 @@ export function installBattleStart3d(): void {
         ) {
           arenaObserver?.disconnect();
           arenaObserver = null;
+          unwatchAllSlots();
+          arenaIo?.disconnect();
+          arenaVisible = false;
+          syncArenaLive();
           watchedArena = null;
         }
       });

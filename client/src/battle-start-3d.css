@@ -256,3 +256,29 @@ html[data-nda-fps="30"] .battle-arena .battle-card-bob {
   will-change: transform, opacity;
   contain: layout paint style;
 }
+
+/* nda-3d-perf-v3 (2027-01-02 未來指示「さらに他の角度の
+   方法で3Dでも余裕で滑らかにスマホでも動くような、特別な
+   工夫を。軽量化×」): v1/v2 の合成・描画範囲とは別角度。
+   見た目・厚み・裏面・回転・ドパ感・音は一切変えない。
+   1) 画面外・タブ非表示では待機傾き/衝撃波/揺れを止める
+      (battle-start-3d.ts が IntersectionObserver と
+      visibilitychange で html に印を付ける)。見えない間の
+      合成をゼロにし、戻れば同じ位相から再開する。
+   2) 登場回転中は、そのカード以外の待機傾きを止める。
+      回転が主役の間、他5枚の再描画を止めて合成予算を
+      回転1枚へ全振りする (着地後に自動で再開)。
+   3) カード面は contain: paint で面内の再描画を面の外へ
+      出さない。表面の見た目はそのまま。 */
+html[data-nda-arena-live="0"] .battle-arena .battle-card-bob,
+html[data-nda-arena-live="0"] .battle-arena .fighter-slot.nda-battle-start-hit::before,
+html[data-nda-arena-live="0"] .battle-arena .fighter-slot.nda-battle-start-hit::after,
+html[data-nda-arena-live="0"] .battle-arena.nda-battle-start-shake {
+  animation-play-state: paused !important;
+}
+.battle-arena:has(.fighter-card-box[style*="entrance-in"]) .fighter-slot:not(:has(.fighter-card-box[style*="entrance-in"])) .battle-card-bob {
+  animation-play-state: paused !important;
+}
+.battle-arena .nda-battle-card-3d > div:not([aria-hidden="true"]) {
+  contain: layout paint style;
+}
