@@ -142,7 +142,7 @@ function SettingsView({ onTutorial }: { onTutorial: (kind: TutorialKind) => void
       <section aria-label="外部通信とランキング登録" data-nda-external-comms="v1" className="mt-3 rounded-2xl px-4 py-3" style={panelStyle}>
         <h3 className="font-dot text-[16px] text-[#7a5200]">外部通信について</h3>
         <p className="mt-1 text-[12px] leading-relaxed text-[#6b4d12]">
-          外部通信がONの時は、セーブ・オンライン対戦・トレード・フレンド・カード生成のためにゲーム用サーバーと通信するよ。送るのは端末ごとのID、プレイヤー名、所持カードやデッキ、入力した名前など、遊ぶために必要な分だけだよ。オリジナルカードの絵を作る時は、名前と見た目の指示をイラスト生成サービスへ送る場合があるよ。アクセス解析や広告のための送信はしていないよ。OFFの時はこの端末の中だけで遊ぶ形になり、オンライン対戦・トレード・フレンド・「世界で1枚だけ」の所有・新しいオリジナル絵の生成は使えないよ。セーブはON側とOFF側で別になるよ。
+          外部通信がONの時は、セーブ・オンライン対戦・トレード・フレンド・カード生成のためにゲーム用サーバーと通信するよ。送るのは端末ごとのID、プレイヤー名、所持カードやデッキ、入力した名前など、遊ぶために必要な分だけだよ。オリジナルカードの絵を作る時は、名前と見た目の指示をイラスト生成サービスへ送る場合があるよ。アクセス解析や広告のための送信はしていないよ。OFFの時はこの端末の中だけで遊ぶ形になり、オリジナルカードの絵は端末の中で作るため、生成されるカードの絵のクオリティは下がるよ。オンライン対戦・トレード・フレンド・「世界で1枚だけ」の所有は使えないよ。セーブはON側とOFF側で別になるよ。
         </p>
         <div className="mt-2 flex items-center justify-between gap-2">
           <span className="font-dot text-[14px] font-black text-[#6b4d12]">外部通信</span>

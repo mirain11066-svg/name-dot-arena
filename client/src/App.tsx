@@ -10449,7 +10449,10 @@ export function App() {
               <span className="text-[#1e7d32]">通信して始める</span>と、セーブ・オンライン対戦・トレード・フレンド・カード生成のためにゲーム用サーバーと通信するよ。送るのは端末ごとのID、プレイヤー名、所持カードやデッキ、入力した名前だよ。オリジナルカードの絵を作る時は、名前と見た目の指示をイラスト生成サービスへ送る場合があるよ。アクセス解析や広告のための送信はしていないよ。降臨ランキングへの公開は、別に任意でONにした時だけだよ。
             </p>
             <p className="mt-2 text-[13.5px] font-bold leading-relaxed text-[#6b4d12]">
-              <span className="text-[#1e6fe8]">通信しないで始める</span>と、この端末の中だけで遊ぶ形になるよ。ストーリー・CPU対戦・ガチャ・デッキ編成は遊べるけど、オンライン対戦・トレード・フレンド・「世界で1枚だけ」の所有・新しいオリジナル絵の生成は使えないよ。セーブは通信する側とは別になるよ。
+              <span className="text-[#1e6fe8]">通信しないで始める</span>と、この端末の中だけで遊ぶ形になるよ。ストーリー・CPU対戦・ガチャ・デッキ編成は遊べて、オリジナルカードの絵はこの端末の中で作る形になるよ。オンライン対戦・トレード・フレンド・「世界で1枚だけ」の所有は使えないよ。セーブは通信する側とは別になるよ。
+            </p>
+            <p data-nda-offline-quality-warn="v1" className="mt-3 rounded-2xl border-[3px] border-[#c62828] bg-[#fff1f1] px-3 py-2 text-[15px] font-black leading-relaxed text-[#b71c1c]">
+              注意：通信しない場合、生成されるカードの絵のクオリティは下がります。名前の意味や細かい見た目の再現も弱くなります。高品質なカード絵で遊びたい場合は「通信して始める」を選んでね。
             </p>
             <p className="mt-2 text-[13.5px] font-bold leading-relaxed text-[#6b4d12]">
               今までのセーブを使うなら「通信して始める」を選んでね。
@@ -10473,6 +10476,7 @@ export function App() {
                 if (consentNextRef.current === "tutorial") setTutorialWelcome(true);
               }}>
               通信しないで始める
+              <span className="block text-[12px] font-black text-[#ffe1e1]">カード絵のクオリティは下がります</span>
             </button>
           </div>
         </div>

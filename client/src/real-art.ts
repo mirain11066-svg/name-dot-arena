@@ -56,6 +56,7 @@ import type { Card } from "./game";
 import { artFallbackUrl, ndaConfig } from "./nda-config";
 import { FULL_CARD_ART, ITEM_ART, type Appearance } from "./sprite";
 import { netAllowed } from "./net-consent"; // nda-net-consent-v1
+import { generateOfflineArt } from "./offline-art"; // nda-offline-orica-art-v1
 
 // The hosted (GitHub Pages) build is recognised by its
 // owner-committed config.js art host; inside Muse artBase
@@ -500,10 +501,12 @@ async function generateViaDeviceFree(card: Card): Promise<string> {
 
 async function generateRealArt(card: Card): Promise<string> {
   // nda-net-consent-v1: イラスト生成サービスへ名前・見た目の
-  // 指示を送るのは外部通信の同意がある時だけ。拒否時は
-  // 箱絵・保存済み絵だけを使い、新規生成はしない。
+  // 指示を送るのは外部通信の同意がある時だけ。
+  // nda-offline-orica-art-v1: 拒否時は通信を一切使わず、端末内
+  // Canvasで名前・属性・姿・色からドット絵を生成する。同じ
+  // 名前は同じ絵になる。チュートリアル初回で詰まらせない。
   if (!netAllowed()) {
-    throw new Error("通信OFFでは新しいイラストを作れないよ。設定で外部通信をONにすると作れるよ");
+    return generateOfflineArt(card);
   }
   let lastError: unknown = null;
   try {
@@ -750,21 +753,27 @@ async function ensureIllustrationInner(card: Card): Promise<Card> {
   if (card.artUrl && (await loadWithRetry(card.artUrl))) return card;
 
   if (!netAllowed()) {
-    // nda-net-consent-v1: 端末内モード。箱絵と保存済み絵だけ
-    // で出し、無ければ通信ONを案内して止める（仮絵は出さない）。
+    // nda-offline-orica-art-v1: 端末内モード。まず箱絵（名前と
+    // 合う実絵）と保存済み絵を使い、無ければ端末内Canvasで
+    // 生成して保存する。通信は使わず、失敗で止めない。
     try {
       const boxed = await api.generateCardArt({ id: card.id });
       if (boxed.artUrl && (await loadWithRetry(boxed.artUrl))) {
         return { ...card, artUrl: boxed.artUrl };
       }
     } catch {
-      /* 箱が使えなければ保存済み絵へ */
+      /* 箱が使えなければ保存済み絵・端末内生成へ */
     }
     const stored = await loadStoredArt(card.name);
     if (stored && (await preloadArt(stored))) {
       return { ...card, artUrl: stored };
     }
-    throw new Error("通信OFFでは新しいイラストを作れないよ。設定で外部通信をONにすると作れるよ");
+    const dataUrl = await generateOfflineArt(card);
+    if (!(await preloadArt(dataUrl))) {
+      throw new Error("端末内イラスト生成に失敗しました");
+    }
+    await storeArt(card.name, dataUrl);
+    return { ...card, artUrl: dataUrl };
   }
 
   // nda-orica-art-reliable-v1: 箱絵最終手段。全生成が枯れた時だけ、
