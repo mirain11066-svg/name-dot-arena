@@ -1,4 +1,4 @@
-// nda-timing-bachiin-v2 (2027-01-02 未來指示):
+// nda-timing-bachiin-v3 (2027-01-02 未來指示):
 // バトル常設の技術ギミック「タイミングバチィン」。
 // 味方の攻撃わざカットインの直前、わざごとに決まった指示
 // (タップ / 上下左右スワイプ) を、縮むリングが金の輪に
@@ -11,7 +11,7 @@ import { playFileSe } from "./audio";
 import bachiinSe from "./assets/battle-start-bachiin.mp3"; // nda-battle-start-bachiin-v1 未來選択「1 王道バチィン」実録素材を流用
 
 export type TimingGesture = "tap" | "right" | "left" | "up" | "down";
-export type TimingGrade = "perfect" | "good" | "hit" | "miss";
+export type TimingGrade = "perfect" | "great" | "good" | "miss";
 export type TimingResult = {
   grade: TimingGrade;
   mult: number;
@@ -48,6 +48,7 @@ export function TimingBachiinOverlay(props: {
   actorName: string;
   skillName: string;
   gesture: TimingGesture;
+  elementColor?: string;
   onDone: (result: TimingResult) => void;
 }) {
   const [result, setResult] = useState<TimingResult | null>(null);
@@ -61,14 +62,14 @@ export function TimingBachiinOverlay(props: {
     if (doneRef.current) return;
     doneRef.current = true;
     setResult(r);
-    if (r.grade === "perfect" || r.grade === "good") {
-      playFileSe(bachiinSe as string, r.grade === "perfect" ? 1 : 0.9, 0, 1);
+    if (r.grade !== "miss") {
+      playFileSe(bachiinSe as string, r.grade === "perfect" ? 1 : r.grade === "great" ? 0.92 : 0.8, 0, 1);
       try {
-        navigator.vibrate?.(r.grade === "perfect" ? [45, 30, 90] : 40);
+        navigator.vibrate?.(r.grade === "perfect" ? [50, 30, 60, 30, 120] : r.grade === "great" ? [40, 25, 70] : 35);
       } catch { /* ignore */ }
     }
     const elapsed = performance.now() - startRef.current;
-    const flash = r.grade === "miss" ? 240 : Math.min(420, Math.max(240, END_MS - elapsed));
+    const flash = r.grade === "miss" ? 240 : r.grade === "perfect" ? 560 : Math.min(460, Math.max(260, END_MS - elapsed));
     window.setTimeout(() => onDoneRef.current(r), flash);
   }
 
@@ -76,25 +77,25 @@ export function TimingBachiinOverlay(props: {
     if (doneRef.current) return;
     const dt = performance.now() - startRef.current - TARGET_MS;
     if (got !== props.gesture) {
-      finish({ grade: "miss", mult: 1, crit: false, label: "ちがう！" });
+      finish({ grade: "miss", mult: 1, crit: false, label: "Miss" });
       return;
     }
     const adt = Math.abs(dt);
-    if (adt > 520) {
-      finish({ grade: "miss", mult: 1, crit: false, label: dt < 0 ? "はやい！" : "おそい！" });
-    } else if (adt <= 160) {
-      finish({ grade: "perfect", mult: 1, crit: true, label: "バチィン！！" });
-    } else if (adt <= 340) {
-      finish({ grade: "good", mult: 1.25, crit: false, label: "バチィン！" });
+    if (adt > 480) {
+      finish({ grade: "miss", mult: 1, crit: false, label: "Miss" });
+    } else if (adt <= 140) {
+      finish({ grade: "perfect", mult: 1, crit: true, label: "Perfect!!" });
+    } else if (adt <= 300) {
+      finish({ grade: "great", mult: 1.25, crit: false, label: "Great!" });
     } else {
-      finish({ grade: "hit", mult: 1.1, crit: false, label: "バチッ！" });
+      finish({ grade: "good", mult: 1.1, crit: false, label: "Good" });
     }
   }
 
   useEffect(() => {
     startRef.current = performance.now();
     const timer = window.setTimeout(() => {
-      finish({ grade: "miss", mult: 1, crit: false, label: "" });
+      finish({ grade: "miss", mult: 1, crit: false, label: "Miss" });
     }, END_MS);
     const onKey = (e: KeyboardEvent) => {
       const map: Record<string, TimingGesture> = {
@@ -124,7 +125,8 @@ export function TimingBachiinOverlay(props: {
       className="nda-timing-bachiin"
       role="alertdialog"
       aria-label={`${props.actorName}の${props.skillName} ${TIMING_GESTURE_LABEL[props.gesture]}`}
-      data-nda-timing-bachiin="v2"
+      data-nda-timing-bachiin="v3"
+      style={{ ["--tb-color" as string]: props.elementColor ?? "#ffe23a", ["--tb-edge" as string]: props.elementColor === "#101014" ? "#ffffff" : "#201200" } as React.CSSProperties}
       onPointerDown={(e) => {
         if (props.gesture === "tap") { judge("tap"); return; }
         pointerRef.current = { x: e.clientX, y: e.clientY, t: performance.now() };
@@ -174,7 +176,8 @@ export function TimingBachiinOverlay(props: {
           aria-hidden="true"
         >
           <span className="nda-timing-bachiin-rays" />
-          {Array.from({ length: 14 }, (_, i) => (
+          {result.grade === "perfect" && <span className="nda-timing-bachiin-burst" />}
+          {Array.from({ length: result.grade === "perfect" ? 28 : result.grade === "great" ? 16 : result.grade === "good" ? 7 : 0 }, (_, i) => (
             <span
               key={i}
               className="nda-timing-bachiin-confetti"
@@ -183,10 +186,13 @@ export function TimingBachiinOverlay(props: {
           ))}
           <span className="nda-timing-bachiin-result-text">{result.label}</span>
           {result.grade === "perfect" && (
-            <span className="nda-timing-bachiin-result-sub">クリティカル確定！</span>
+            <span className="nda-timing-bachiin-result-sub">バチィン！！クリティカル確定！</span>
+          )}
+          {result.grade === "great" && (
+            <span className="nda-timing-bachiin-result-sub">威力1.25倍！</span>
           )}
           {result.grade === "good" && (
-            <span className="nda-timing-bachiin-result-sub">威力アップ！</span>
+            <span className="nda-timing-bachiin-result-sub">威力1.1倍</span>
           )}
         </div>
       )}

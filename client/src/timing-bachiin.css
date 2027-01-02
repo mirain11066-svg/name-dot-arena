@@ -216,3 +216,34 @@
 html[data-nda-fps="30"] .battle-arena .nda-timing-bachiin-ring-shrink,html[data-nda-fps="30"] .nda-timing-bachiin-ring-shrink{animation-duration:.95s!important;animation-iteration-count:1!important}
 html[data-nda-fps="30"] .battle-arena .nda-timing-bachiin-banner,html[data-nda-fps="30"] .nda-timing-bachiin-banner{animation-duration:.28s!important;animation-iteration-count:1!important}
 @media (prefers-reduced-motion:reduce){.nda-timing-bachiin-ring-shrink{animation-duration:.95s}}
+
+/* nda-timing-bachiin-v3: 属性色 + Miss/Good/Great/Perfect判定別ドパ。
+   色は --tb-color (わざ属性色) / --tb-edge (ダークネス黒は白縁)。
+   transform/opacityのみ、filter・ぼかし影なし。 */
+.nda-timing-bachiin{--tb-color:#ffe23a;--tb-edge:#201200}
+.nda-timing-bachiin-order{color:var(--tb-color)}
+.nda-timing-bachiin-sub{border-color:var(--tb-color)}
+.nda-timing-bachiin-ring-target{border-color:var(--tb-color);box-shadow:0 0 0 4px var(--tb-edge),inset 0 0 0 4px var(--tb-edge)}
+.nda-timing-bachiin-arrow{background:var(--tb-color);border-color:var(--tb-edge)}
+.nda-timing-bachiin-ring-core{background:var(--tb-color);border-color:var(--tb-edge)}
+.nda-timing-bachiin-rays{background:repeating-conic-gradient(from 0deg,var(--tb-color) 0deg 7deg,transparent 7deg 16deg);opacity:.34}
+.nda-timing-bachiin-confetti{background:var(--tb-color)}
+.nda-timing-bachiin-result-text{color:var(--tb-color)}
+.nda-timing-bachiin-result-sub{background:var(--tb-color);color:#201200;border-color:var(--tb-edge)}
+/* Miss: 地味に。 */
+.nda-timing-bachiin-result--miss{animation:nda-timing-miss-drop .34s steps(8,end) both}
+@keyframes nda-timing-miss-drop{0%{transform:translate(-50%,-58%) rotate(-2deg) scale(1.3);opacity:1}100%{transform:translate(-50%,-44%) rotate(-2deg) scale(1);opacity:.92}}
+.nda-timing-bachiin-result--miss .nda-timing-bachiin-result-text{font-size:clamp(30px,8vw,48px);color:#9aa3b8}
+.nda-timing-bachiin-result--miss .nda-timing-bachiin-rays,.nda-timing-bachiin-result--miss .nda-timing-bachiin-confetti{display:none}
+/* Good: 小さく弾む。 */
+.nda-timing-bachiin-result--good .nda-timing-bachiin-result-text{font-size:clamp(34px,9.5vw,62px)}
+.nda-timing-bachiin-result--good .nda-timing-bachiin-rays{opacity:.18}
+/* Great: 強く。 */
+.nda-timing-bachiin-result--great .nda-timing-bachiin-result-text{font-size:clamp(40px,11.5vw,84px)}
+.nda-timing-bachiin-result--great .nda-timing-bachiin-rays{opacity:.3}
+/* Perfect: 最大。衝撃波リング+二重放射。 */
+.nda-timing-bachiin-result--perfect .nda-timing-bachiin-result-text{font-size:clamp(46px,13.5vw,104px)}
+.nda-timing-bachiin-result--perfect .nda-timing-bachiin-rays{opacity:.45;animation-duration:.7s}
+.nda-timing-bachiin-burst{position:absolute;top:50%;left:50%;width:180px;height:180px;border:10px solid var(--tb-color);border-radius:50%;box-shadow:0 0 0 5px var(--tb-edge),inset 0 0 0 5px var(--tb-edge);animation:nda-timing-burst .55s cubic-bezier(.16,.9,.3,1) both;pointer-events:none}
+@keyframes nda-timing-burst{from{transform:translate(-50%,-50%) scale(.35);opacity:1}to{transform:translate(-50%,-50%) scale(3.4);opacity:0}}
+@media (prefers-reduced-motion:reduce){.nda-timing-bachiin-burst,.nda-timing-bachiin-result--miss{animation-duration:.01s}}
