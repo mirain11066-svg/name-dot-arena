@@ -331,6 +331,27 @@ export function pickArtBoxEntry(
   return keywordHit || bestScore >= 105 ? best : null;
 }
 
+/**
+ * nda-orica-art-reliable-v1: 箱絵最終手段。全生成が枯れた時だけ
+ * 使う緩い一致。キーワード証拠は不要で、姿（人型/生き物）の
+ * 衝突だけは避けて、属性・姿・色の近い未使用の実絵を選ぶ。
+ * 仮絵ではなく箱の実絵で進めるための最後の砦。
+ */
+export function pickArtBoxEntryRelaxed(
+  card: ArtBoxCardLike,
+  usedIds: ReadonlySet<string>,
+): ArtBoxEntry | null {
+  let best: ArtBoxEntry | null = null;
+  let bestScore = -Infinity;
+  for (const entry of ART_BOX) {
+    if (usedIds.has(entry.id)) continue;
+    const score = artBoxScore(entry, card);
+    if (score > bestScore) { bestScore = score; best = entry; }
+  }
+  // 姿衝突（-45）級の不一致だけは最終手段でも出さない。
+  return best && bestScore >= 20 ? best : null;
+}
+
 export function artBoxRemaining(usedIds: ReadonlySet<string>): number {
   return ART_BOX.filter((e) => !usedIds.has(e.id)).length;
 }

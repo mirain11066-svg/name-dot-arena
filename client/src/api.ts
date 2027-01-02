@@ -55,7 +55,10 @@ async function callRemote(action: string, args: unknown): Promise<unknown> {
   // 無限に固まらないよう打ち切る。生成系だけ長めに待つ。
   // nda-gen-stuck-v2: 生成系も無限に待たない。絵生成100秒、
   // カード生成45秒、その他30秒で打ち切って再試行へ回す。
-  const timeoutMs = action === "generateCardArt" ? 100_000
+  // nda-orica-art-reliable-v1: 最終段はサーバー側の待ちを70秒以内に
+  // 収めたので90秒、cloudflare段は60秒。成功しかけを捨てない。
+  const artStage = action === "generateCardArt" ? (args as { stage?: string } | undefined)?.stage : undefined;
+  const timeoutMs = action === "generateCardArt" ? (artStage === "last" ? 90_000 : artStage === "cloudflare" ? 60_000 : artStage === "box" ? 30_000 : 100_000)
     : action === "generateCard" ? 45_000 : 30_000;
   const ctrl = new AbortController();
   const timer = window.setTimeout(() => ctrl.abort(), timeoutMs);

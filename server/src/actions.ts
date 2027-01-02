@@ -161,6 +161,7 @@ ART_BOX,
 artBoxFile,
 artBoxRemaining,
 pickArtBoxEntry,
+  pickArtBoxEntryRelaxed,
 } from "./art-box";
 import {
 CAMPAIGN_DEFS,
@@ -2937,10 +2938,12 @@ async function attachBoxArt(
   return current[0] ?? { ...row, artBlobKey: key };
 }
 
-async function claimBoxArt(ctx: Ctx, row: CardRow): Promise<CardRow | null> {
+async function claimBoxArt(ctx: Ctx, row: CardRow, relaxed = false): Promise<CardRow | null> {
   if (row.classId === "item") return null;
   // nda-orica-custom-art-v1: カスタム指示がある初回オリカは箱絵で上書きしない。
-  try { if ((JSON.parse(row.appearance) as { customArtInstruction?: string }).customArtInstruction) return null; } catch { /* ignore */ }
+  // nda-orica-art-reliable-v1: relaxed（全生成枯渇後の最終手段）だけは
+  // 進めなくなるより実絵で出す方を優先し、カスタムでも箱絵を使う。
+  if (!relaxed) { try { if ((JSON.parse(row.appearance) as { customArtInstruction?: string }).customArtInstruction) return null; } catch { /* ignore */ } }
   const db = ctx.db<typeof schema>();
   // Same name, same illustration: a name that already took a
   // picture out of the box re-attaches to that very picture
@@ -2956,7 +2959,7 @@ async function claimBoxArt(ctx: Ctx, row: CardRow): Promise<CardRow | null> {
   for (let attempt = 0; attempt < 3; attempt++) {
     const claims = await db.select().from(schema.artBoxClaims);
     const used = new Set(claims.map((c) => c.boxId));
-    const entry = pickArtBoxEntry(
+    const entry = (relaxed ? pickArtBoxEntryRelaxed : pickArtBoxEntry)(
       {
         name: row.name,
         epithet: row.epithet,
@@ -3017,12 +3020,13 @@ async function claimBoxArt(ctx: Ctx, row: CardRow): Promise<CardRow | null> {
 //                 that could not reach the free service.
 // If every stage is exhausted the card stays art-less and
 // the client waits / retries — never a placeholder.
-type ArtStage = "primary" | "cloudflare" | "last";
+type ArtStage = "primary" | "cloudflare" | "last" | "box"; // nda-orica-art-reliable-v1
 
 async function generateAndStoreArt(
   ctx: Ctx,
   row: CardRow,
   stage: ArtStage,
+  variant = 0, // nda-orica-art-reliable-v1 再試行ごとにseed/文面を変える
 ): Promise<{ row: CardRow; clientGenerate: boolean }> {
   if (row.artBlobKey) return { row, clientGenerate: false };
   const fixed = generateFromName(row.name);
@@ -3045,10 +3049,17 @@ async function generateAndStoreArt(
           elementId: row.elementId,
           appearance,
         });
+  // nda-orica-art-reliable-v1: variant1は構図変更、variant2+は名前を
+  // 伏せた安全文面を後置して、弾かれる系の失敗を繰り返さない。
+  const variantPrompt = variant >= 2
+    ? `${prompt.replace(new RegExp(row.name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "g"), "the character")} One single original character, family-friendly, fully clothed, wholesome fantasy illustration.`
+    : variant === 1
+      ? `${prompt} Different dynamic pose and camera angle from a plain standing portrait, still one single character with the whole head and face visible.`
+      : prompt;
   let blobKey: string | null = null;
   if (stage === "primary") {
     try {
-      const media = await ctx.tool.generate_media(prompt, { orientation: "portrait" });
+      const media = await ctx.tool.generate_media(variantPrompt, { orientation: "portrait" });
       blobKey = media.blobKey;
     } catch (e) {
       const message = e instanceof Error ? e.message : "";
@@ -3063,7 +3074,7 @@ async function generateAndStoreArt(
       return { row, clientGenerate: false };
     }
   } else if (stage === "cloudflare") {
-    blobKey = await generateArtViaCloudflare(ctx, row, prompt);
+    blobKey = await generateArtViaCloudflare(ctx, row, variantPrompt);
   } else {
     // "last": walk the registry after Cloudflare in
     // priority order (AI Horde -> Hugging Face -> server
@@ -3071,7 +3082,7 @@ async function generateAndStoreArt(
     // before this stage; a second Horde attempt here uses
     // the server's optional API key priority.
     for (const generator of ART_GENERATOR_CHAIN.slice(1)) {
-      blobKey = await generator.run(ctx, row, prompt);
+      blobKey = await generator.run(ctx, row, variantPrompt, variant); // nda-orica-art-reliable-v1
       if (blobKey) break;
     }
   }
@@ -3103,6 +3114,7 @@ async function generateArtViaFreeService(
   ctx: Ctx,
   row: CardRow,
   prompt: string,
+  variant = 0,
 ): Promise<string | null> {
   let seed = 0x811c9dc5;
   for (let i = 0; i < row.name.length; i++) {
@@ -3111,21 +3123,21 @@ async function generateArtViaFreeService(
   }
   const url =
     `https://image.pollinations.ai/prompt/${encodeURIComponent(prompt)}` +
-    `?width=640&height=896&seed=${(seed >>> 0) % 1_000_000}&nologo=true`;
+    `?width=640&height=896&seed=${((seed >>> 0) % 1_000_000) + variant * 7919}&nologo=true`; // nda-orica-art-reliable-v1
   // Server-side Pollinations is only the final fallback
   // (the device normally calls it directly), so keep the
   // attempts short instead of sitting out its rate limit
   // on the server's single IP.
-  const maxAttempts = 3;
+  const maxAttempts = 2; // nda-orica-art-reliable-v1 最終段の待ちをクライアント打ち切り内に
   for (let attempt = 0; attempt < maxAttempts; attempt++) {
     try {
-      const res = await fetch(url);
+      const res = await fetch(url, { signal: AbortSignal.timeout(25_000) }); // nda-orica-art-reliable-v1
       if (res.status === 429 || res.status === 402) {
         const retryAfter = Number(res.headers.get("retry-after"));
         const waitMs =
           Number.isFinite(retryAfter) && retryAfter > 0
-            ? Math.min(90, Math.ceil(retryAfter) + 2) * 1000
-            : 47_000;
+            ? Math.min(15, Math.ceil(retryAfter) + 2) * 1000
+            : 10_000; // nda-orica-art-reliable-v1 47秒待ちで成功しかけを捨てない
         if (attempt < maxAttempts - 1) await new Promise((r) => setTimeout(r, waitMs));
         continue;
       }
@@ -3139,7 +3151,7 @@ async function generateArtViaFreeService(
       await ctx.blobs.put(key, bytes, { contentType: "image/jpeg" });
       return key;
     } catch {
-      if (attempt < maxAttempts - 1) await new Promise((r) => setTimeout(r, 8_000));
+      if (attempt < maxAttempts - 1) await new Promise((r) => setTimeout(r, 3_000));
     }
   }
   return null;
@@ -3306,7 +3318,7 @@ async function generateArtViaAiHorde(
     // Anonymous Horde jobs can queue for a while; cap the
     // wait so a summon falls back to waiting/retry instead
     // of hanging forever. The picture is never faked.
-    for (let poll = 0; poll < 30; poll++) {
+    for (let poll = 0; poll < 12; poll++) { // nda-orica-art-reliable-v1 最大約60秒
       await new Promise((r) => setTimeout(r, 5_000));
       const statusRes = await fetch(
         `https://aihorde.net/api/v2/generate/status/${encodeURIComponent(id)}`,
@@ -3379,7 +3391,7 @@ async function generateArtViaHuggingFace(
 // and storeGeneratedBytes enforces the quality floor.
 const ART_GENERATOR_CHAIN: {
   id: string;
-  run: (ctx: Ctx, row: CardRow, prompt: string) => Promise<string | null>;
+  run: (ctx: Ctx, row: CardRow, prompt: string, variant?: number) => Promise<string | null>;
 }[] = [
   { id: "cloudflare-flux", run: generateArtViaCloudflare },
   { id: "ai-horde", run: generateArtViaAiHorde },
@@ -5540,7 +5552,8 @@ export const Actions = {
       // standalone server so the device calls the first free
       // generator itself; "cloudflare" = second generator;
       // "last" = AI Horde, then server-side free service.
-      stage: z.enum(["primary", "cloudflare", "last"]).optional(),
+      stage: z.enum(["primary", "cloudflare", "last", "box"]).optional(), // nda-orica-art-reliable-v1
+      variant: z.number().int().min(0).max(9).optional(),
     }),
     response: z.object({
       artUrl: z.string().nullable(),
@@ -5584,6 +5597,16 @@ export const Actions = {
           needsDot: isRawFreeArtKey(row.artBlobKey),
           clientGenerate: false,
         };
+      }
+      // nda-orica-art-reliable-v1: 箱絵最終手段。全生成が枯れた
+      // クライアントだけが呼ぶ。条件を緩めた箱の実絵で進める。
+      if (args.stage === "box") {
+        const boxedLast = await claimBoxArt(ctx, row, true);
+        if (boxedLast?.artBlobKey) {
+          ctx.invalidateQueries();
+          return { artUrl: await artKeyUrl(ctx, boxedLast.artBlobKey), needsDot: isRawFreeArtKey(boxedLast.artBlobKey), clientGenerate: false };
+        }
+        return { artUrl: null, needsDot: false, clientGenerate: false };
       }
       // nda-orica-custom-art-v1: カスタム初回オリカは台帳絵・箱絵を
       // 使わず、指示入りの絵を生成する。
@@ -5640,6 +5663,7 @@ export const Actions = {
         ctx,
         row,
         args.stage ?? "primary",
+        args.variant ?? 0,
       );
       if (!withArt.artBlobKey) {
         return { artUrl: null, needsDot: false, clientGenerate };

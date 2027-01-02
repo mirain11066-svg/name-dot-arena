@@ -216,8 +216,24 @@ const DOT_TAIL =
 const MONSTER_STYLE =
   "Monster design direction: a true non-human creature, never a person in costume and never an anime human; compact readable silhouette like an evolution-stage monster sprite, bold dark pixel outline, chunky pixel clusters instead of smooth gradients, limited palette with two-to-three-tone cel shading and small bright highlights, simple expressive creature face, and one oversized signature elemental feature such as a sweeping fin, crescent tail, crest, wing, horn or shell that makes the species readable at a glance; dynamic creature pose suited to its body plan.";
 
-function artPrompt(card: Card): string {
+// nda-orica-art-reliable-v1: 再試行ごとにseedと文面を変える。
+// 同じseed・同じ文面だと、名前や指示が生成先に弾かれる系の
+// 失敗を何回押しても繰り返す。variant1は構図変更、variant2+は
+// 名前・二つ名・カスタム指示を伏せた安全な文面（属性・姿・色だけ）。
+function artPrompt(card: Card, variant = 0): string {
   const a = card.appearance as Appearance;
+  if (variant >= 2) {
+    const form = card.classId === "item" ? "a magical glowing item" : (FORM_WORDS[a.form ?? "humanoid"] ?? "a humanoid character");
+    const element = ELEMENT_WORDS[card.elementId] ?? card.elementId;
+    return [
+      DOT_LEAD,
+      `The subject is ${form} with ${element} power, shown large and centered in a rich fantasy place that fits it. Exactly one subject, appearing once only.`,
+      ...(card.classId !== "item" && (a.form ?? "humanoid") !== "humanoid" ? [MONSTER_STYLE] : []),
+      `Body and costume colors: main ${a.primary}, secondary ${a.secondary}, accent ${a.accent}, hair or mane ${a.hair}, skin or body highlight ${a.skin}.`,
+      DOT_COMPOSITION,
+      DOT_TAIL,
+    ].join(" ");
+  }
   if (card.classId === "item") {
     return [
       DOT_LEAD,
@@ -271,13 +287,13 @@ class ArtWaitError extends Error {
   }
 }
 
-async function generateOnce(card: Card): Promise<string> {
-  const prompt = encodeURIComponent(artPrompt(card));
+async function generateOnce(card: Card, variant = 0): Promise<string> {
+  const prompt = encodeURIComponent(artPrompt(card, variant) + (variant === 1 ? " Different dynamic pose and camera angle from a plain standing portrait, still one single character with the whole head and face visible." : ""));
   const url =
     `https://image.pollinations.ai/prompt/${prompt}` +
     // nda-awaken-consistency-v1: 覚醒後は元カードと同じseedで生成し、構図と見た目を元に寄せる。
-    `?width=640&height=896&seed=${seedForName(card.name.replace(/（覚醒）$/, "") + ((card.appearance as Appearance).gender ?? "") + ((card.appearance as Appearance).customArtInstruction ?? ""))}&nologo=true`; // nda-orica-custom-art-v1
-  const { res, blob } = await fetchTimed(90_000, async (signal) => {
+    `?width=640&height=896&seed=${seedForName(card.name.replace(/（覚醒）$/, "") + ((card.appearance as Appearance).gender ?? "") + ((card.appearance as Appearance).customArtInstruction ?? "")) + variant * 7919}&nologo=true`; // nda-orica-custom-art-v1 nda-orica-art-reliable-v1
+  const { res, blob } = await fetchTimed(60_000, async (signal) => { // nda-orica-art-reliable-v1
     const r = await fetch(url, { signal });
     return { res: r, blob: r.ok ? await r.blob() : null };
   });
@@ -399,7 +415,7 @@ export async function dotifyBlob(blob: Blob): Promise<string> {
 // standalone server). Queueing can take a while, so the
 // wait is capped; the finished picture is dotified exactly
 // like a Pollinations one.
-async function generateViaAiHorde(card: Card): Promise<string> {
+async function generateViaAiHorde(card: Card, variant = 2): Promise<string> { // nda-orica-art-reliable-v1
   const headers = {
     apikey: "0000000000",
     "content-type": "application/json",
@@ -410,7 +426,7 @@ async function generateViaAiHorde(card: Card): Promise<string> {
     headers,
     signal,
     body: JSON.stringify({
-      prompt: artPrompt(card).slice(0, 1024),
+      prompt: artPrompt(card, variant).slice(0, 1024),
       params: { width: 640, height: 896, steps: 20, cfg_scale: 7, n: 1 },
       nsfw: false,
       censor_nsfw: true,
@@ -420,7 +436,7 @@ async function generateViaAiHorde(card: Card): Promise<string> {
   if (!submit.ok) throw new ArtWaitError(10);
   const { id } = (await submit.json().catch(() => ({}))) as { id?: string };
   if (!id) throw new ArtWaitError(10);
-  for (let poll = 0; poll < 18; poll++) { // nda-gen-stuck-v2 最大約90秒
+  for (let poll = 0; poll < 12; poll++) { // nda-orica-art-reliable-v1 最大約60秒
     await wait(5_000);
     const statusRes = await fetchTimed(20_000, (signal) => fetch(
       `https://aihorde.net/api/v2/generate/status/${encodeURIComponent(id)}`,
@@ -463,7 +479,7 @@ async function generateViaDeviceFree(card: Card): Promise<string> {
   let lastError: unknown = null;
   for (let attempt = 0; attempt < 6; attempt++) {
     try {
-      return await generateOnce(card);
+      return await generateOnce(card, attempt); // nda-orica-art-reliable-v1
     } catch (e) {
       lastError = e;
       const waitSeconds = e instanceof ArtWaitError ? e.waitSeconds : 8;
@@ -502,7 +518,7 @@ async function generateRealArt(card: Card): Promise<string> {
   }
   for (let attempt = 0; attempt < 4; attempt++) {
     try {
-      return await generateOnce(card);
+      return await generateOnce(card, 3 + attempt); // nda-orica-art-reliable-v1 安全文面+seed変更
     } catch (e) {
       lastError = e;
       const waitSeconds = e instanceof ArtWaitError ? e.waitSeconds : 8;
@@ -665,7 +681,24 @@ export function ensureTransformArt(form: Card): Promise<string> {
 // cannot complete after repeated attempts; callers keep
 // the card hidden and offer a retry. There is deliberately
 // no fallback picture of any kind.
-export async function ensureIllustration(card: Card): Promise<Card> {
+// nda-orica-art-reliable-v1: 生成の二重起動防止。同じカードへの
+// 呼び出し（90秒表示後の「もう一度生成する」連打・コレクション
+// 側の自動生成・10連など）は新しい生成を増やさず、走っている
+// 生成に合流する。並行増殖で無料枠を食い合うのを止める。
+const illustrationInFlight = new Map<string, Promise<Card>>();
+export function ensureIllustration(card: Card): Promise<Card> {
+  const a = card.appearance as Appearance;
+  const key = `${card.id}|${card.name}|${a.customArtInstruction ?? ""}|${card.artUrl ?? ""}|${card.artNeedsDot ? 1 : 0}`;
+  const existing = illustrationInFlight.get(key);
+  if (existing) return existing;
+  const job = ensureIllustrationInner(card);
+  illustrationInFlight.set(key, job);
+  const clear = () => { if (illustrationInFlight.get(key) === job) illustrationInFlight.delete(key); };
+  job.then(clear, clear);
+  return job;
+}
+
+async function ensureIllustrationInner(card: Card): Promise<Card> {
   // Catalog item art / fixed-character art: built-in real
   // illustrations, awaited until decoded (retried, since
   // the hosted build loads them from a CDN).
@@ -734,6 +767,19 @@ export async function ensureIllustration(card: Card): Promise<Card> {
     throw new Error("通信OFFでは新しいイラストを作れないよ。設定で外部通信をONにすると作れるよ");
   }
 
+  // nda-orica-art-reliable-v1: 箱絵最終手段。全生成が枯れた時だけ、
+  // 条件を緩めた箱絵（実絵）で進める。仮絵は出さない。旧Workerは
+  // stage:"box" を知らずエラーになるので、その場合は元の失敗へ。
+  const tryBoxFallback = async (): Promise<Card | null> => {
+    try {
+      const boxed = await api.generateCardArt({ id: card.id, stage: "box" });
+      if (boxed.artUrl && (await loadWithRetry(boxed.artUrl))) {
+        return { ...card, artUrl: boxed.artUrl, artNeedsDot: boxed.needsDot };
+      }
+    } catch { /* 旧Worker・箱なし */ }
+    return null;
+  };
+
   if (browserGeneratesArt()) {
     // オリジナルイラスト箱 first: the browser-local backend
     // claims a matching unused pre-made illustration for this
@@ -753,9 +799,15 @@ export async function ensureIllustration(card: Card): Promise<Card> {
     if (stored && (await preloadArt(stored))) {
       return { ...card, artUrl: stored };
     }
-    const dataUrl = await generateRealArt(card);
-    await storeArt(card.name, dataUrl);
-    return { ...card, artUrl: dataUrl };
+    try {
+      const dataUrl = await generateRealArt(card);
+      await storeArt(card.name, dataUrl);
+      return { ...card, artUrl: dataUrl };
+    } catch (e) {
+      const boxed = await tryBoxFallback(); // nda-orica-art-reliable-v1
+      if (boxed) return boxed;
+      throw e;
+    }
   }
 
   // Server generation (Muse, or the standalone server):
@@ -820,7 +872,7 @@ export async function ensureIllustration(card: Card): Promise<Card> {
         // daily quota is spent, then AI Horde, then the
         // server's last stage.
         const cf = await finishServerArt(
-          await api.generateCardArt({ id: card.id, stage: "cloudflare" }),
+          await api.generateCardArt({ id: card.id, stage: "cloudflare", variant: attempt }),
         );
         if (cf) return cf;
         try {
@@ -834,7 +886,7 @@ export async function ensureIllustration(card: Card): Promise<Card> {
           lastError = e;
         }
         const last = await finishServerArt(
-          await api.generateCardArt({ id: card.id, stage: "last" }),
+          await api.generateCardArt({ id: card.id, stage: "last", variant: 2 + attempt }),
         );
         if (last) return last;
         throw lastError instanceof Error
@@ -851,6 +903,8 @@ export async function ensureIllustration(card: Card): Promise<Card> {
     }
     if (attempt < 2) await wait(2000 * (attempt + 1));
   }
+  const boxed = await tryBoxFallback(); // nda-orica-art-reliable-v1
+  if (boxed) return boxed;
   throw lastError instanceof Error
     ? lastError
     : new Error("イラスト生成に失敗しました");

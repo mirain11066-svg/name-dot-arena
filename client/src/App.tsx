@@ -2612,6 +2612,9 @@ function SummonView({
   // phases over the magic circle.
   const [artReady, setArtReady] = useState(false);
   const [artFailed, setArtFailed] = useState(false);
+  // nda-orica-art-reliable-v1: 90秒は「失敗」ではなく自動継続の案内。
+  const [artSlow, setArtSlow] = useState(false);
+  const artRunTokenRef = useRef(-1);
   const summonTokenRef = useRef(0);
   // nda-polish-submit-lock-v1: Enter連打・候補連打でサモンが
   // 二重発火しないよう、開始から結果が出るまで鍵をかける
@@ -2663,6 +2666,8 @@ function SummonView({
     setSummoned(null);
     setArtReady(false);
     setArtFailed(false);
+    setArtSlow(false);
+    artRunTokenRef.current = -1;
     if (cardId != null && summoned && !summoned.alreadyOwned) {
       try {
         await api.cancelSummon({ id: cardId });
@@ -2675,27 +2680,36 @@ function SummonView({
   }
 
   function awaitIllustration(data: SummonResult, token: number) {
+    // nda-orica-art-reliable-v1: 同じ生成が走っている間は二重起動
+    // しない（ensureIllustration側でも合流する二重の鍵）。
+    if (artRunTokenRef.current === token) return;
+    artRunTokenRef.current = token;
     setArtFailed(false);
-    // nda-gen-stuck-v2 (2027-01-01 未來指摘): 90秒で必ず
-    // 失敗表示＋「もう一度生成する／やめる」を出す（charge中
-    // でも出す）。遅れて生成が完了したらそのまま出す。
-    // 仮イラストは出さない。
+    setArtSlow(false);
+    // nda-orica-art-reliable-v1: 90秒経っても裏の生成は続いている。
+    // 「失敗」表示で再試行を押させると生成が並行増殖して無料枠を
+    // 食い合うので、自動継続の案内に変えてそのまま待たせる。
+    // 本当に全段階が枯れた時だけ失敗表示＋再試行を出す。
     const timer = window.setTimeout(() => {
       if (summonTokenRef.current !== token) return;
-      setArtFailed(true);
+      setArtSlow(true);
     }, 90_000);
     void ensureIllustration(data.card)
       .then((card) => {
         window.clearTimeout(timer);
+        if (artRunTokenRef.current === token) artRunTokenRef.current = -1;
         if (summonTokenRef.current !== token) return;
         setSummoned((s) => (s && s.card.id === card.id ? { ...s, card } : s));
         setArtFailed(false);
+        setArtSlow(false);
         setArtReady(true);
         void queryClient.invalidateQueries();
       })
       .catch(() => {
         window.clearTimeout(timer);
+        if (artRunTokenRef.current === token) artRunTokenRef.current = -1;
         if (summonTokenRef.current !== token) return;
+        setArtSlow(false);
         setArtFailed(true);
       });
   }
@@ -3703,7 +3717,7 @@ function SummonView({
               <span className="gacha-wait-title font-dot">
                 カード生成中<span className="gacha-wait-dots" aria-hidden="true"><i /><i /><i /></span>
               </span>
-              <span className="gacha-wait-sub font-dot">もうすぐ出るよ</span>
+              <span className="gacha-wait-sub font-dot">{artSlow ? "生成に時間がかかってるよ。そのまま待ってね、自動で続けるよ" : "もうすぐ出るよ"}</span>
               {artWaitSec > 0 && (
                 <p className="gacha-wait-note" role="status">
                   生成制限のため約{artWaitSec}秒待機中…回復したら自動で続けるよ

@@ -57,6 +57,7 @@ import {
   ART_BOX,
   artBoxRemaining,
   pickArtBoxEntry,
+  pickArtBoxEntryRelaxed, // nda-orica-art-reliable-v1
 } from "../../server/src/art-box";
 import { BOX_ART } from "../../client/src/art/art-box";
 import {
@@ -333,8 +334,9 @@ function withBoxArt(card: StoredCard): StoredCard {
   return src ? { ...card, artUrl: src } : card;
 }
 
-function ensureBoxArt(card: StoredCard): StoredCard {
-  if (card.classId === "item" || card.appearance.species || card.appearance.customArtInstruction) return card; // nda-orica-custom-art-v1
+function ensureBoxArt(card: StoredCard, relaxed = false): StoredCard {
+  // nda-orica-art-reliable-v1: relaxedは全生成枯渇後の最終手段。
+  if (card.classId === "item" || card.appearance.species || (!relaxed && card.appearance.customArtInstruction)) return card; // nda-orica-custom-art-v1
   if (card.boxArtId) return card;
   const s = db();
   s.boxClaims ??= {};
@@ -345,7 +347,7 @@ function ensureBoxArt(card: StoredCard): StoredCard {
     return card;
   }
   if (card.artUrl) return card;
-  const entry = pickArtBoxEntry(
+  const entry = (relaxed ? pickArtBoxEntryRelaxed : pickArtBoxEntry)(
     {
       name: card.name,
       epithet: card.epithet,
@@ -1091,9 +1093,10 @@ export const localActions: Record<string, (args: any) => Promise<any>> = {
     // image service, kept in IndexedDB — see
     // client/src/real-art.ts), awaited to completion.
     const found = db().cards.find((c) => c.id === args.id);
-    const card = found ? ensureBoxArt(found) : undefined;
+    const relaxed = (args as { stage?: string }).stage === "box"; // nda-orica-art-reliable-v1
+    const card = found ? ensureBoxArt(found, relaxed) : undefined;
     return {
-      artUrl: card ? (withBoxArt(card).artUrl ?? null) : null,
+      artUrl: card ? ((relaxed && card.boxArtId ? BOX_ART[card.boxArtId]?.src : withBoxArt(card).artUrl) ?? null) : null,
       needsDot: false,
       // No server here: the device already calls the first
       // free generator itself (real-art.ts), per-player IP.
