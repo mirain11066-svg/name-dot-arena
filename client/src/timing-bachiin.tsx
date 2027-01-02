@@ -58,35 +58,43 @@ const GESTURE_ICON_LABEL: Record<TimingGesture, string> = {
   down: "指示：下スワイプ",
 };
 // #=黒輪郭 o=本体色 w=白ハイライト d=濃い階調 .=透明
+// nda-timing-gesture-icon-v2 (2027-01-02 未來指示):
+// 矢印の先っちょが見切れないよう 15x15 にして四辺に余白を
+// 取り、先端は中央1ドットの尖りにする。タップは外輪と内円の
+// 二重サークル (白い隙間で二重に見える形) にする。
 const TAP_PIXELS = [
-  "....#####....",
-  "..##ooooo##..",
-  ".#oowoooooo#.",
-  "#owooooooooo#",
-  "#ooooooooooo#",
-  "#ooooooooooo#",
-  "#ooooooooooo#",
-  "#ooooooooooo#",
-  "#ooooooooooo#",
-  "#ooooooooooo#",
-  ".#odddddddd#.",
-  "..##ddddd##..",
-  "....#####....",
+  "......###......",
+  "...##ooooo##...",
+  "..#owooooooo#..",
+  "......###......",
+  ".#oo#wwwww#oo#.",
+  "......###......",
+  "#oo#w#ooo#w#oo#",
+  "#oo#w#owo#w#oo#",
+  "#oo#w#ooo#w#oo#",
+  "#oo#w#ddd#w#oo#",
+  ".#oo#wwwww#oo#.",
+  "......###......",
+  "..#oddddddddo#.",
+  "...##ddddd##...",
+  "......###......",
 ];
 const ARROW_PIXELS = [
-  ".......##....",
-  ".......#w#...",
-  ".......#wo#..",
-  ".......#woo#.",
-  "..#####woooo#",
-  ".#wooooooooo#",
-  ".#oooooooooo#",
-  ".#oddddddddd#",
-  "..#####ddddd#",
-  ".......#ddd#.",
-  ".......#dd#..",
-  ".......#d#...",
-  ".......##....",
+  "...............",
+  ".......##......",
+  ".......#w#.....",
+  ".......#wo#....",
+  ".......#woo#...",
+  "..#####woooo#..",
+  ".#woooooooo##..",
+  ".#ooooooooooo#.",
+  ".#odddddddd##..",
+  "..#####dddd#...",
+  ".......#ddd#...",
+  ".......#dd#....",
+  ".......#d#.....",
+  ".......##......",
+  "...............",
 ];
 const GESTURE_ROTATE: Record<TimingGesture, number> = {
   tap: 0,
@@ -108,11 +116,11 @@ export function TimingGestureIcon({ skillName, size = 16 }: { skillName: string;
       role="img"
       aria-label={GESTURE_ICON_LABEL[gesture]}
       title={GESTURE_ICON_LABEL[gesture]}
-      data-nda-timing-gesture-icon={gesture}
+      data-nda-timing-gesture-icon={gesture} data-nda-timing-gesture-icon-v="v2"
       style={{ display: "inline-flex", flexShrink: 0, width: size, height: size, lineHeight: 0 }}
     >
       <svg
-        viewBox="0 0 13 13"
+        viewBox="0 0 15 15"
         width={size}
         height={size}
         aria-hidden="true"
@@ -120,7 +128,7 @@ export function TimingGestureIcon({ skillName, size = 16 }: { skillName: string;
         shapeRendering="crispEdges"
         style={{ imageRendering: "pixelated" }}
       >
-        <g transform={`rotate(${GESTURE_ROTATE[gesture]} 6.5 6.5)`}>
+        <g transform={`rotate(${GESTURE_ROTATE[gesture]} 7.5 7.5)`}>
           {rows.flatMap((row, y) =>
             [...row].map((ch, x) =>
               ch === "." ? null : <rect key={`${x}-${y}`} x={x} y={y} width={1.02} height={1.02} fill={fillOf(ch)} />,
