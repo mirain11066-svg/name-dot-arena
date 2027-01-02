@@ -10435,30 +10435,33 @@ export function App() {
       )}
 
       {consentGuide && !langGuide && !perfGuide && (
-        <div className="nda-net-consent-v1 fixed inset-0 z-[420] flex items-center justify-center bg-black/70 p-4"
-          role="dialog" aria-modal="true" aria-label="外部通信について" data-nda-net-consent="v1"
+        <div className="nda-net-consent-v2 fixed inset-0 z-[420] flex items-center justify-center bg-black/70 p-3"
+          role="dialog" aria-modal="true" aria-label="外部通信について" data-nda-net-consent="v2"
           onPointerDown={(e) => e.stopPropagation()}
           onClick={(e) => e.stopPropagation()}>
-          <div className="font-dot max-h-[92dvh] w-full max-w-md overflow-y-auto rounded-[26px] border-[3px] border-[#a87b14] px-5 py-5 shadow-[0_6px_0_#6e4f08,0_24px_50px_rgba(74,48,8,0.5)]"
+          <div className="font-dot flex max-h-[96dvh] w-full max-w-md flex-col overflow-hidden rounded-[24px] border-[3px] border-[#a87b14] shadow-[0_6px_0_#6e4f08,0_24px_50px_rgba(74,48,8,0.5)]"
             style={{ background: "linear-gradient(180deg,#fffaf0,#f7ead0 58%,#ecd9a8)" }}>
-            <h2 className="text-center text-[23px] font-black text-[#4a3200]">外部通信について</h2>
-            <p className="mt-2 text-[13.5px] font-bold leading-relaxed text-[#6b4d12]">
+            <div className="min-h-0 flex-1 overflow-y-auto px-4 pt-4 pb-2">
+            <h2 className="text-center text-[21px] font-black leading-tight text-[#4a3200]">外部通信について</h2>
+            <p className="mt-1 text-center text-[12.5px] font-bold leading-snug text-[#6b4d12]">
               始める前に選んでね。あとで設定から変えられるよ。
             </p>
-            <p className="mt-2 text-[13.5px] font-bold leading-relaxed text-[#6b4d12]">
-              <span className="text-[#1e7d32]">通信して始める</span>と、セーブ・オンライン対戦・トレード・フレンド・カード生成のためにゲーム用サーバーと通信するよ。送るのは端末ごとのID、プレイヤー名、所持カードやデッキ、入力した名前だよ。オリジナルカードの絵を作る時は、名前と見た目の指示をイラスト生成サービスへ送る場合があるよ。アクセス解析や広告のための送信はしていないよ。降臨ランキングへの公開は、別に任意でONにした時だけだよ。
+            <p className="mt-2.5 text-[13px] font-bold leading-relaxed text-[#6b4d12]">
+              <span className="text-[#1e7d32]">通信して始める</span>と、セーブ・オンライン対戦・トレード・フレンド・カード生成でサーバーと通信するよ。送るのは端末ID・プレイヤー名・所持カードやデッキ・入力した名前だよ。オリカの絵を作る時は、名前と見た目の指示をイラスト生成サービスへ送る場合があるよ。アクセス解析や広告の送信はないよ。降臨ランキング公開は任意ONの時だけだよ。
             </p>
-            <p className="mt-2 text-[13.5px] font-bold leading-relaxed text-[#6b4d12]">
-              <span className="text-[#1e6fe8]">通信しないで始める</span>と、この端末の中だけで遊ぶ形になるよ。ストーリー・CPU対戦・ガチャ・デッキ編成は遊べて、オリジナルカードの絵はこの端末の中で作る形になるよ。オンライン対戦・トレード・フレンド・「世界で1枚だけ」の所有は使えないよ。セーブは通信する側とは別になるよ。
+            <p className="mt-2 text-[13px] font-bold leading-relaxed text-[#6b4d12]">
+              <span className="text-[#1e6fe8]">通信しないで始める</span>と、この端末の中だけで遊ぶ形になるよ。ストーリー・CPU対戦・ガチャ・デッキ編成は遊べて、オリカの絵は端末の中で作るよ。オンライン対戦・トレード・フレンド・「世界で1枚だけ」の所有は使えないよ。セーブは通信する側とは別だよ。
             </p>
-            <p data-nda-offline-quality-warn="v1" className="mt-3 rounded-2xl border-[3px] border-[#c62828] bg-[#fff1f1] px-3 py-2 text-[15px] font-black leading-relaxed text-[#b71c1c]">
+            <p data-nda-offline-quality-warn="v1" className="mt-2.5 rounded-2xl border-[3px] border-[#c62828] bg-[#fff1f1] px-3 py-2 text-[14px] font-black leading-relaxed text-[#b71c1c]">
               注意：通信しない場合、生成されるカードの絵のクオリティは下がります。名前の意味や細かい見た目の再現も弱くなります。高品質なカード絵で遊びたい場合は「通信して始める」を選んでね。
             </p>
-            <p className="mt-2 text-[13.5px] font-bold leading-relaxed text-[#6b4d12]">
+            <p className="mt-2 text-[12.5px] font-bold leading-snug text-[#6b4d12]">
               今までのセーブを使うなら「通信して始める」を選んでね。
             </p>
+            </div>
+            <div className="shrink-0 px-4 pt-2 pb-4">
             <button type="button" data-nda-net-consent="yes"
-              className="font-dot mt-4 min-h-[56px] w-full rounded-full border-[3px] border-[#a87b14] text-[18px] font-black text-[#2a1c00] shadow-[0_4px_0_#6e4f08] active:translate-y-[1px]"
+              className="font-dot min-h-[52px] w-full rounded-full border-[3px] border-[#a87b14] text-[18px] font-black text-[#2a1c00] shadow-[0_4px_0_#6e4f08] active:translate-y-[1px]"
               style={{ background: "linear-gradient(180deg,#ffe27a,#e8b81e)" }}
               onClick={() => {
                 setNetConsent("yes");
@@ -10478,6 +10481,7 @@ export function App() {
               通信しないで始める
               <span className="block text-[12px] font-black text-[#ffe1e1]">カード絵のクオリティは下がります</span>
             </button>
+            </div>
           </div>
         </div>
       )}
