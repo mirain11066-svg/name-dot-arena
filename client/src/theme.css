@@ -22247,3 +22247,23 @@ html[data-nda-fps="30"] .nda-eject-slash,html[data-nda-fps="30"] .nda-eject-star
 .nda-ten-error{color:#b3261e;font-weight:900;font-size:13.5px;margin-top:10px}
 .nda-ten-done{color:#1e7d32;font-weight:900;font-size:16px;margin-top:10px;text-shadow:2px 2px 0 #fff}
 .nda-ten-actions{display:flex;gap:8px;justify-content:center;margin-top:14px;flex-wrap:wrap}
+
+/* nda-first-easy-v1 (2027-01-02 未來指示): 感想対応の入りやすさ。
+   初回は今やることを1つだけ大きく、わざ選択は威力・単/全体・
+   指示アイコンを大きく。ゲーム風ドット（平たい色・段差影・
+   ドット格子・steps動き、ぼかし発光なし）。 */
+.nda-first-action{display:flex;align-items:center;justify-content:center;gap:8px;margin:2px 0 6px;padding:7px 12px;font-size:20px;font-weight:900;line-height:1.15;color:#fff;text-align:center;background:repeating-conic-gradient(rgba(255,255,255,.16) 0% 25%,transparent 0% 50%) 0 0/4px 4px,linear-gradient(180deg,#ff8a3c 0 50%,#d92b2b 50% 100%);border:3px solid #5c0d04;box-shadow:4px 4px 0 rgba(40,10,0,.9);text-shadow:2px 2px 0 #5c0d04}
+.nda-first-action-arrow{display:inline-block;color:#ffe27a;animation:nda-first-action-bob .8s steps(2,end) infinite}
+@keyframes nda-first-action-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(3px)}}
+@media (prefers-reduced-motion: reduce){.nda-first-action-arrow{animation:none}}
+body[data-nda-tut-step="battle-fight"] .nda-conv-window--wait .nda-first-action{font-size:17px;padding:5px 10px;margin-bottom:4px}
+/* わざ選択: 威力ピルと単/全体マークを大きく、説明は後ろへ */
+body .battle-stage .battle-arena .command-deck .nda-skill-row2-v1 > span:last-child{font-size:19px !important;font-weight:900 !important;padding:2px 10px !important;border:3px solid #5c2a00 !important;box-shadow:3px 3px 0 rgba(58,36,0,.85) !important}
+body .battle-stage .battle-arena .command-deck .nda-skill-marks-v1{font-size:13px !important;font-weight:900 !important;padding:2px 7px !important;border:3px solid #083a5c !important;box-shadow:3px 3px 0 rgba(4,40,66,.85) !important}
+body .battle-stage .battle-arena .command-deck .nda-timing-gesture-icon{width:20px !important;height:20px !important}
+body .battle-stage .battle-arena .command-deck .battle-skill-btn{min-height:64px !important}
+@media (max-width:1023px){
+  .nda-first-action{font-size:18px}
+  body .battle-stage .battle-arena .command-deck .nda-skill-row2-v1 > span:last-child{font-size:17px !important}
+  body .battle-stage .battle-arena .command-deck .nda-skill-marks-v1{font-size:12px !important}
+}

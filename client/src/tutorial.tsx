@@ -15,6 +15,9 @@
 // SPチャンスでは袋を光らせて使い方を案内する。案内帯は
 // カード・わざ・SPカードUIに被らない空き（主に敵と味方の間）へ
 // 動的に置き、タップは透過のまま。
+// nda-first-easy-v1 (2027-01-02 未來指示): 感想対応。初回は
+// 「今やること」を1つだけゲーム風ドットの大きなプレートで出し、
+// 説明文は短く後ろへ。初回バトル後に核3つと次の一手を提示。
 // nda-tutorial-battle-text-after-transition-v1 (2027-01-01 未來指示):
 // チュリアのバトルチュートリアル説明は、敵タップ前の広場では出さず、
 // バトル画面へ遷移してTips／VS演出が終わってから出す。再挑戦時も同じ。
@@ -314,7 +317,24 @@ function ConversationWindow({ lines, onFinish, finishLabel }: {
 // 操作待ちの小さい帯: 上部に置き、タップは一切邪魔しない
 // nda-tutorial-battle-guide-v1: バトル中は top を空き位置へ動かし、
 // 帯自体も小さくしてカード・操作対象に被らないようにする。
-function WaitWindow({ text, top, battle }: { text: string; top?: number; battle?: boolean }) {
+const FIRST_ACTION: Record<string, string> = {
+  "monster-name": "① 名前を書く",
+  "monster-ticket": "② チケットを入れる",
+  "monster-dial": "③ ダイヤルを回す",
+  "monster-wait": "カードが出てくるよ",
+  "monster-close": "もう一度ガチャ",
+  "item-name": "① SPの名前を書く",
+  "item-ticket": "② チケットを入れる",
+  "item-dial": "③ ダイヤルを回す",
+  "item-wait": "SPカードが出てくるよ",
+  "deck-new": "① 新規作成を押す",
+  "deck-monster": "② カードを入れる",
+  "deck-item-tab": "③ SPタブを押す",
+  "deck-item": "④ SPカードを入れる",
+  "deck-save": "⑤ デッキを保存",
+  "battle-fight": "味方をタップ → わざを選ぶ",
+};
+function WaitWindow({ text, top, battle, action }: { text: string; top?: number; battle?: boolean; action?: string }) {
   const { node } = useTypeText(text);
   return (
     <div className="nda-conv-root nda-conv-root--wait" role="status" aria-label="チュリアの案内"
@@ -332,6 +352,7 @@ function WaitWindow({ text, top, battle }: { text: string; top?: number; battle?
         <img src={guideSprite} alt="" aria-hidden="true" draggable={false} className="nda-conv-char" />
         <span className="nda-conv-main">
           <span className="font-dot nda-conv-speaker">チュリア</span>
+          {action && <span className="font-dot nda-first-action" data-nda-first-easy="action-v1">{action}<span aria-hidden="true" className="nda-first-action-arrow">▼</span></span>}
           {node}
         </span>
       </div>
@@ -395,12 +416,12 @@ const STEPS: Record<string, StepDef> = {
     "チケットに好きな名前を書いて、上の段へ入れて、ダイヤルを回すの。実際にやってみてちょうだい",
   ] },
   "monster-name": {
-    wait: "チケットに好きな名前を書いて「決定」を押してちょうだい", // nda-orica-prompt-after-dial-v1 オート／カスタム説明はダイヤル後のオリカ判定で初めて
+    wait: "好きな名前でOK。「決定」を押してね", // nda-orica-prompt-after-dial-v1 オート／カスタム説明はダイヤル後のオリカ判定で初めて
     allow: "#platinum-ticket",
     glow: "#summon-name, .platinum-ticket-confirm",
   },
   "monster-ticket": {
-    wait: "チケットを上の段（モンスター）へ入れてちょうだい。「上の段へ」ボタンでもいいわ",
+    wait: "「上の段へ」を押してね",
     allow: "#platinum-ticket, .gacha-dropzone--monster",
     glow: "#platinum-ticket, .gacha-dropzone--monster",
   },
@@ -416,7 +437,7 @@ const STEPS: Record<string, StepDef> = {
   },
   "monster-done-talk": { talk: [
     "引けたわね♡　アビリティと、わざが2つあるの。数字は上からHP・こうげき・ぼうぎょ・すばやさよ", // nda-tutorial-abs-label-v1 カード表示に合わせる
-    "レアリティはNからLRまで6段階。わざのオレンジ数字が威力で、CT中は待つの",
+    "わざのオレンジ数字が威力よ。大きいほど強いわ♡",
     "次はSPカードよ。「もう一度ガチャ」を押してちょうだい",
   ] },
   "monster-close": {
@@ -428,12 +449,12 @@ const STEPS: Record<string, StepDef> = {
     "SPカードの名前を書いて、下の段へ入れて、ダイヤルを回してちょうだい",
   ] },
   "item-name": {
-    wait: "チケットにSPカードの名前を書いて「決定」を押してちょうだい。例は「回復ポーション」よ",
+    wait: "例は「回復ポーション」。「決定」を押してね",
     allow: "#platinum-ticket",
     glow: "#summon-name, .platinum-ticket-confirm",
   },
   "item-ticket": {
-    wait: "チケットを下の段（SPカード）へ入れてちょうだい。「下の段へ」ボタンでもいいわ",
+    wait: "「下の段へ」を押してね",
     allow: "#platinum-ticket, .gacha-dropzone--item",
     glow: "#platinum-ticket, .gacha-dropzone--item",
   },
@@ -463,22 +484,22 @@ const STEPS: Record<string, StepDef> = {
     allow: "[data-nda-tut='deck-new']",
   },
   "deck-monster": {
-    wait: "カードをタップすると詳細が見えるわ。右上の＋か、詳細の「デッキに追加」で入れてちょうだい。3枚まで、LRは1枚までよ♡",
+    wait: "＋を押して入れてね。3枚までよ♡",
     allow: "[data-nda-tut='deck-add-monster'], [data-nda-tut='deck-card'], [data-nda-tut='deck-detail-close'], .collection-detail-overlay",
     glow: "[data-nda-tut='deck-add-monster']",
   },
   "deck-item-tab": {
-    wait: "入ったわね♡　詳細を開いてたら「閉じる」を押して、次は「SP」タブを押してちょうだい",
+    wait: "「SP」タブを押してね♡",
     allow: "[data-nda-tut='deck-tab-item'], [data-nda-tut='deck-detail-close'], .collection-detail-overlay",
     glow: "[data-nda-tut='deck-tab-item']",
   },
   "deck-item": {
-    wait: "SPカードもカードをタップで詳細が見えるわ。右上の＋か「デッキに追加」で入れてちょうだい。3枚まで持ち込めるのよ♡",
+    wait: "＋を押して入れてね。3枚までよ♡",
     allow: "[data-nda-tut='deck-add-item'], [data-nda-tut='deck-card'], [data-nda-tut='deck-detail-close'], .collection-detail-overlay",
     glow: "[data-nda-tut='deck-add-item']",
   },
   "deck-save": {
-    wait: "組めたら、詳細を開いてたら「閉じる」を押して「デッキを保存」を押してちょうだい。迷ったら保存後に「おまかせ編成」も使えるわ",
+    wait: "「デッキを保存」を押してね",
     allow: "[data-nda-tut='deck-save'], [data-nda-tut='deck-detail-close'], .collection-detail-overlay",
     glow: "[data-nda-tut='deck-save']",
   },
@@ -505,7 +526,7 @@ const STEPS: Record<string, StepDef> = {
     "もう一度挑みましょ。味方カードをタップして、わざを選んでちょうだい♡",
   ] },
   "battle-fight": {
-    wait: "味方カードをタップすると、わざが選べるわ。単体わざは決めたあと、ねらう敵をタップしてちょうだい。全員分決まると自動で戦うのよ♡", // nda-pokepoke-cmd-v1
+    wait: "単体わざは、ねらう敵もタップ。全員決まると戦うわ♡", // nda-pokepoke-cmd-v1
     // nda-pc-battle-command-tap-v1: 登場演出の全面スキップボタンも許可する。
     // 許可外だとチュートリアルのロックがクリックを止め、演出中は画面の
     // どこを押しても進まず「わざを選べない」ように見える。
@@ -519,6 +540,8 @@ const STEPS: Record<string, StepDef> = {
   // 会話でつないでからストーリーモードへ持っていく。
   "battle-done-talk": { talk: [
     "やったわね、マスター♡　広場の3体を倒したわ",
+    "覚えるのは3つだけよ。名前を入れる → カードになる → 戦う。それだけ♡",
+    "次の一手は、ストーリーを進めること。困ったら光ってる所を押せば大丈夫よ",
     "SPカードは「SPチャンス！」の時に使えるの。1試合に最大3枚までよ",
     "……ねえ、マスター。今の3体、見た？　あれが石像の前で話した騒ぎそのものよ",
     "カードからモンスターが飛び出して、人を襲う。アリーナ王国の中まで来るなんて、騒ぎは広がってるわ",
@@ -731,8 +754,8 @@ export function TutorialOverlay({ kind, cards, onClose, onStart, onGoSummon, onG
         next = {
           mode: "item",
           text: trayOpen
-            ? "使いたいSPカードをタップしてちょうだい。使わなくても、そのまま戦えるわ♡"
-            : "SPチャンス！よ♡　光ってる袋をタップして、使いたいSPカードを選んでちょうだい",
+            ? "SPカードをタップ。使わなくてもOKよ♡"
+            : "光ってる袋をタップしてね♡",
           top: guideTop(),
         };
       } else if (!skillDone) {
@@ -1086,9 +1109,10 @@ export function TutorialOverlay({ kind, cards, onClose, onStart, onGoSummon, onG
         key={`${battleGuide.mode}:${battleGuide.text}`}
         text={battleGuide.text}
         top={battleGuide.top}
+        action={battleGuide.mode === "item" ? "SPチャンス！" : FIRST_ACTION["battle-fight"]}
         battle
       />
     );
   }
-  return <WaitWindow key={step} text={def?.wait ?? ""} />;
+  return <WaitWindow key={step} text={def?.wait ?? ""} action={FIRST_ACTION[step]} />;
 }
