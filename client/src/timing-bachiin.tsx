@@ -30,7 +30,7 @@ export function timingGestureForSkill(skillName: string): TimingGesture {
 }
 
 export const TIMING_GESTURE_LABEL: Record<TimingGesture, string> = {
-  tap: "バチィン！タップ！",
+  tap: "タップ！",
   right: "→ スワイプ！",
   left: "← スワイプ！",
   up: "↑ スワイプ！",
@@ -186,7 +186,7 @@ export function TimingBachiinOverlay(props: {
           ))}
           <span className="nda-timing-bachiin-result-text">{result.label}</span>
           {result.grade === "perfect" && (
-            <span className="nda-timing-bachiin-result-sub">バチィン！！クリティカル確定！</span>
+            <span className="nda-timing-bachiin-result-sub">クリティカル確定！</span>
           )}
           {result.grade === "great" && (
             <span className="nda-timing-bachiin-result-sub">威力1.25倍！</span>
