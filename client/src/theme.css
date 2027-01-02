@@ -22217,3 +22217,33 @@ html[data-nda-fps="30"] .nda-eject-slash,html[data-nda-fps="30"] .nda-eject-star
   background:#10142e !important;
   border-top:4px solid #ffe600;border-bottom:4px solid #ffe600;
   box-shadow:0 6px 0 rgba(0,0,0,.8) !important}
+
+/* nda-10ren-name-suggest-v1 (2027-01-02 未來指示): 10連・今日の
+   おすすめ名前・次に押す場所が光る案内。各UIゲーム風ドット
+   （段差影・ドット格子・平たい色、ぼかし発光は使わない）。 */
+.nda-next-glow{outline:3px solid #ffd76a !important;outline-offset:2px;animation:nda-next-glow 0.9s steps(2,end) infinite}
+@keyframes nda-next-glow{0%{outline-color:#ffd76a;box-shadow:0 0 0 3px #b98d2f,4px 4px 0 rgba(58,36,0,.85)}50%{outline-color:#fff3c4;box-shadow:0 0 0 5px #ffd76a,4px 4px 0 rgba(58,36,0,.85)}100%{outline-color:#ffd76a;box-shadow:0 0 0 3px #b98d2f,4px 4px 0 rgba(58,36,0,.85)}}
+@media (prefers-reduced-motion: reduce){.nda-next-glow{animation:none}}
+.nda-ten-row{display:flex;justify-content:center;margin:8px auto 0}
+.nda-ten-btn{font-family:inherit;font-weight:900;font-size:14px;color:#4a3200;background:repeating-conic-gradient(rgba(138,106,36,.14) 0% 25%,transparent 0% 50%) 0 0/4px 4px,linear-gradient(180deg,#fff8dc 0 50%,#ffe9a8 50% 100%);border:3px solid #8a6a24;box-shadow:3px 3px 0 rgba(58,36,0,.85);padding:9px 14px;min-height:44px;cursor:pointer}
+.nda-ten-btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 rgba(58,36,0,.85)}
+.nda-ten-btn:disabled{opacity:.45}
+.nda-ten-btn--main{color:#fff;background:repeating-conic-gradient(rgba(255,255,255,.16) 0% 25%,transparent 0% 50%) 0 0/4px 4px,linear-gradient(180deg,#ff8a3c 0 50%,#d92b2b 50% 100%);border-color:#8a1408}
+.nda-ten-layer{position:fixed;inset:0;z-index:9990;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(10,8,24,.55);overflow-y:auto}
+.nda-ten-panel{width:100%;max-width:460px;max-height:92dvh;overflow-y:auto;padding:16px;text-align:center;background:repeating-conic-gradient(rgba(138,106,36,.12) 0% 25%,transparent 0% 50%) 0 0/4px 4px,linear-gradient(180deg,#fff8dc 0 50%,#ffe9a8 50% 100%);border:4px solid #8a6a24;box-shadow:6px 6px 0 rgba(58,36,0,.85)}
+.nda-ten-title{font-size:18px;font-weight:900;color:#4a3200;margin:6px 0 8px;text-shadow:2px 2px 0 #fff}
+.nda-ten-note{font-size:12.5px;font-weight:700;color:#6b4d12;margin:-4px 0 8px}
+.nda-ten-chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:10px}
+.nda-ten-chip{font-family:inherit;font-weight:900;font-size:14px;color:#083a5c;background:repeating-conic-gradient(rgba(56,189,248,.18) 0% 25%,transparent 0% 50%) 0 0/4px 4px,linear-gradient(180deg,#e0f6ff 0 50%,#aee3ff 50% 100%);border:3px solid #0e6aa8;box-shadow:3px 3px 0 rgba(4,40,66,.85);padding:9px 12px;min-height:44px;cursor:pointer}
+.nda-ten-chip:active{transform:translate(2px,2px);box-shadow:1px 1px 0 rgba(4,40,66,.85)}
+.nda-ten-names{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.nda-ten-name{font-size:12.5px;font-weight:900;color:#4a3200;background:#fffdf2;border:3px solid #b98d2f;box-shadow:2px 2px 0 rgba(58,36,0,.7);padding:5px 8px}
+.nda-ten-name--done{animation:nda-ten-pop .45s steps(4,end)}
+.nda-ten-name--err{opacity:.55}
+@keyframes nda-ten-pop{0%{transform:scale(1.35) rotate(-3deg)}100%{transform:scale(1) rotate(0)}}
+@media (prefers-reduced-motion: reduce){.nda-ten-name--done{animation:none}}
+.nda-ten-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:12px}
+.nda-ten-cell{border:3px solid #b98d2f;box-shadow:2px 2px 0 rgba(58,36,0,.7);background:#fff;overflow:hidden}
+.nda-ten-error{color:#b3261e;font-weight:900;font-size:13.5px;margin-top:10px}
+.nda-ten-done{color:#1e7d32;font-weight:900;font-size:16px;margin-top:10px;text-shadow:2px 2px 0 #fff}
+.nda-ten-actions{display:flex;gap:8px;justify-content:center;margin-top:14px;flex-wrap:wrap}

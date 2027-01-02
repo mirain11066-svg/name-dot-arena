@@ -1639,6 +1639,64 @@ function SummonView({
     setContestEntry(null);
     setContestMsg("提出を取り消した");
   }
+  // nda-10ren-name-suggest-v1 (2027-01-02 未來指示): 感想「10連とか
+  // があると捗りそう。カード名の自動生成提案があっても良い」を受け、
+  // 今日のおすすめ名前3つ（タップでチケットへ）と、おすすめ名前
+  // 10個の10連ガチャ（1枚ずつ排出・最後に一覧）を追加。各UIは
+  // ゲーム風ドット。10連はオリジナル生成・イラストはオート固定で、
+  // 固定カード候補／カスタム指示は単発ガチャ側のまま変えない。
+  const [tenOpen, setTenOpen] = useState(false);
+  const [tenNames, setTenNames] = useState<string[]>([]);
+  const [tenResults, setTenResults] = useState<{ name: string; card?: Card; alreadyOwned?: boolean; error?: string }[]>([]);
+  const [tenRunning, setTenRunning] = useState(false);
+  const tenStopRef = useRef(false);
+  const suggestPartsA = ["星屑","月影","氷結","炎獄","雷鳴","深海","天空","森羅","幻影","黄金","白銀","紅蓮","蒼天","黒曜","桜吹雪","流星","彗星","霧幻","砂塵","極光"];
+  const suggestPartsB = ["ドラゴン","騎士","魔女","ゴーレム","フェニックス","狼","猫又","人形","海賊","賢者","天使","悪魔","妖精","巨人","忍者","姫","王","獣","精霊","旅人"];
+  const suggestPartsC = ["","・改","二世","ゼロ","X","マックス","ジュニア","プライム","・真","Ω"];
+  function makeSuggestNames(count: number, seedBase: number): string[] {
+    const owned = new Set(cards.map((c) => c.name));
+    const out: string[] = [];
+    let seed = seedBase >>> 0;
+    const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+    let guard = 0;
+    while (out.length < count && guard++ < 500) {
+      const n = suggestPartsA[Math.floor(rnd() * suggestPartsA.length)] + suggestPartsB[Math.floor(rnd() * suggestPartsB.length)] + suggestPartsC[Math.floor(rnd() * suggestPartsC.length)];
+      if (!owned.has(n) && !out.includes(n)) out.push(n);
+    }
+    return out;
+  }
+  const todaySuggest = makeSuggestNames(3, Number(new Date().toISOString().slice(0, 10).replace(/-/g, "")) || 1);
+  function openTen() {
+    setTenNames(makeSuggestNames(10, Math.floor(Math.random() * 1_000_000_000) + 1));
+    setTenResults([]);
+    setTenOpen(true);
+  }
+  async function runTen() {
+    if (tenRunning || tenNames.length === 0) return;
+    if (energyLoaded && summonEnergy < 10 && !isTutorialSummonStep()) {
+      setTenResults([{ name: "", error: `チケットが足りないよ（10連は10枚、今${summonEnergy}枚）` }]);
+      return;
+    }
+    tenStopRef.current = false;
+    setTenRunning(true);
+    setTenResults([]);
+    playSummonChargeSe();
+    for (const n of tenNames) {
+      if (tenStopRef.current) break;
+      try {
+        const data = await api.generateCard({ name: n, mode: "monster", forceOriginal: true });
+        const card = await ensureIllustration(data.card);
+        setTenResults((r) => [...r, { name: n, card, alreadyOwned: data.alreadyOwned }]);
+        playAcquisitionSe(card.rarity, data.alreadyOwned);
+        vibrateCardGet(card.rarity, data.alreadyOwned);
+      } catch (e) {
+        setTenResults((r) => [...r, { name: n, error: e instanceof Error ? e.message : "生成に失敗したよ" }]);
+      }
+      void queryClient.invalidateQueries();
+    }
+    setTenRunning(false);
+    void queryClient.invalidateQueries();
+  }
   const [summonChoices, setSummonChoices] = useState<{
     name: string;
     candidates: { name: string; work: string; ownedByOther?: boolean }[];
@@ -3830,7 +3888,7 @@ function SummonView({
           <div ref={dialCloseupRef} className={`gacha-dial-closeup${gachaSkinYuumonActive() ? " gacha-dial-closeup--yuumon" : gachaSkinOzoraActive() ? " gacha-dial-closeup--ozora" : gachaSkinYumehyouActive() ? " gacha-dial-closeup--yumehyou" : ""}`} role="dialog" aria-label="ダイヤルを円を描いて時計回りに回す" data-nda-gacha-skin-dial="yuumon-v1">
             <div
               ref={dialBigRef}
-              className="gacha-dial-big"
+              className="gacha-dial-big nda-next-glow"
               role="slider"
               tabIndex={0}
               aria-valuemin={0}
@@ -3906,11 +3964,11 @@ function SummonView({
                 else if (e.key === "Escape") { e.preventDefault(); if (name) clearTicket(); else e.currentTarget.blur(); }
               }}
               placeholder="名前を入力してね"
-              className="platinum-ticket-name font-dot"
+              className={`platinum-ticket-name font-dot${!name.trim() ? " nda-next-glow" : ""}`}
             />
             <button
               type="button"
-              className="platinum-ticket-btn platinum-ticket-confirm font-dot"
+              className={`platinum-ticket-btn platinum-ticket-confirm font-dot${name.trim() ? " nda-next-glow" : ""}`}
               aria-label={nameConfirmed && !tutorialStepId()?.endsWith("-name") ? (tutorialSlotLock() === "item" ? "下の段へ入れる" : "上の段へ入れる") : "名前を決定する"}
               disabled={!name.trim()}
               onClick={() => {
@@ -3937,6 +3995,63 @@ function SummonView({
         </div>
         )
       )}
+      {/* nda-10ren-name-suggest-v1: おすすめ名前／10連の入口。
+          チュートリアル中と演出中は出さない。各UIゲーム風ドット。 */}
+      {phase === "idle" && !gachaBusy && !insertedKind && !ticketFeed && !ticketReturn && mode === "name" && !tutorialStepId() && (
+        <div className="nda-ten-row font-dot" data-nda-10ren="row-v1">
+          <button type="button" className="nda-ten-btn" onClick={openTen} aria-label="今日のおすすめ名前と10連ガチャを開く">おすすめ名前・10連</button>
+        </div>
+      )}
+      {tenOpen && createPortal(
+        <div className="nda-ten-layer" role="dialog" aria-modal="true" aria-label="おすすめ名前と10連ガチャ" data-nda-10ren="dialog-v1">
+          <div className="nda-ten-panel font-dot">
+            <p className="nda-ten-title">今日のおすすめ名前</p>
+            <div className="nda-ten-chips">
+              {todaySuggest.map((n) => (
+                <button key={n} type="button" className="nda-ten-chip" aria-label={`${n}をチケットに入れる`}
+                  onClick={() => { setName(n); setNameConfirmed(false); setNameError(null); setTenOpen(false); }}>{n}</button>
+              ))}
+            </div>
+            <p className="nda-ten-title">10連ガチャ</p>
+            <p className="nda-ten-note">チケット10枚・イラストはオート</p>
+            <div className="nda-ten-names">
+              {tenNames.map((n, i) => {
+                const r = tenResults[i];
+                return (
+                  <span key={`${n}-${i}`} className={`nda-ten-name${r?.card ? " nda-ten-name--done" : ""}${r?.error ? " nda-ten-name--err" : ""}`}
+                    style={r?.card ? { borderColor: RARITY_COLOR[r.card.rarity] ?? "#b98d2f", boxShadow: `0 0 0 2px ${RARITY_COLOR[r.card.rarity] ?? "#b98d2f"}, 3px 3px 0 rgba(58,36,0,.85)` } : undefined}>
+                    {r?.card ? `${RARITY_LABEL[r.card.rarity] ?? ""} ${r.card.name}` : r?.error ? `${n}（出なかった）` : n}
+                  </span>
+                );
+              })}
+            </div>
+            {tenResults.some((r) => r.card) && (
+              <div className="nda-ten-grid">
+                {tenResults.filter((r) => r.card).map((r) => (
+                  <div key={r.card!.id} className="nda-ten-cell" style={{ borderColor: RARITY_COLOR[r.card!.rarity] ?? "#b98d2f" }}>
+                    <CardTile fighter={r.card!} artPriority="low" />
+                  </div>
+                ))}
+              </div>
+            )}
+            {tenResults.some((r) => r.error && !r.name) && (
+              <p className="nda-ten-error" role="alert">{tenResults.find((r) => r.error && !r.name)?.error}</p>
+            )}
+            {!tenRunning && tenResults.filter((r) => r.card).length > 0 && (
+              <p className="nda-ten-done" role="status">10連完了！ {tenResults.filter((r) => r.card && !r.alreadyOwned).length}枚ゲット</p>
+            )}
+            <div className="nda-ten-actions">
+              <button type="button" className="nda-ten-btn" disabled={tenRunning}
+                onClick={() => { setTenNames(makeSuggestNames(10, Math.floor(Math.random() * 1_000_000_000) + 1)); setTenResults([]); }}>名前を変える</button>
+              {tenRunning ? (
+                <button type="button" className="nda-ten-btn nda-ten-btn--main" onClick={() => { tenStopRef.current = true; }}>止める（{tenResults.length}/10）</button>
+              ) : (
+                <button type="button" className="nda-ten-btn nda-ten-btn--main nda-next-glow" onClick={() => void runTen()}>10連ガチャ！</button>
+              )}
+              <button type="button" className="nda-ten-btn" disabled={tenRunning} onClick={() => setTenOpen(false)}>閉じる</button>
+            </div>
+          </div>
+        </div>, document.body)}
       {/* nda-ticket-note-remove-v1 (2027-01-02 未來指示): チケット下の
           説明は完全撤廃。名前まわりの案内・エラーは黄色い地で
           チケット下に出さず、左の赤ポップアップで出す。 */}
