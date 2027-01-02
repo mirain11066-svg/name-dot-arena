@@ -268,3 +268,28 @@ html[data-nda-fps="30"] .battle-arena .nda-timing-bachiin-banner,html[data-nda-f
 .nda-timing-bachiin-result-sub{border-radius:0;clip-path:polygon(10px 0,calc(100% - 10px) 0,100% 10px,100% calc(100% - 10px),calc(100% - 10px) 100%,10px 100%,0 calc(100% - 10px),0 10px);box-shadow:6px 6px 0 rgba(0,0,0,.6);padding:5px 26px}
 .nda-timing-bachiin-confetti{width:14px;height:20px;border:3px solid #201200;box-shadow:3px 3px 0 rgba(0,0,0,.4)}
 @media (prefers-reduced-motion:reduce){.nda-timing-bachiin-arrow,.nda-timing-bachiin-spark{animation-duration:.01s}}
+
+/* nda-timing-bachiin-v5: AI感を引く。装飾撤去・制限パレット・平たい色・
+   段差影のみ・steps動き。四角い枠がカクカク縮む。属性色/判定/倍率/尺維持。 */
+.nda-timing-bachiin{background:rgba(8,10,30,.55)}
+.nda-timing-bachiin::before{display:none}
+.nda-timing-bachiin-banner{animation-timing-function:steps(4,end)}
+.nda-timing-bachiin-skill{background:#101736;outline:none;clip-path:none;border:4px solid #201200;box-shadow:5px 5px 0 rgba(0,0,0,.6);padding:4px 18px}
+.nda-timing-bachiin-order{text-shadow:4px 0 0 #201200,-4px 0 0 #201200,0 4px 0 #201200,0 -4px 0 #201200,4px 4px 0 #201200,-4px 4px 0 #201200,4px -4px 0 #201200,-4px -4px 0 #201200,0 8px 0 rgba(0,0,0,.6)}
+.nda-timing-bachiin-sub{background:#ffffff;color:#201200;border:4px solid #201200;clip-path:none;box-shadow:4px 4px 0 rgba(0,0,0,.6);padding:2px 14px}
+.nda-timing-bachiin-rings{width:min(48vw,200px);height:min(48vw,200px)}
+.nda-timing-bachiin-ring-target,.nda-timing-bachiin-ring-shrink,.nda-timing-bachiin-ring-core{border-radius:0}
+.nda-timing-bachiin-ring-target{border:8px solid var(--tb-color);box-shadow:0 0 0 4px var(--tb-edge),inset 0 0 0 4px var(--tb-edge)}
+.nda-timing-bachiin-ring-shrink{border:8px solid #ffffff;box-shadow:0 0 0 4px var(--tb-edge);animation-timing-function:steps(14,end)}
+.nda-timing-bachiin-arrow{box-shadow:5px 5px 0 rgba(0,0,0,.55);animation:none}
+.nda-timing-bachiin-arrow--tap{border-radius:0}
+.nda-timing-bachiin-ring-core{animation-timing-function:steps(2,end)}
+.nda-timing-bachiin-result-text{text-shadow:5px 0 0 #201200,-5px 0 0 #201200,0 5px 0 #201200,0 -5px 0 #201200,5px 5px 0 #201200,-5px 5px 0 #201200,5px -5px 0 #201200,-5px -5px 0 #201200,0 10px 0 rgba(0,0,0,.6)}
+.nda-timing-bachiin-result-sub{clip-path:none;box-shadow:5px 5px 0 rgba(0,0,0,.6);padding:4px 22px}
+.nda-timing-bachiin-confetti{width:12px;height:12px;border:3px solid #201200;box-shadow:none;background:var(--tb-color);animation-timing-function:steps(8,end)}
+.nda-timing-bachiin-confetti:nth-child(3n){background:#ffffff}
+.nda-timing-bachiin-confetti:nth-child(3n+1){background:#ffd23a}
+.nda-timing-bachiin-confetti:nth-child(4n){background:var(--tb-color)}
+.nda-timing-bachiin-flash{position:fixed;inset:0;background:#ffffff;pointer-events:none;animation:nda-timing-flash .18s steps(2,end) both;z-index:-1}
+@keyframes nda-timing-flash{0%{opacity:.85}50%{opacity:.25}100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.nda-timing-bachiin-flash{animation-duration:.01s}}

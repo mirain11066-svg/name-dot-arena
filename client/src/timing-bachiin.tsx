@@ -83,7 +83,7 @@ export function TimingBachiinOverlay(props: {
     const adt = Math.abs(dt);
     if (adt > 480) {
       finish({ grade: "miss", mult: 1, crit: false, label: "Miss" });
-    } else if (adt <= 140) {
+    } else if (adt <= 200) {
       finish({ grade: "perfect", mult: 1, crit: true, label: "Perfect!!" });
     } else if (adt <= 300) {
       finish({ grade: "great", mult: 1.25, crit: false, label: "Great!" });
@@ -125,7 +125,7 @@ export function TimingBachiinOverlay(props: {
       className="nda-timing-bachiin"
       role="alertdialog"
       aria-label={`${props.actorName}の${props.skillName} ${TIMING_GESTURE_LABEL[props.gesture]}`}
-      data-nda-timing-bachiin="v4"
+      data-nda-timing-bachiin="v5"
       style={{ ["--tb-color" as string]: props.elementColor ?? "#ffe23a", ["--tb-edge" as string]: props.elementColor === "#101014" ? "#ffffff" : "#201200" } as React.CSSProperties}
       onPointerDown={(e) => {
         if (props.gesture === "tap") { judge("tap"); return; }
@@ -157,19 +157,12 @@ export function TimingBachiinOverlay(props: {
     >
       {!result && (
         <>
-          <span className="nda-timing-bachiin-spark" style={{ top: "16%", left: "12%" }} aria-hidden="true" />
-          <span className="nda-timing-bachiin-spark" style={{ top: "22%", right: "12%", animationDelay: ".18s" }} aria-hidden="true" />
-          <span className="nda-timing-bachiin-spark" style={{ top: "68%", left: "9%", animationDelay: ".3s" }} aria-hidden="true" />
-          <span className="nda-timing-bachiin-spark" style={{ top: "74%", right: "10%", animationDelay: ".08s" }} aria-hidden="true" />
           <div className="nda-timing-bachiin-banner font-dot" aria-hidden="true">
             <span className="nda-timing-bachiin-skill">{props.actorName}の{props.skillName}</span>
             <span className="nda-timing-bachiin-order">{TIMING_GESTURE_LABEL[props.gesture]}</span>
-            <span className="nda-timing-bachiin-sub">リングが重なった瞬間！</span>
+            <span className="nda-timing-bachiin-sub">枠が重なった瞬間！</span>
           </div>
           <div className="nda-timing-bachiin-rings" aria-hidden="true">
-            {Array.from({ length: 12 }, (_, i) => (
-              <span key={i} className="nda-timing-bachiin-tick" style={{ ["--i" as string]: i } as React.CSSProperties} />
-            ))}
             <span className="nda-timing-bachiin-ring-target" />
             <span className="nda-timing-bachiin-ring-shrink" />
             <span className={`nda-timing-bachiin-arrow nda-timing-bachiin-arrow--${props.gesture}`} />
@@ -182,9 +175,8 @@ export function TimingBachiinOverlay(props: {
           className={`nda-timing-bachiin-result nda-timing-bachiin-result--${result.grade} font-dot`}
           aria-hidden="true"
         >
-          <span className="nda-timing-bachiin-rays" />
-          {result.grade === "perfect" && <span className="nda-timing-bachiin-burst" />}
-          {Array.from({ length: result.grade === "perfect" ? 28 : result.grade === "great" ? 16 : result.grade === "good" ? 7 : 0 }, (_, i) => (
+          {result.grade === "perfect" && <span className="nda-timing-bachiin-flash" />}
+          {Array.from({ length: result.grade === "perfect" ? 16 : result.grade === "great" ? 10 : result.grade === "good" ? 4 : 0 }, (_, i) => (
             <span
               key={i}
               className="nda-timing-bachiin-confetti"
