@@ -125,7 +125,7 @@ export function TimingBachiinOverlay(props: {
       className="nda-timing-bachiin"
       role="alertdialog"
       aria-label={`${props.actorName}の${props.skillName} ${TIMING_GESTURE_LABEL[props.gesture]}`}
-      data-nda-timing-bachiin="v5"
+      data-nda-timing-bachiin="v6"
       style={{ ["--tb-color" as string]: props.elementColor ?? "#ffe23a", ["--tb-edge" as string]: props.elementColor === "#101014" ? "#ffffff" : "#201200" } as React.CSSProperties}
       onPointerDown={(e) => {
         if (props.gesture === "tap") { judge("tap"); return; }
@@ -159,10 +159,14 @@ export function TimingBachiinOverlay(props: {
         <>
           <div className="nda-timing-bachiin-banner font-dot" aria-hidden="true">
             <span className="nda-timing-bachiin-skill">{props.actorName}の{props.skillName}</span>
-            <span className="nda-timing-bachiin-order">{TIMING_GESTURE_LABEL[props.gesture]}</span>
+            <span className="nda-timing-bachiin-order" data-text={TIMING_GESTURE_LABEL[props.gesture]}>{TIMING_GESTURE_LABEL[props.gesture]}</span>
             <span className="nda-timing-bachiin-sub">枠が重なった瞬間！</span>
           </div>
           <div className="nda-timing-bachiin-rings" aria-hidden="true">
+            <span className="nda-timing-bachiin-corner nda-timing-bachiin-corner--tl" />
+            <span className="nda-timing-bachiin-corner nda-timing-bachiin-corner--tr" />
+            <span className="nda-timing-bachiin-corner nda-timing-bachiin-corner--bl" />
+            <span className="nda-timing-bachiin-corner nda-timing-bachiin-corner--br" />
             <span className="nda-timing-bachiin-ring-target" />
             <span className="nda-timing-bachiin-ring-shrink" />
             <span className={`nda-timing-bachiin-arrow nda-timing-bachiin-arrow--${props.gesture}`} />
@@ -183,7 +187,7 @@ export function TimingBachiinOverlay(props: {
               style={{ ["--i" as string]: i } as React.CSSProperties}
             />
           ))}
-          <span className="nda-timing-bachiin-result-text">{result.label}</span>
+          <span className="nda-timing-bachiin-result-text" data-text={result.label}>{result.label}</span>
           {result.grade === "perfect" && (
             <span className="nda-timing-bachiin-result-sub">クリティカル確定！</span>
           )}
