@@ -1,4 +1,4 @@
-/* nda-timing-bachiin-v1: バトル常設タイミングバチィン。
+/* nda-timing-bachiin-v2: バトル常設タイミングバチィン。
    ドパえぐい感じ。transform / opacity のみで描く
    (スマホ処理落ち対策。filter・ぼかし影は使わない)。 */
 .nda-timing-bachiin {
@@ -198,3 +198,21 @@
     animation-duration: 0.01s;
   }
 }
+
+/* nda-timing-bachiin-v2: カットイン前表示の調整。 */
+.nda-timing-bachiin{background:radial-gradient(ellipse at 50% 52%,rgba(8,10,30,.18) 0%,rgba(8,10,30,.62) 78%,rgba(8,10,30,.8) 100%)}
+.nda-timing-bachiin-banner{top:calc(env(safe-area-inset-top,0px) + 7%);width:min(94vw,560px)}
+.nda-timing-bachiin-skill{max-width:92vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:clamp(14px,4.2vw,20px);font-weight:900;color:#fff;background:rgba(10,14,34,.92);border:3px solid #201200;box-shadow:4px 4px 0 rgba(0,0,0,.55);padding:2px 14px}
+.nda-timing-bachiin-order{font-size:clamp(32px,9.5vw,58px)}
+.nda-timing-bachiin-rings{top:54%;width:min(46vw,190px);height:min(46vw,190px)}
+.nda-timing-bachiin-ring-shrink{animation-duration:.95s}
+.nda-timing-bachiin-arrow{position:absolute;inset:30%;background:#ffe23a;border:4px solid #201200;box-shadow:4px 4px 0 rgba(0,0,0,.5);clip-path:polygon(38% 0,62% 0,62% 38%,100% 38%,50% 100%,0 38%,38% 38%)}
+.nda-timing-bachiin-arrow--tap{inset:36%;border-radius:50%;clip-path:none}
+.nda-timing-bachiin-arrow--right{transform:rotate(-90deg)}
+.nda-timing-bachiin-arrow--left{transform:rotate(90deg)}
+.nda-timing-bachiin-arrow--up{transform:rotate(180deg)}
+.nda-timing-bachiin-ring-core{inset:47%}
+.nda-timing-bachiin-result{top:54%}
+html[data-nda-fps="30"] .battle-arena .nda-timing-bachiin-ring-shrink,html[data-nda-fps="30"] .nda-timing-bachiin-ring-shrink{animation-duration:.95s!important;animation-iteration-count:1!important}
+html[data-nda-fps="30"] .battle-arena .nda-timing-bachiin-banner,html[data-nda-fps="30"] .nda-timing-bachiin-banner{animation-duration:.28s!important;animation-iteration-count:1!important}
+@media (prefers-reduced-motion:reduce){.nda-timing-bachiin-ring-shrink{animation-duration:.95s}}
