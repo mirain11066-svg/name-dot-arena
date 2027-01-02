@@ -247,3 +247,24 @@ html[data-nda-fps="30"] .battle-arena .nda-timing-bachiin-banner,html[data-nda-f
 .nda-timing-bachiin-burst{position:absolute;top:50%;left:50%;width:180px;height:180px;border:10px solid var(--tb-color);border-radius:50%;box-shadow:0 0 0 5px var(--tb-edge),inset 0 0 0 5px var(--tb-edge);animation:nda-timing-burst .55s cubic-bezier(.16,.9,.3,1) both;pointer-events:none}
 @keyframes nda-timing-burst{from{transform:translate(-50%,-50%) scale(.35);opacity:1}to{transform:translate(-50%,-50%) scale(3.4);opacity:0}}
 @media (prefers-reduced-motion:reduce){.nda-timing-bachiin-burst,.nda-timing-bachiin-result--miss{animation-duration:.01s}}
+
+/* nda-timing-bachiin-v4: 超絶ドパなゲーム風ドット。
+   高密度ドット格子+段差角+二重枠+金鋲+目盛り。transform/opacityのみ。 */
+.nda-timing-bachiin{background:radial-gradient(ellipse at 50% 52%,rgba(8,10,30,.10) 0%,rgba(8,10,30,.55) 72%,rgba(8,10,30,.82) 100%)}
+.nda-timing-bachiin::before{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.20) 1.5px,transparent 1.6px);background-size:14px 14px;opacity:.35;pointer-events:none}
+.nda-timing-bachiin-skill{position:relative;background:linear-gradient(180deg,#1b2450 0 50%,#101736 50% 100%);border:4px solid #201200;outline:3px solid var(--tb-color);outline-offset:-9px;box-shadow:6px 6px 0 rgba(0,0,0,.6);padding:6px 22px;clip-path:polygon(10px 0,calc(100% - 10px) 0,100% 10px,100% calc(100% - 10px),calc(100% - 10px) 100%,10px 100%,0 calc(100% - 10px),0 10px)}
+.nda-timing-bachiin-order{letter-spacing:.04em;text-shadow:4px 0 0 #201200,-4px 0 0 #201200,0 4px 0 #201200,0 -4px 0 #201200,4px 4px 0 #201200,-4px 4px 0 #201200,4px -4px 0 #201200,-4px -4px 0 #201200,0 10px 0 rgba(160,60,0,.95),8px 12px 0 rgba(0,0,0,.45)}
+.nda-timing-bachiin-sub{background:linear-gradient(180deg,#fff8d6 0 50%,#ffe9a8 50% 100%);color:#201200;border:4px solid #201200;border-radius:0;box-shadow:5px 5px 0 rgba(0,0,0,.6);clip-path:polygon(8px 0,calc(100% - 8px) 0,100% 8px,100% calc(100% - 8px),calc(100% - 8px) 100%,8px 100%,0 calc(100% - 8px),0 8px);padding:3px 18px}
+.nda-timing-bachiin-rings{width:min(52vw,215px);height:min(52vw,215px)}
+.nda-timing-bachiin-ring-target{border:10px solid var(--tb-color);box-shadow:0 0 0 5px var(--tb-edge),inset 0 0 0 5px var(--tb-edge),0 0 0 11px rgba(255,255,255,.85),inset 0 0 0 11px rgba(32,18,0,.35)}
+.nda-timing-bachiin-ring-shrink{border:9px solid #fff;box-shadow:0 0 0 4px var(--tb-edge),inset 0 0 0 4px var(--tb-color)}
+.nda-timing-bachiin-tick{position:absolute;z-index:3;top:50%;left:50%;width:10px;height:26px;margin:-13px 0 0 -5px;background:var(--tb-color);border:3px solid var(--tb-edge);box-sizing:border-box;transform:rotate(calc(var(--i)*30deg)) translateY(calc(min(26vw,107px) + 30px))}
+.nda-timing-bachiin-tick:nth-child(3n){height:36px;margin-top:-18px;background:#fff}
+.nda-timing-bachiin-arrow{box-shadow:6px 6px 0 rgba(0,0,0,.55);animation:nda-timing-arrow-bob .32s steps(2,end) infinite alternate}
+@keyframes nda-timing-arrow-bob{from{scale:1}to{scale:1.12}}
+.nda-timing-bachiin-spark{position:absolute;width:26px;height:26px;background:#fff;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);animation:nda-timing-spark .5s steps(3,end) infinite alternate;pointer-events:none}
+@keyframes nda-timing-spark{from{transform:scale(.5) rotate(0deg);opacity:.4}to{transform:scale(1.25) rotate(45deg);opacity:1}}
+.nda-timing-bachiin-result-text{letter-spacing:.03em;text-shadow:5px 0 0 #201200,-5px 0 0 #201200,0 5px 0 #201200,0 -5px 0 #201200,5px 5px 0 #201200,-5px 5px 0 #201200,5px -5px 0 #201200,-5px -5px 0 #201200,0 14px 0 rgba(200,40,0,.95),10px 16px 0 rgba(0,0,0,.45)}
+.nda-timing-bachiin-result-sub{border-radius:0;clip-path:polygon(10px 0,calc(100% - 10px) 0,100% 10px,100% calc(100% - 10px),calc(100% - 10px) 100%,10px 100%,0 calc(100% - 10px),0 10px);box-shadow:6px 6px 0 rgba(0,0,0,.6);padding:5px 26px}
+.nda-timing-bachiin-confetti{width:14px;height:20px;border:3px solid #201200;box-shadow:3px 3px 0 rgba(0,0,0,.4)}
+@media (prefers-reduced-motion:reduce){.nda-timing-bachiin-arrow,.nda-timing-bachiin-spark{animation-duration:.01s}}

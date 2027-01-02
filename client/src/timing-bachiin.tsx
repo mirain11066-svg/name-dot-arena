@@ -125,7 +125,7 @@ export function TimingBachiinOverlay(props: {
       className="nda-timing-bachiin"
       role="alertdialog"
       aria-label={`${props.actorName}の${props.skillName} ${TIMING_GESTURE_LABEL[props.gesture]}`}
-      data-nda-timing-bachiin="v3"
+      data-nda-timing-bachiin="v4"
       style={{ ["--tb-color" as string]: props.elementColor ?? "#ffe23a", ["--tb-edge" as string]: props.elementColor === "#101014" ? "#ffffff" : "#201200" } as React.CSSProperties}
       onPointerDown={(e) => {
         if (props.gesture === "tap") { judge("tap"); return; }
@@ -157,12 +157,19 @@ export function TimingBachiinOverlay(props: {
     >
       {!result && (
         <>
+          <span className="nda-timing-bachiin-spark" style={{ top: "16%", left: "12%" }} aria-hidden="true" />
+          <span className="nda-timing-bachiin-spark" style={{ top: "22%", right: "12%", animationDelay: ".18s" }} aria-hidden="true" />
+          <span className="nda-timing-bachiin-spark" style={{ top: "68%", left: "9%", animationDelay: ".3s" }} aria-hidden="true" />
+          <span className="nda-timing-bachiin-spark" style={{ top: "74%", right: "10%", animationDelay: ".08s" }} aria-hidden="true" />
           <div className="nda-timing-bachiin-banner font-dot" aria-hidden="true">
             <span className="nda-timing-bachiin-skill">{props.actorName}の{props.skillName}</span>
             <span className="nda-timing-bachiin-order">{TIMING_GESTURE_LABEL[props.gesture]}</span>
             <span className="nda-timing-bachiin-sub">リングが重なった瞬間！</span>
           </div>
           <div className="nda-timing-bachiin-rings" aria-hidden="true">
+            {Array.from({ length: 12 }, (_, i) => (
+              <span key={i} className="nda-timing-bachiin-tick" style={{ ["--i" as string]: i } as React.CSSProperties} />
+            ))}
             <span className="nda-timing-bachiin-ring-target" />
             <span className="nda-timing-bachiin-ring-shrink" />
             <span className={`nda-timing-bachiin-arrow nda-timing-bachiin-arrow--${props.gesture}`} />
