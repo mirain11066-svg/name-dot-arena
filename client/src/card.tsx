@@ -22,6 +22,7 @@ import rarityBadgeUr from "./assets/ui-rarity-ur.webp";
 import rarityBadgeLr from "./assets/ui-rarity-lr.webp";
 import premiumSleeveArt from "./assets/ui-premium-sleeve.webp";
 import cardBackArt from "./assets/card-back-3d-v1.webp"; // nda-card-back-3d-v1
+import { TimingGestureIcon } from "./timing-bachiin"; // nda-timing-gesture-icon-v1 わざ指示ドット
 // nda-premium-toggle-v1: プレミアム化したカードはオンオフ可能。
 // オフにしたカード名を端末に保存し、表示だけ通常に戻す
 // （スリーブ自体は失われない）。
@@ -1193,6 +1194,12 @@ function SkillBanner({
           >
             {skillMarkTextForDesc(name, species, slot, desc, power)}
           </span>
+          {/* nda-timing-gesture-icon-v1: 単/全体マークの右に
+              わざごとの指示ドット (攻撃わざのみ。回復・蘇生・
+              威力なし支援ではギミックが出ないので描かない) */}
+          {power > 0 && !isHealSkill(name) && !isReviveSkill(name) && (
+            <TimingGestureIcon skillName={name} size={compact ? 13 : 15} />
+          )}
           <CooldownBadge skillName={name} species={species} slot={slot} />
         </span>
       </span>
@@ -3648,6 +3655,9 @@ function CardViewInner({
                                 : "単体"
                           : `${skillRangeMarkForDesc(nm, species, skillDetail === 1 || skillDetail === 2 ? skillDetail : undefined, ds) === "近" ? "近距離" : "遠距離"}・${skillScopeMarkForDesc(nm, species, skillDetail === 1 || skillDetail === 2 ? skillDetail : undefined, ds, pw) === "全" ? "全体攻撃" : skillScopeMarkForDesc(nm, species, skillDetail === 1 || skillDetail === 2 ? skillDetail : undefined, ds, pw) === "ランダム" ? "ランダム攻撃" : skillScopeMarkForDesc(nm, species, skillDetail === 1 || skillDetail === 2 ? skillDetail : undefined, ds, pw) === "自身" ? "自身" : "単体攻撃"}`}
                       </span>
+                      {pw > 0 && !isHealSkill(nm) && !isReviveSkill(nm) && (
+                        <TimingGestureIcon skillName={nm} size={18} />
+                      )}
                       <CooldownBadge skillName={nm} species={species} slot={skillDetail === 1 || skillDetail === 2 ? skillDetail : undefined} />
                     </p>
                     <p

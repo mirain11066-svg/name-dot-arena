@@ -37,6 +37,101 @@ export const TIMING_GESTURE_LABEL: Record<TimingGesture, string> = {
   down: "↓ スワイプ！",
 };
 
+// nda-timing-gesture-icon-v1 (2027-01-02 未來指示):
+// わざごとの指示を、技名の単/全体マークの右に小さいドットで
+// 描く。タップ=オレンジのドット丸、スワイプ=向きごとに色の
+// 違うドット矢印 (右=緑・左=青・上=赤・下=黄)。滑らかな図形
+// ではなく 13x13 のドット絵 (黒輪郭・白ハイライト・下側の
+// 濃い階調) で、属性色とは分けて一目で指示が分かる形にする。
+const GESTURE_ICON_COLORS: Record<TimingGesture, { main: string; dark: string }> = {
+  tap: { main: "#ff8c1a", dark: "#c2540a" },
+  right: { main: "#37d13d", dark: "#1d8a24" },
+  left: { main: "#2a9df4", dark: "#1668ad" },
+  up: { main: "#f43a2a", dark: "#b01e12" },
+  down: { main: "#ffd21a", dark: "#c79a00" },
+};
+const GESTURE_ICON_LABEL: Record<TimingGesture, string> = {
+  tap: "指示：タップ",
+  right: "指示：右スワイプ",
+  left: "指示：左スワイプ",
+  up: "指示：上スワイプ",
+  down: "指示：下スワイプ",
+};
+// #=黒輪郭 o=本体色 w=白ハイライト d=濃い階調 .=透明
+const TAP_PIXELS = [
+  "....#####....",
+  "..##ooooo##..",
+  ".#oowoooooo#.",
+  "#owooooooooo#",
+  "#ooooooooooo#",
+  "#ooooooooooo#",
+  "#ooooooooooo#",
+  "#ooooooooooo#",
+  "#ooooooooooo#",
+  "#ooooooooooo#",
+  ".#odddddddd#.",
+  "..##ddddd##..",
+  "....#####....",
+];
+const ARROW_PIXELS = [
+  ".......##....",
+  ".......#w#...",
+  ".......#wo#..",
+  ".......#woo#.",
+  "..#####woooo#",
+  ".#wooooooooo#",
+  ".#oooooooooo#",
+  ".#oddddddddd#",
+  "..#####ddddd#",
+  ".......#ddd#.",
+  ".......#dd#..",
+  ".......#d#...",
+  ".......##....",
+];
+const GESTURE_ROTATE: Record<TimingGesture, number> = {
+  tap: 0,
+  right: 0,
+  down: 90,
+  left: 180,
+  up: 270,
+};
+
+export function TimingGestureIcon({ skillName, size = 16 }: { skillName: string; size?: number }) {
+  const gesture = timingGestureForSkill(skillName);
+  const colors = GESTURE_ICON_COLORS[gesture];
+  const rows = gesture === "tap" ? TAP_PIXELS : ARROW_PIXELS;
+  const fillOf = (ch: string) =>
+    ch === "#" ? "#101014" : ch === "w" ? "#ffffff" : ch === "d" ? colors.dark : colors.main;
+  return (
+    <span
+      className="nda-timing-gesture-icon"
+      role="img"
+      aria-label={GESTURE_ICON_LABEL[gesture]}
+      title={GESTURE_ICON_LABEL[gesture]}
+      data-nda-timing-gesture-icon={gesture}
+      style={{ display: "inline-flex", flexShrink: 0, width: size, height: size, lineHeight: 0 }}
+    >
+      <svg
+        viewBox="0 0 13 13"
+        width={size}
+        height={size}
+        aria-hidden="true"
+        focusable="false"
+        shapeRendering="crispEdges"
+        style={{ imageRendering: "pixelated" }}
+      >
+        <g transform={`rotate(${GESTURE_ROTATE[gesture]} 6.5 6.5)`}>
+          {rows.flatMap((row, y) =>
+            [...row].map((ch, x) =>
+              ch === "." ? null : <rect key={`${x}-${y}`} x={x} y={y} width={1.02} height={1.02} fill={fillOf(ch)} />,
+            ),
+          )}
+        </g>
+      </svg>
+    </span>
+  );
+}
+
 // リングが金の輪に重なる時刻 (表示開始から)。
 // nda-timing-bachiin-v2: カットイン前へ移したぶん全体を短くし、
 // バトルが間延びしない尺にする。判定窓はスマホの指でも
