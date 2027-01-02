@@ -77,6 +77,41 @@ export function skipAllTutorial(): void {
 export function battleTutorialSkipped(): boolean {
   return loadTutorialState().battle === "skipped";
 }
+// nda-rurihime-recovery-v1 (2027-01-02 未來指示): チュートリアル
+// 初回ガチャのイラスト生成失敗で詰まったルリヒメさんを、次に
+// STARTしたときカード名を入れる手前（ガチャ会話の最初）へ
+// 一度だけ戻す。プレイヤー名・アバター・所持カード・設定は
+// 消さず、チュートリアルの途中状態（入力済みの名前・完了印）
+// だけを捨てる。同じ名前の別プレイヤーを巻き込まないよう、
+// ガチャチュートリアルの途中ステップで止まっている場合だけ
+// 適用し、適用後は印を付けて二度と戻さない。
+const RURIHIME_RECOVERY_KEY = "nda-rurihime-tutorial-recovery-v1";
+export function recoverRurihimeTutorial(playerName: string | null | undefined): boolean {
+  if (playerName !== "ルリヒメ") return false;
+  try {
+    if (window.localStorage.getItem(RURIHIME_RECOVERY_KEY) === "1") return false;
+    const s = loadTutorialState();
+    const step = s.step ?? "";
+    const inSummonTutorial =
+      step.startsWith("monster-") || step.startsWith("item-") ||
+      step === "summon-talk" || step === "summon-retry-talk";
+    if (s.welcomed || !inSummonTutorial) return false;
+    // 名前入力の手前へ: 会話からやり直し、入力欄は空の状態で出る。
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify({ step: "summon-talk" }));
+    // オープニングへ引き戻されず、そのままガチャチュートリアルへ
+    // 入れるよう到着済みの形にそろえる（話の進行・報酬は保持）。
+    try {
+      const raw = JSON.parse(window.localStorage.getItem("nda-story-v2") || "null");
+      const story = raw && typeof raw === "object" ? raw : {};
+      window.localStorage.setItem("nda-story-v2", JSON.stringify({
+        ...story, opening: "done", openingDone: true, introDone: true,
+      }));
+    } catch { /* ignore */ }
+    try { window.localStorage.setItem(HOME_ARRIVAL_KEY, "1"); } catch { /* ignore */ }
+    window.localStorage.setItem(RURIHIME_RECOVERY_KEY, "1");
+    return true;
+  } catch { return false; }
+}
 function markTutorial(kind: TutorialKind, mark: TutorialMark) {
   const current = loadTutorialState();
   if (current[kind] === "done" && mark === "skipped") return;

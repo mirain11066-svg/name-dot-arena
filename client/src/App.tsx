@@ -40,6 +40,7 @@ tutorialSlotLock,
   isTutorialSummonStep,
   HOME_ARRIVAL_KEY,
   skipAllTutorial, // nda-aikotoba-subete-skip-v1
+  recoverRurihimeTutorial, // nda-rurihime-recovery-v1
 type TutorialKind,
 } from "./tutorial";
 import { isAllSkipWord, isDataEraseWord, performDataErase } from "./password-words"; // nda-aikotoba-subete-skip-v1
@@ -9661,7 +9662,11 @@ export function App() {
     if (titleState !== "gone" || !profile.data || !cardsQuery.isSuccess) return;
     if (!playerName || !playerAvatar) return;
     tutorialCheckedRef.current = true;
-    if (loadTutorialState().welcomed || openingEligible) return;
+    // nda-rurihime-recovery-v1: START時点でプロフィールがまだ
+    // 読めていなかった場合の保険。復旧したらオープニング判定に
+    // かかわらずガチャ会話（名前入力の手前）から再開する。
+    const recovered = recoverRurihimeTutorial(playerName);
+    if (!recovered && (loadTutorialState().welcomed || openingEligible)) return;
     // nda-tutorial-act-v1: 再読み込みで続きから
     const resumeKind = tutorialResumeKind();
     if (resumeKind) { void startTutorial(resumeKind); return; }
@@ -10635,6 +10640,9 @@ export function App() {
           onStart={() => {
             if (langGuideRef.current || perfGuideRef.current || consentGuideRef.current) return; // nda-lang-lock-v1 nda-fps-first-v1 nda-net-consent-v1 選択中は開始しない
             if (titleState !== "show") return;
+            // nda-rurihime-recovery-v1: 次のSTARTで、詰まった
+            // チュートリアルをカード名入力の手前へ一度だけ戻す。
+            recoverRurihimeTutorial(playerName);
             // nda-title-start-only-v1: TAP滞在なし。最初のタップで
             // 音を解錠してそのまま開始する（STARTオンリー）。
             armTitleAudio();
